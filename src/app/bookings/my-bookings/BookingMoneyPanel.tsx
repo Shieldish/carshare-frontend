@@ -45,6 +45,8 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
   const canPay = bookingStatus === 'PENDING' && payment?.status === 'PENDING';
   const underReview = payment?.status === 'PROCESSING';
   const canCancel = payment?.status === 'CAPTURED' && bookingStatus === 'CONFIRMED';
+  // Un reçu n'existe qu'une fois l'argent validé ou remboursé : pas pendant la vérification ni après un échec.
+  const hasReceipts = payment?.status === 'CAPTURED' || payment?.status === 'REFUNDED';
 
   const openPayment = async () => {
     setPayError(null);
@@ -164,7 +166,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
             {t('cancel')}
           </button>
         )}
-        {payment && payment.status !== 'PENDING' && (
+        {hasReceipts && (
           <Link href="/receipts" className="flex items-center gap-1.5 text-muted-foreground hover:text-primary hover:underline">
             <Receipt className="w-4 h-4" />
             {t('receipts')}
