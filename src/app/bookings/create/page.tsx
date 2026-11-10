@@ -11,6 +11,8 @@ import { Calendar, ArrowLeft, XCircle, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Input, Label } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
+import BookingQuoteSummary from '@/app/components/payment/BookingQuoteSummary';
+import { declareMobileMoney, getBookingQuote, type BookingQuote, type DeclaredProvider } from '@/lib/payments';
 
 // ============================================================================
 // TYPES
@@ -34,6 +36,7 @@ interface CreatedBooking {
   id: number;
   totalPrice?: number;
   status?: string;
+  payment?: { id: string; status: string } | null;
 }
 
 // ============================================================================
@@ -74,6 +77,8 @@ function BookingCreateContent() {
   const [checkedAvailability, setAvailabilityStatus] = useState<'idle' | 'available' | 'unavailable' | 'error'>('idle');
 
   const [useFallbackImage, setUseFallbackImage] = useState(false);
+  // Devis du serveur : mêmes montants que ceux qui seront facturés.
+  const [quote, setQuote] = useState<BookingQuote | null>(null);
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [createdBooking, setCreatedBooking] = useState<CreatedBooking | null>(null);
@@ -137,6 +142,7 @@ function BookingCreateContent() {
     const checkAvailability = async () => {
       setIsCheckingAvailability(true);
       setAvailabilityStatus('idle');
+      setQuote(null);
 
       // ✅ Un `id` stable fait que chaque nouvel appel remplace le toast précédent en place
       // au lieu de les empiler à chaque changement de date (debounced, donc appelé souvent).
@@ -149,6 +155,9 @@ function BookingCreateContent() {
 
         setAvailabilityStatus('available');
         toast.success(t('notifications.availableMessage'), { id: 'availability-check' });
+        getBookingQuote(vehicleId as string, debouncedStartDate, debouncedEndDate)
+          .then(setQuote)
+          .catch(() => setQuote(null));
 
       } catch (error) {
         if (error instanceof ApiError) {
@@ -234,20 +243,26 @@ function BookingCreateContent() {
     }
   };
 
-  const handleLocalPaymentSubmit = async (_provider: string, phoneNumber: string, paymentCode: string) => {
+  const handleLocalPaymentSubmit = async (provider: string, phoneNumber: string, paymentCode: string) => {
     if (!createdBooking) return;
     setIsProcessingPayment(true);
     setPaymentModalError(null);
 
     try {
-      await apiClient.post('/api/payments/pay/mobile-money', {
+      const result = await declareMobileMoney({
         bookingId: createdBooking.id,
-        phoneNumber: phoneNumber,
+        provider: provider as DeclaredProvider,
+        phoneNumber,
         transactionReference: paymentCode,
       });
 
       setShowPaymentModal(false);
-      toast.success(t('notifications.paymentValidatedMessage'));
+      // Mode « vérification manuelle » : le paiement est reçu mais pas encore validé.
+      if (result.status === 'PROCESSING') {
+        toast.success(t('notifications.paymentUnderReviewMessage'), { duration: 6000 });
+      } else {
+        toast.success(t('notifications.paymentValidatedMessage'));
+      }
 
       setTimeout(() => {
         router.push(`/bookings/my-bookings`);
@@ -430,10 +445,14 @@ function BookingCreateContent() {
                       <strong className="text-foreground">{diffDays} {diffDays > 1 ? t('dayPlural') : t('daySingular')}</strong>
                     </div>
                     <hr className="my-2 border-border" />
-                    <div className="flex justify-between text-xl font-bold text-primary">
-                      <span>{t('total')}</span>
-                      <span>{formatNumber(totalPrice)} FBu</span>
-                    </div>
+                    {quote ? (
+                      <BookingQuoteSummary quote={quote} />
+                    ) : (
+                      <div className="flex justify-between text-xl font-bold text-primary">
+                        <span>{t('rentalOnly')}</span>
+                        <span>{formatNumber(totalPrice)} FBu</span>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <p className="text-muted-foreground text-sm">{t('selectDatesPrompt')}</p>
@@ -497,12 +516,13 @@ function BookingCreateContent() {
       <UnifiedPaymentModal
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
-        amount={totalPrice}
+        amount={createdBooking?.totalPrice ?? quote?.totalAmount ?? totalPrice}
         currency="FBu"
         isLoading={isProcessingPayment}
         errorMessage={paymentModalError}
         onLocalPaymentSubmit={handleLocalPaymentSubmit}
         onStripePaymentSubmit={handleStripePaymentSubmit}
+        paymentId={createdBooking?.payment?.id ?? null}
       />
     </div>
   );

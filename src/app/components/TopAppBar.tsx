@@ -36,7 +36,12 @@ import {
   Crown,
   ImagePlus,
   Star,
-  Heart
+  Heart,
+  Wallet,
+  Receipt,
+  Undo2,
+  Clock,
+  MessageSquareWarning
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
@@ -86,6 +91,18 @@ const NOTIFICATION_ICONS: Record<string, IconComponent> = {
   NEW_REVIEW_RECEIVED: Star,
   LISTING_INACTIVITY_WARNING: FileWarning,
   LISTING_UNPUBLISHED_INACTIVITY: FileWarning,
+  // V21 : système de paiement
+  PAYMENT_DECLARED_ADMIN: Clock,
+  PAYMENT_UNDER_REVIEW: Clock,
+  FUNDS_RELEASED: Wallet,
+  PAYOUT_ACCOUNT_REQUIRED: Wallet,
+  PAYOUT_SENT: Receipt,
+  PAYOUT_FAILED: AlertTriangle,
+  REFUND_ISSUED: Undo2,
+  REFUND_SENT: Receipt,
+  PAYMENT_COMPLAINT_RECEIVED: MessageSquareWarning,
+  PAYMENT_COMPLAINT_ANSWERED: MessageSquareWarning,
+  PAYMENT_OPS_ALERT: Wallet,
 };
 
 type NotifTranslator = {
@@ -357,6 +374,8 @@ const TopAppBar = () => {
     { icon: Calendar, label: t('myBookings'), href: '/bookings/my-bookings' },
     { icon: BarChart3, label: t('ownerDashboard'), href: '/dashboard/owner' },
     { icon: DollarSign, label: t('finances'), href: '/dashboard/financial' },
+    { icon: Wallet, label: t('payouts'), href: '/dashboard/financial/payouts' },
+    { icon: Receipt, label: t('receipts'), href: '/receipts' },
     ...(user.role === 'ADMIN' ? [{
       icon: UserCog,
       label: t('adminPanel'),

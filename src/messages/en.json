@@ -51,7 +51,9 @@
     "viewHistory": "View notification history",
     "viewNewOnly": "View only new notifications",
     "closeMenu": "Close",
-    "openMenu": "Menu"
+    "openMenu": "Menu",
+    "payouts": "My payouts",
+    "receipts": "My receipts"
   },
   "footer": {
     "tagline": "Car sharing between individuals in Burundi. Simple, secure and affordable.",
@@ -64,7 +66,8 @@
     "copyright": "© 2025 CarShare Burundi. All rights reserved.",
     "contactLabel": "Contact:",
     "privacy": "Privacy",
-    "legalNotice": "Legal Notice"
+    "legalNotice": "Legal Notice",
+    "payFromAbroad": "Paying from abroad"
   },
   "home": {
     "categoryFindCar": {
@@ -340,7 +343,9 @@
     "expensesInfoItem1": "Calculate your real profit (revenue - expenses)",
     "expensesInfoItem2": "Optimize the profitability of each vehicle",
     "expensesInfoItem3": "Prepare your tax return (possible deductions)",
-    "expensesInfoItem4": "Keep track of all your costs with receipts"
+    "expensesInfoItem4": "Keep track of all your costs with receipts",
+    "managePayoutsTitle": "My payouts",
+    "managePayoutsDescription": "Money on hold, payouts received and payout account (Lumicash, EcoCash, bank)."
   },
   "financial": {
     "summaryTitle": "Financial Summary",
@@ -559,7 +564,8 @@
       "premiumInitError": "Error creating the Premium payment.",
       "mobilePaymentError": "Mobile payment error.",
       "stripeError": "Stripe error.",
-      "stalePendingPayment": "This pending payment is no longer valid. Please start your Premium subscription again."
+      "stalePendingPayment": "This pending payment is no longer valid. Please start your Premium subscription again.",
+      "premiumUnderReview": "Payment received! Your Premium will be activated as soon as our team has checked it."
     },
     "bioLabel": "Bio",
     "bioHelp": "Publicly visible on your host profile page."
@@ -847,7 +853,8 @@
       "mobilePaymentError": "Error during mobile payment.",
       "successTitle": "Payment confirmed!",
       "successMessage": "Congratulations! Your vehicle now has boosted visibility for {months} months.",
-      "backToDashboard": "Back to dashboard"
+      "backToDashboard": "Back to dashboard",
+      "paymentUnderReview": "Payment received! Your Boost will be activated as soon as our team has checked it."
     },
     "metadata": {
       "title": "{make} {model} — {price} FBU/day | BudaxDrive",
@@ -917,8 +924,10 @@
         "sessionExpiredMessage": "You have been logged out.",
         "onlinePaymentInitError": "Unable to initiate online payment.",
         "redirectUrlMissing": "Unable to start the payment. Please try again.",
-        "onlinePaymentErrorMessage": "Online payment error."
-      }
+        "onlinePaymentErrorMessage": "Online payment error.",
+        "paymentUnderReviewMessage": "Payment received! It is being checked; you will be notified as soon as it is validated."
+      },
+      "rentalOnly": "Rental"
     },
     "myBookings": {
       "pageTitle": "My Bookings",
@@ -1413,7 +1422,8 @@
         "vehicles": "Vehicle Management",
         "promotions": "Promotion Management",
         "reviews": "Review Management",
-        "incidents": "Incident Management"
+        "incidents": "Incident Management",
+        "payments": "Payments"
       }
     },
     "dashboard": {
@@ -2122,7 +2132,11 @@
       "successRedirecting": "Payment successful. Redirecting...",
       "title": "Payment",
       "amountDue": "Amount due",
-      "proceedToPayment": "Proceed to Payment"
+      "proceedToPayment": "Proceed to Payment",
+      "paymentUnderReview": "Payment received, being checked.",
+      "underReviewTitle": "Payment being checked",
+      "underReviewDescription": "We have received your payment. Our team is checking it (usually within 24 hours) and you will be notified as soon as it is validated.",
+      "backToProfile": "Back to my profile"
     }
   },
   "search": {
@@ -2208,7 +2222,18 @@
     "documentTypes": {
       "INSURANCE": "Insurance",
       "TECHNICAL_CONTROL": "Technical inspection"
-    }
+    },
+    "PAYMENT_DECLARED_ADMIN": "{method} payment to check: {amount} {currency}.",
+    "PAYMENT_UNDER_REVIEW": "Payment received, being checked. You will be notified as soon as it is validated.",
+    "FUNDS_RELEASED": "Rental completed: {amount} {currency} are being paid to you.",
+    "PAYOUT_ACCOUNT_REQUIRED": "A payout of {amount} {currency} is waiting: add your payout account.",
+    "PAYOUT_SENT": "Payout made: {amount} {currency}.",
+    "PAYOUT_FAILED": "Your payout of {amount} {currency} failed: check your payout account.",
+    "REFUND_ISSUED": "Refund of {amount} {currency} in progress.",
+    "REFUND_SENT": "Refund made: {amount} {currency}.",
+    "PAYMENT_COMPLAINT_RECEIVED": "New payment complaint to handle.",
+    "PAYMENT_COMPLAINT_ANSWERED": "We have replied to your complaint.",
+    "PAYMENT_OPS_ALERT": "Money operation to carry out: {amount} {currency}."
   },
   "hosts": {
     "metaTitle": "{name} — BudaxDrive Host",
@@ -2228,5 +2253,349 @@
     "notFoundTitle": "Profile not found",
     "notFoundText": "This profile doesn't exist or is no longer available.",
     "backToHome": "Back to home"
+  },
+  "money": {
+    "modal": {
+      "close": "Close",
+      "previousAttemptRejected": "Your previous payment could not be validated:",
+      "automaticConfirmation": "Validated instantly as soon as your payment is received.",
+      "manualConfirmation": "Our team checks every payment on our statement (usually within 24 hours). Your dates stay reserved for you during the check.",
+      "configUnavailable": "Payment methods could not be loaded. Please try again in a moment.",
+      "loadingOptions": "Loading payment methods…",
+      "mobileMoneyUnavailable": "Mobile payment is not open yet. Use a bank card or contact us.",
+      "stepSend": "Send exactly {amount} to {number} ({name}) from your phone.",
+      "stepSendBank": "Make a transfer of {amount} to account {account} ({bank}, in the name of {name}).",
+      "stepSendSandbox": "Test mode: nothing is really sent. Enter any number and code to simulate a payment of {amount}.",
+      "stepKeepCode": "Write down the transaction code you receive by SMS.",
+      "stepKeepBankReference": "Write down the transfer reference given by your bank.",
+      "stepFillForm": "Enter below the number that paid and this code, then confirm.",
+      "bankReferenceLabel": "Transfer reference",
+      "transactionCodeLabel": "Transaction code (SMS)",
+      "transactionCodePlaceholder": "e.g. 8H3K9L2",
+      "declarePayment": "Confirm my payment",
+      "cardHint": "Ideal from abroad. The amount is charged in Burundian francs; your bank converts it.",
+      "payByCard": "Pay by card",
+      "abroadHelp": "Paying from abroad? See your options"
+    },
+    "labels": {
+      "methods": {
+        "LUMICASH": "Lumicash",
+        "ECOCASH": "EcoCash",
+        "BANK_TRANSFER": "Bank transfer",
+        "CARD": "Bank card",
+        "IHELA": "iHela",
+        "ORANGE_MONEY": "Orange Money",
+        "AIRTEL_MONEY": "Airtel Money",
+        "CASH": "Cash"
+      },
+      "refundReasons": {
+        "DEPOSIT_RETURN": "Deposit returned",
+        "CANCELLATION": "Cancellation refund",
+        "OWNER_CANCELLATION": "Cancelled by the owner",
+        "ADMIN_REFUND": "BudaxDrive refund"
+      },
+      "refundStatuses": {
+        "PENDING": "In progress",
+        "PROCESSING": "In progress",
+        "COMPLETED": "Done",
+        "FAILED": "To retry"
+      },
+      "payoutReasons": {
+        "RENTAL": "Rental",
+        "LATE_CANCELLATION": "Late cancellation by the renter"
+      },
+      "payoutStatuses": {
+        "AWAITING_ACCOUNT": "Account needed",
+        "PENDING": "Scheduled",
+        "PROCESSING": "In progress",
+        "PAID": "Paid",
+        "FAILED": "Failed"
+      },
+      "settlementStatuses": {
+        "HELD": "Held",
+        "RELEASED": "Released",
+        "CANCELLED": "Cancelled"
+      },
+      "complaintCategories": {
+        "PAYMENT_NOT_RECOGNIZED": "My payment is not recognised",
+        "REFUND_MISSING": "I did not receive my refund",
+        "PAYOUT_MISSING": "I did not receive my payout",
+        "WRONG_AMOUNT": "The amount is wrong",
+        "OTHER": "Other"
+      },
+      "complaintStatuses": {
+        "OPEN": "Pending",
+        "ANSWERED": "Answered",
+        "CLOSED": "Closed"
+      },
+      "receiptLines": {
+        "rental": "Rental",
+        "serviceFee": "BudaxDrive service fee",
+        "deposit": "Deposit (refundable)",
+        "boost": "Listing boost",
+        "premium": "Premium subscription",
+        "registration": "Company registration fee",
+        "damageCompensation": "Compensation (taken from the deposit)",
+        "lateCancellationShare": "Amount kept (late cancellation)",
+        "payout": "Payout",
+        "depositReturn": "Deposit returned",
+        "refund": "Refund"
+      },
+      "purposes": {
+        "BOOKING": "Booking",
+        "BOOST": "Boost",
+        "PREMIUM_SUBSCRIPTION": "Premium subscription",
+        "COMPANY_REGISTRATION_FEE": "Company registration"
+      }
+    },
+    "share": {
+      "title": "Let a relative pay",
+      "description": "A family member, in Burundi or abroad, can pay for you without creating an account. Send them this link.",
+      "createButton": "Create payment link",
+      "linkLabel": "Payment link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "shareWhatsapp": "Send on WhatsApp",
+      "whatsappMessage": "Hi, could you pay for my BudaxDrive rental? Here is the secure link: {url}",
+      "expires": "Valid until {date}. A new link cancels the previous one.",
+      "createError": "The link could not be created. Please try again.",
+      "copyError": "Copy failed: select the link and copy it."
+    },
+    "quote": {
+      "rental": "Rental: {days, plural, one {# day} other {# days}} × {rate} FBu",
+      "serviceFee": "BudaxDrive service fee ({percent}%)",
+      "paymentFee": "Payment fee",
+      "deposit": "Deposit",
+      "depositHint": "Returned at the end of the rental",
+      "total": "Total to pay",
+      "policyTitle": "Good to know before paying",
+      "freeCancellation": "Free cancellation up to {hours} hours before the start: you get everything back.",
+      "lateCancellation": "After that, {percent}% of the rental price and the whole deposit are refunded.",
+      "escrow": "BudaxDrive holds your money and only pays the owner {hours} hours after the car is returned, if there is no problem."
+    },
+    "booking": {
+      "payNow": "Pay now",
+      "underReview": "Payment received: our team is checking it. Your dates stay reserved during the check.",
+      "declaredUnderReview": "Payment received! It is being checked; you will be notified as soon as it is validated.",
+      "paymentValidated": "Payment validated, your booking is confirmed.",
+      "genericError": "Something went wrong. Please try again.",
+      "cancel": "Cancel booking",
+      "cancelTitle": "Cancel this booking?",
+      "cancelFree": "You will be refunded {refund} on the payment method you used.",
+      "cancelLate": "Late cancellation: you will be refunded {refund}. {kept} go to the owner and BudaxDrive.",
+      "cancelNotAllowed": "The rental has started: it can no longer be cancelled. Report an incident if needed.",
+      "cancelConfirm": "Yes, cancel",
+      "keepBooking": "Keep my booking",
+      "close": "Close",
+      "cancelled": "Booking cancelled. The refund is on its way.",
+      "receipts": "My receipts",
+      "reportProblem": "Report a payment problem"
+    },
+    "payouts": {
+      "loading": "Loading…",
+      "loadError": "Your payouts could not be loaded.",
+      "back": "Back to finances",
+      "title": "My payouts",
+      "subtitle": "The money from your rentals: held during the rental, then paid to your account.",
+      "statHeld": "Held (ongoing rentals)",
+      "statToReceive": "To receive",
+      "statPaid": "Already paid",
+      "waitingForAccount": "A payout is waiting for you: add a payout account to receive it.",
+      "noAccountYet": "Add the account where you want to receive your earnings.",
+      "accountsTitle": "Payout accounts",
+      "accountsHint": "The default account receives your payouts.",
+      "addAccount": "Add an account",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "delete": "Delete",
+      "confirmDelete": "Delete this payout account?",
+      "method": "Method",
+      "phoneNumber": "Phone number",
+      "bankAccountNumber": "Account number",
+      "holderName": "Account holder name",
+      "bankName": "Bank",
+      "holderHint": "The holder must be you (or your company): we check it before every payout.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "accountSaved": "Payout account saved.",
+      "saveError": "Could not save. Please check the details.",
+      "payoutsTitle": "Payout history",
+      "noPayouts": "No payouts yet.",
+      "reference": "Ref.",
+      "escrowTitle": "Money from your rentals",
+      "escrowHint": "For each paid rental: where the money is.",
+      "noEscrow": "No paid rentals yet.",
+      "heldUntilReturn": "Held until the car is returned",
+      "heldUntil": "Payout scheduled from {date}",
+      "heldDisputed": "Held: incident or complaint in progress",
+      "releasedOn": "Released on {date}",
+      "cancelledOn": "Cancelled on {date}",
+      "compensation": "Includes compensation: {amount}"
+    },
+    "receipts": {
+      "title": "My receipts",
+      "subtitle": "One receipt for every payment, payout and refund.",
+      "loading": "Loading…",
+      "loadError": "Receipts could not be loaded.",
+      "empty": "No receipts yet.",
+      "types": {
+        "PAYMENT": "Payment receipt",
+        "PAYOUT": "Payout receipt",
+        "REFUND": "Refund receipt"
+      },
+      "backToList": "My receipts",
+      "print": "Print / PDF",
+      "number": "No.",
+      "total": "Total",
+      "recipient": "Recipient",
+      "booking": "Booking",
+      "vehicle": "Vehicle",
+      "period": "Period",
+      "method": "Method",
+      "account": "Account",
+      "reference": "Reference",
+      "paidByThirdParty": "Paid by a relative",
+      "yes": "Yes",
+      "legalNote": "Electronic receipt issued by BudaxDrive (BRB circular No. 008/SP/2026). Keep it: it is proof in case of a complaint."
+    },
+    "complaints": {
+      "title": "Payment complaints",
+      "subtitle": "A problem with a payment, a refund or a payout? Tell us: we reply within 15 working days.",
+      "booking": "Booking concerned",
+      "noBooking": "No booking in particular",
+      "category": "Reason",
+      "message": "Your message",
+      "messagePlaceholder": "Describe the problem: date, amount, transaction code…",
+      "slaHint": "While a complaint is open on a booking, the money for that booking stays on hold.",
+      "send": "Send",
+      "sent": "Complaint sent.",
+      "sendError": "Could not send. Please try again.",
+      "mine": "My complaints",
+      "none": "No complaints.",
+      "sentOn": "Sent on {date}",
+      "dueBy": "reply by {date} at the latest",
+      "response": "BudaxDrive's reply"
+    },
+    "publicPay": {
+      "loading": "Loading…",
+      "title": "{name} is asking you to pay for this rental",
+      "subtitle": "Secure BudaxDrive payment: no account needed.",
+      "total": "Total",
+      "depositNote": "The deposit is returned at the end of the rental, to the method that paid.",
+      "payButton": "Pay",
+      "safety": "Personal link valid until {date}. BudaxDrive holds the money until the end of the rental.",
+      "underReview": "Payment received: our team is checking it. Thank you!",
+      "paid": "Thank you! The payment is validated and {name}'s booking is confirmed.",
+      "cardConfirming": "Confirming the card payment…",
+      "genericError": "Something went wrong. Please try again.",
+      "errors": {
+        "invalidTitle": "Invalid link",
+        "invalidDescription": "This payment link does not exist. Check it or ask for a new one.",
+        "expiredTitle": "Link expired",
+        "expiredDescription": "This link is no longer valid. Ask the person who sent it for a new one.",
+        "genericTitle": "Page unavailable",
+        "genericDescription": "Please try again in a moment."
+      }
+    },
+    "admin": {
+      "title": "Payments",
+      "modeManual": "Manual mode: you check payments, make payouts and refunds, then mark them as done.",
+      "modeSandbox": "Test mode (sandbox): everything is accepted automatically. Never in production.",
+      "refresh": "Refresh",
+      "loading": "Loading…",
+      "loadError": "Could not load.",
+      "done": "Done.",
+      "actionError": "Action failed.",
+      "approved": "Payment validated.",
+      "empty": "Nothing to process.",
+      "tabs": {
+        "reviews": "To check",
+        "payouts": "Payouts",
+        "refunds": "Refunds",
+        "settlements": "Money on hold",
+        "complaints": "Complaints"
+      },
+      "stats": {
+        "toReview": "Payments to check",
+        "payoutsToSend": "Payouts to make",
+        "refundsToSend": "Refunds to make",
+        "inEscrow": "Money on hold"
+      },
+      "alerts": {
+        "reviewLate": "{count, plural, one {# payment has} other {# payments have}} been waiting for a check for more than 24 hours.",
+        "escrowLate": "{count, plural, one {# rental is} other {# rentals are}} past the legal escrow limit (BRB: 4 working days, 14 days for international).",
+        "complaintsLate": "{count, plural, one {# complaint is} other {# complaints are}} past the 15-working-day reply limit."
+      },
+      "reviewsHint": "Only validate after seeing the money on the merchant account statement (same amount, same code).",
+      "late": "Late",
+      "thirdParty": "Paid by a relative",
+      "code": "Code",
+      "from": "from",
+      "approve": "Validate",
+      "reject": "Reject",
+      "rejectTitle": "Reject this payment",
+      "rejectReason": "Reason shown to the customer (optional)",
+      "payoutsHint": "Send the money from the merchant account, then mark the payout as paid with the transaction reference.",
+      "noAccount": "The owner has no payout account yet.",
+      "reference": "Ref.",
+      "markPaid": "Mark as paid",
+      "markPaidTitle": "Payout made",
+      "referenceLabel": "Transaction reference (SMS or statement)",
+      "markFailed": "Failed",
+      "markFailedTitle": "Report a failure",
+      "failureReason": "Reason",
+      "retry": "Retry",
+      "refundsHint": "Refund to the number (or account) that paid, then mark the refund as done.",
+      "markRefunded": "Mark as refunded",
+      "markRefundedTitle": "Refund made",
+      "settlementsHint": "Money from paid bookings, waiting for the end of the rental (or held by a dispute).",
+      "disputed": "Dispute",
+      "pastDeadline": "Past legal limit",
+      "international": "International",
+      "escrowBreakdown": "Rental {rental} · Commission {commission} · Deposit {deposit} FBu",
+      "heldSince": "Held since {date}",
+      "returnedOn": "returned on {date}",
+      "releaseAt": "release on {date}",
+      "legalDeadline": "legal limit {date}",
+      "releaseTitle": "Release this money now?",
+      "releaseConfirmLabel": "Comment (optional)",
+      "releaseNow": "Release",
+      "dueBy": "reply by {date}",
+      "respond": "Reply",
+      "respondTitle": "Reply to the complaint",
+      "responseLabel": "Reply (sent to the author)",
+      "respondAndClose": "Reply and close",
+      "closeTitle": "Reply and close",
+      "cancel": "Cancel"
+    },
+    "diaspora": {
+      "title": "Paying from abroad",
+      "intro": "You live outside Burundi and want to rent a car during your stays, or pay for a relative's? Three options.",
+      "mobileMoney": {
+        "title": "1. Send francs to Mobile Money",
+        "when": "The simplest, and often the cheapest.",
+        "step1": "Send Burundian francs to your Lumicash or EcoCash (or a relative's) with a licensed transfer service: Remitly, WorldRemit, TOWB…",
+        "step2": "From that phone, pay your booking to the BudaxDrive merchant number shown at payment.",
+        "step3": "Enter the transaction code received by SMS: your payment is checked and the booking confirmed."
+      },
+      "relative": {
+        "title": "2. Let a relative pay",
+        "when": "Someone in Burundi books, and you pay for them (or the other way round).",
+        "step1": "The person books on BudaxDrive and chooses “Let a relative pay”.",
+        "step2": "They send you the secure link on WhatsApp or by SMS.",
+        "step3": "You open the link and pay by card or Mobile Money, without creating an account."
+      },
+      "card": {
+        "title": "3. Pay by bank card",
+        "when": "Visa or Mastercard, from any country.",
+        "step1": "Choose “Pay by card” in the payment window.",
+        "step2": "The amount is charged in Burundian francs; your bank converts it into your currency.",
+        "step3": "If you cancel, or at the end of the rental, the deposit is refunded directly to the card."
+      },
+      "protectionTitle": "Your money is protected",
+      "protection": "BudaxDrive holds your money until the end of the rental and only then pays the owner. If you cancel, you are refunded according to our terms, to the method that paid.",
+      "exchangeNote": "Payments in foreign currency are converted at the official rate. A question?",
+      "contact": "Contact us"
+    }
   }
 }

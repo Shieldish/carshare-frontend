@@ -39,6 +39,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/diaspora" className="text-gray-300 dark:text-gray-400 hover:text-primary transition-all duration-200 hover:translate-x-1 inline-block hover:underline">
+                  {t('payFromAbroad')}
+                </Link>
+              </li>
+              <li>
                 <Link href="/terms" className="text-gray-300 dark:text-gray-400 hover:text-primary transition-all duration-200 hover:translate-x-1 inline-block hover:underline">
                   {t('terms')}
                 </Link>

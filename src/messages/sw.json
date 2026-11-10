@@ -53,7 +53,9 @@
     "viewHistory": "Angalia historia ya arifa",
     "viewNewOnly": "Angalia arifa mpya pekee",
     "closeMenu": "Funga",
-    "openMenu": "Menyu"
+    "openMenu": "Menyu",
+    "payouts": "Malipo yangu",
+    "receipts": "Risiti zangu"
   },
   "footer": {
     "tagline": "Ukodishaji wa magari kati ya watu binafsi nchini Burundi. Rahisi, salama na kwa bei nafuu.",
@@ -66,7 +68,8 @@
     "copyright": "© 2025 CarShare Burundi. Haki zote zimehifadhiwa.",
     "contactLabel": "Mawasiliano:",
     "privacy": "Faragha",
-    "legalNotice": "Taarifa za Kisheria"
+    "legalNotice": "Taarifa za Kisheria",
+    "payFromAbroad": "Kulipa ukiwa nje ya nchi"
   },
   "home": {
     "categoryFindCar": {
@@ -342,7 +345,9 @@
     "expensesInfoItem1": "Kokotoa faida yako halisi (mapato - matumizi)",
     "expensesInfoItem2": "Boresha faida ya kila gari",
     "expensesInfoItem3": "Andaa tamko lako la kodi (makato yanayowezekana)",
-    "expensesInfoItem4": "Weka kumbukumbu ya gharama zako zote na risiti"
+    "expensesInfoItem4": "Weka kumbukumbu ya gharama zako zote na risiti",
+    "managePayoutsTitle": "Malipo yangu",
+    "managePayoutsDescription": "Pesa zilizoshikiliwa, malipo yaliyopokelewa na akaunti ya kupokea malipo (Lumicash, EcoCash, benki)."
   },
   "financial": {
     "summaryTitle": "Muhtasari wa Fedha",
@@ -561,7 +566,8 @@
       "premiumInitError": "Hitilafu wakati wa kuunda malipo ya Premium.",
       "mobilePaymentError": "Hitilafu ya malipo ya simu.",
       "stripeError": "Hitilafu ya Stripe.",
-      "stalePendingPayment": "Malipo haya yaliyosubiri hayatumiki tena. Tafadhali anzisha tena usajili wako wa Premium."
+      "stalePendingPayment": "Malipo haya yaliyosubiri hayatumiki tena. Tafadhali anzisha tena usajili wako wa Premium.",
+      "premiumUnderReview": "Malipo yamepokelewa! Premium yako itawashwa mara timu yetu itakapoyakagua."
     },
     "bioLabel": "Kuhusu mimi",
     "bioHelp": "Inaonekana hadharani kwenye ukurasa wako wa mwenyeji."
@@ -849,7 +855,8 @@
       "mobilePaymentError": "Hitilafu wakati wa malipo ya simu.",
       "successTitle": "Malipo yamethibitishwa!",
       "successMessage": "Hongera! Gari lako sasa lina mwonekano ulioboreshwa kwa miezi {months}.",
-      "backToDashboard": "Rudi kwenye dashibodi"
+      "backToDashboard": "Rudi kwenye dashibodi",
+      "paymentUnderReview": "Malipo yamepokelewa! Boost yako itawashwa mara timu yetu itakapoyakagua."
     },
     "metadata": {
       "title": "{make} {model} — FBU {price}/siku | BudaxDrive",
@@ -919,8 +926,10 @@
         "sessionExpiredMessage": "Muda wa kikao umeisha.",
         "onlinePaymentInitError": "Imeshindikana kuanzisha malipo mtandaoni.",
         "redirectUrlMissing": "Imeshindwa kuanzisha malipo. Tafadhali jaribu tena.",
-        "onlinePaymentErrorMessage": "Hitilafu ya malipo mtandaoni."
-      }
+        "onlinePaymentErrorMessage": "Hitilafu ya malipo mtandaoni.",
+        "paymentUnderReviewMessage": "Malipo yamepokelewa! Yanakaguliwa; utajulishwa mara tu yatakapothibitishwa."
+      },
+      "rentalOnly": "Ukodishaji"
     },
     "myBookings": {
       "pageTitle": "Uhifadhi Wangu",
@@ -1415,7 +1424,8 @@
         "vehicles": "Usimamizi wa Magari",
         "promotions": "Usimamizi wa Matangazo",
         "reviews": "Usimamizi wa Maoni",
-        "incidents": "Usimamizi wa Matukio"
+        "incidents": "Usimamizi wa Matukio",
+        "payments": "Malipo"
       }
     },
     "dashboard": {
@@ -2124,7 +2134,11 @@
       "successRedirecting": "Malipo yamefanikiwa. Inaelekeza...",
       "title": "Malipo",
       "amountDue": "Kiasi cha kulipa",
-      "proceedToPayment": "Endelea na Malipo"
+      "proceedToPayment": "Endelea na Malipo",
+      "paymentUnderReview": "Malipo yamepokelewa, yanakaguliwa.",
+      "underReviewTitle": "Malipo yanakaguliwa",
+      "underReviewDescription": "Tumepokea malipo yako. Timu yetu inayakagua (kwa kawaida ndani ya saa 24) na utajulishwa mara tu yatakapothibitishwa.",
+      "backToProfile": "Rudi kwenye wasifu wangu"
     }
   },
   "search": {
@@ -2210,7 +2224,18 @@
     "documentTypes": {
       "INSURANCE": "Bima",
       "TECHNICAL_CONTROL": "Ukaguzi wa Kiufundi"
-    }
+    },
+    "PAYMENT_DECLARED_ADMIN": "Malipo ya {method} ya kukagua: {amount} {currency}.",
+    "PAYMENT_UNDER_REVIEW": "Malipo yamepokelewa, yanakaguliwa. Utajulishwa mara tu yatakapothibitishwa.",
+    "FUNDS_RELEASED": "Ukodishaji umekamilika: unalipwa {amount} {currency}.",
+    "PAYOUT_ACCOUNT_REQUIRED": "Malipo ya {amount} {currency} yanakusubiri: ongeza akaunti yako ya kupokea malipo.",
+    "PAYOUT_SENT": "Malipo yamefanyika: {amount} {currency}.",
+    "PAYOUT_FAILED": "Malipo yako ya {amount} {currency} yameshindikana: kagua akaunti yako ya malipo.",
+    "REFUND_ISSUED": "Marejesho ya {amount} {currency} yanaendelea.",
+    "REFUND_SENT": "Marejesho yamefanyika: {amount} {currency}.",
+    "PAYMENT_COMPLAINT_RECEIVED": "Malalamiko mapya ya malipo ya kushughulikia.",
+    "PAYMENT_COMPLAINT_ANSWERED": "Tumejibu malalamiko yako.",
+    "PAYMENT_OPS_ALERT": "Operesheni ya pesa ya kufanya: {amount} {currency}."
   },
   "hosts": {
     "metaTitle": "{name} — Mwenyeji wa BudaxDrive",
@@ -2230,5 +2255,349 @@
     "notFoundTitle": "Wasifu haukupatikana",
     "notFoundText": "Wasifu huu haupo au haupatikani tena.",
     "backToHome": "Rudi mwanzo"
+  },
+  "money": {
+    "modal": {
+      "close": "Funga",
+      "previousAttemptRejected": "Malipo yako ya awali hayakuweza kuthibitishwa:",
+      "automaticConfirmation": "Yanathibitishwa mara moja malipo yako yanapopokelewa.",
+      "manualConfirmation": "Timu yetu inakagua kila malipo kwenye taarifa yetu (kwa kawaida ndani ya saa 24). Tarehe zako zinabaki zimehifadhiwa wakati wa ukaguzi.",
+      "configUnavailable": "Imeshindikana kupakia njia za malipo. Jaribu tena baada ya muda mfupi.",
+      "loadingOptions": "Inapakia njia za malipo…",
+      "mobileMoneyUnavailable": "Malipo kwa simu bado hayajafunguliwa. Tumia kadi ya benki au wasiliana nasi.",
+      "stepSend": "Tuma kiasi kamili cha {amount} kwa namba {number} ({name}) kutoka kwenye simu yako.",
+      "stepSendBank": "Fanya uhamisho wa {amount} kwenye akaunti {account} ({bank}, kwa jina la {name}).",
+      "stepSendSandbox": "Hali ya majaribio: hakuna pesa halisi inayotumwa. Andika namba na msimbo wowote kuiga malipo ya {amount}.",
+      "stepKeepCode": "Andika msimbo wa muamala uliopokea kwa SMS.",
+      "stepKeepBankReference": "Andika kumbukumbu ya uhamisho iliyotolewa na benki yako.",
+      "stepFillForm": "Andika hapa chini namba iliyolipa na msimbo huo, kisha thibitisha.",
+      "bankReferenceLabel": "Kumbukumbu ya uhamisho",
+      "transactionCodeLabel": "Msimbo wa muamala (SMS)",
+      "transactionCodePlaceholder": "mf. 8H3K9L2",
+      "declarePayment": "Thibitisha malipo yangu",
+      "cardHint": "Inafaa ukiwa nje ya nchi. Kiasi kinatozwa kwa faranga za Burundi; benki yako inakibadilisha.",
+      "payByCard": "Lipa kwa kadi",
+      "abroadHelp": "Unalipa ukiwa nje ya nchi? Angalia njia zilizopo"
+    },
+    "labels": {
+      "methods": {
+        "LUMICASH": "Lumicash",
+        "ECOCASH": "EcoCash",
+        "BANK_TRANSFER": "Uhamisho wa benki",
+        "CARD": "Kadi ya benki",
+        "IHELA": "iHela",
+        "ORANGE_MONEY": "Orange Money",
+        "AIRTEL_MONEY": "Airtel Money",
+        "CASH": "Pesa taslimu"
+      },
+      "refundReasons": {
+        "DEPOSIT_RETURN": "Dhamana imerejeshwa",
+        "CANCELLATION": "Marejesho ya kughairi",
+        "OWNER_CANCELLATION": "Imeghairiwa na mwenye gari",
+        "ADMIN_REFUND": "Marejesho ya BudaxDrive"
+      },
+      "refundStatuses": {
+        "PENDING": "Inaendelea",
+        "PROCESSING": "Inaendelea",
+        "COMPLETED": "Imekamilika",
+        "FAILED": "Ijaribiwe tena"
+      },
+      "payoutReasons": {
+        "RENTAL": "Ukodishaji",
+        "LATE_CANCELLATION": "Kughairi kwa kuchelewa na mkodishaji"
+      },
+      "payoutStatuses": {
+        "AWAITING_ACCOUNT": "Akaunti inahitajika",
+        "PENDING": "Imepangwa",
+        "PROCESSING": "Inaendelea",
+        "PAID": "Imelipwa",
+        "FAILED": "Imeshindikana"
+      },
+      "settlementStatuses": {
+        "HELD": "Imeshikiliwa",
+        "RELEASED": "Imeachiliwa",
+        "CANCELLED": "Imeghairiwa"
+      },
+      "complaintCategories": {
+        "PAYMENT_NOT_RECOGNIZED": "Malipo yangu hayatambuliwi",
+        "REFUND_MISSING": "Sijapokea marejesho yangu",
+        "PAYOUT_MISSING": "Sijapokea malipo yangu",
+        "WRONG_AMOUNT": "Kiasi si sahihi",
+        "OTHER": "Mengineyo"
+      },
+      "complaintStatuses": {
+        "OPEN": "Inasubiri",
+        "ANSWERED": "Imejibiwa",
+        "CLOSED": "Imefungwa"
+      },
+      "receiptLines": {
+        "rental": "Ukodishaji",
+        "serviceFee": "Ada ya huduma ya BudaxDrive",
+        "deposit": "Dhamana (inarejeshwa)",
+        "boost": "Kutangazwa (Boost)",
+        "premium": "Usajili wa Premium",
+        "registration": "Ada ya usajili wa kampuni",
+        "damageCompensation": "Fidia (imetolewa kwenye dhamana)",
+        "lateCancellationShare": "Sehemu iliyobaki (kughairi kwa kuchelewa)",
+        "payout": "Malipo",
+        "depositReturn": "Dhamana imerejeshwa",
+        "refund": "Marejesho"
+      },
+      "purposes": {
+        "BOOKING": "Uhifadhi",
+        "BOOST": "Boost",
+        "PREMIUM_SUBSCRIPTION": "Usajili wa Premium",
+        "COMPANY_REGISTRATION_FEE": "Usajili wa kampuni"
+      }
+    },
+    "share": {
+      "title": "Mwombe ndugu alipe",
+      "description": "Mwanafamilia, akiwa Burundi au nje ya nchi, anaweza kulipa kwa niaba yako bila kufungua akaunti. Mtumie kiungo hiki.",
+      "createButton": "Unda kiungo cha malipo",
+      "linkLabel": "Kiungo cha malipo",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa",
+      "shareWhatsapp": "Tuma kwa WhatsApp",
+      "whatsappMessage": "Habari, unaweza kunilipia ukodishaji wangu wa BudaxDrive? Hiki ndicho kiungo salama: {url}",
+      "expires": "Kinatumika hadi {date}. Kiungo kipya kinafuta cha awali.",
+      "createError": "Imeshindikana kuunda kiungo. Jaribu tena.",
+      "copyError": "Imeshindikana kunakili: chagua kiungo na ukinakili."
+    },
+    "quote": {
+      "rental": "Ukodishaji: siku {days} × {rate} FBu",
+      "serviceFee": "Ada ya huduma ya BudaxDrive ({percent} %)",
+      "paymentFee": "Ada ya malipo",
+      "deposit": "Dhamana",
+      "depositHint": "Inarejeshwa mwishoni mwa ukodishaji",
+      "total": "Jumla ya kulipa",
+      "policyTitle": "Mambo ya kujua kabla ya kulipa",
+      "freeCancellation": "Kughairi ni bure hadi saa {hours} kabla ya kuanza: unarejeshewa kila kitu.",
+      "lateCancellation": "Baada ya hapo, {percent} % ya bei ya ukodishaji na dhamana yote vinarejeshwa.",
+      "escrow": "BudaxDrive inashikilia pesa zako na humlipa mwenye gari saa {hours} tu baada ya gari kurudishwa, ikiwa hakuna tatizo."
+    },
+    "booking": {
+      "payNow": "Lipa sasa",
+      "underReview": "Malipo yamepokelewa: timu yetu inayakagua. Tarehe zako zinabaki zimehifadhiwa wakati wa ukaguzi.",
+      "declaredUnderReview": "Malipo yamepokelewa! Yanakaguliwa; utajulishwa mara tu yatakapothibitishwa.",
+      "paymentValidated": "Malipo yamethibitishwa, uhifadhi wako umethibitishwa.",
+      "genericError": "Hitilafu imetokea. Jaribu tena.",
+      "cancel": "Ghairi uhifadhi",
+      "cancelTitle": "Ughairi uhifadhi huu?",
+      "cancelFree": "Utarejeshewa {refund} kupitia njia ya malipo uliyotumia.",
+      "cancelLate": "Kughairi kwa kuchelewa: utarejeshewa {refund}. {kept} zinaenda kwa mwenye gari na BudaxDrive.",
+      "cancelNotAllowed": "Ukodishaji umeanza: hauwezi tena kughairiwa. Ripoti tukio ikiwa ni lazima.",
+      "cancelConfirm": "Ndiyo, ghairi",
+      "keepBooking": "Baki na uhifadhi wangu",
+      "close": "Funga",
+      "cancelled": "Uhifadhi umeghairiwa. Marejesho yanaendelea.",
+      "receipts": "Risiti zangu",
+      "reportProblem": "Ripoti tatizo la malipo"
+    },
+    "payouts": {
+      "loading": "Inapakia…",
+      "loadError": "Imeshindikana kupakia malipo yako.",
+      "back": "Rudi kwenye fedha",
+      "title": "Malipo yangu",
+      "subtitle": "Pesa za ukodishaji wako: zinashikiliwa wakati wa ukodishaji, kisha zinalipwa kwenye akaunti yako.",
+      "statHeld": "Zimeshikiliwa (ukodishaji unaoendelea)",
+      "statToReceive": "Za kupokea",
+      "statPaid": "Zimeshalipwa",
+      "waitingForAccount": "Malipo yanakusubiri: ongeza akaunti ya kupokea malipo.",
+      "noAccountYet": "Ongeza akaunti unayotaka kupokea mapato yako.",
+      "accountsTitle": "Akaunti za kupokea malipo",
+      "accountsHint": "Akaunti kuu inapokea malipo yako.",
+      "addAccount": "Ongeza akaunti",
+      "default": "Kuu",
+      "makeDefault": "Fanya kuu",
+      "delete": "Futa",
+      "confirmDelete": "Ufute akaunti hii ya malipo?",
+      "method": "Njia",
+      "phoneNumber": "Namba ya simu",
+      "bankAccountNumber": "Namba ya akaunti",
+      "holderName": "Jina la mmiliki wa akaunti",
+      "bankName": "Benki",
+      "holderHint": "Mmiliki lazima awe wewe (au kampuni yako): tunakagua kabla ya kila malipo.",
+      "cancel": "Ghairi",
+      "save": "Hifadhi",
+      "accountSaved": "Akaunti ya malipo imehifadhiwa.",
+      "saveError": "Imeshindikana kuhifadhi. Kagua taarifa.",
+      "payoutsTitle": "Historia ya malipo",
+      "noPayouts": "Hakuna malipo kwa sasa.",
+      "reference": "Kumb.",
+      "escrowTitle": "Pesa za ukodishaji wako",
+      "escrowHint": "Kwa kila ukodishaji uliolipwa: pesa ziko wapi.",
+      "noEscrow": "Hakuna ukodishaji uliolipwa kwa sasa.",
+      "heldUntilReturn": "Zimeshikiliwa hadi gari litakaporudishwa",
+      "heldUntil": "Malipo yamepangwa kuanzia {date}",
+      "heldDisputed": "Zimeshikiliwa: tukio au malalamiko yanaendelea",
+      "releasedOn": "Zimeachiliwa tarehe {date}",
+      "cancelledOn": "Umeghairiwa tarehe {date}",
+      "compensation": "Fidia imejumuishwa: {amount}"
+    },
+    "receipts": {
+      "title": "Risiti zangu",
+      "subtitle": "Risiti kwa kila malipo, malipo uliyopokea na marejesho.",
+      "loading": "Inapakia…",
+      "loadError": "Imeshindikana kupakia risiti.",
+      "empty": "Hakuna risiti kwa sasa.",
+      "types": {
+        "PAYMENT": "Risiti ya malipo",
+        "PAYOUT": "Risiti ya malipo uliyopokea",
+        "REFUND": "Risiti ya marejesho"
+      },
+      "backToList": "Risiti zangu",
+      "print": "Chapisha / PDF",
+      "number": "Na.",
+      "total": "Jumla",
+      "recipient": "Mpokeaji",
+      "booking": "Uhifadhi",
+      "vehicle": "Gari",
+      "period": "Kipindi",
+      "method": "Njia",
+      "account": "Akaunti",
+      "reference": "Kumbukumbu",
+      "paidByThirdParty": "Imelipwa na ndugu",
+      "yes": "Ndiyo",
+      "legalNote": "Risiti ya kielektroniki iliyotolewa na BudaxDrive (waraka wa BRB Na. 008/SP/2026). Ihifadhi: ni ushahidi endapo kutakuwa na malalamiko."
+    },
+    "complaints": {
+      "title": "Malalamiko ya malipo",
+      "subtitle": "Tatizo la malipo, marejesho au malipo uliyopaswa kupokea? Tuambie: tunajibu ndani ya siku 15 za kazi.",
+      "booking": "Uhifadhi unaohusika",
+      "noBooking": "Hakuna uhifadhi maalum",
+      "category": "Sababu",
+      "message": "Ujumbe wako",
+      "messagePlaceholder": "Eleza tatizo: tarehe, kiasi, msimbo wa muamala…",
+      "slaHint": "Wakati malalamiko yako wazi kuhusu uhifadhi, pesa za uhifadhi huo zinabaki zimeshikiliwa.",
+      "send": "Tuma",
+      "sent": "Malalamiko yametumwa.",
+      "sendError": "Imeshindikana kutuma. Jaribu tena.",
+      "mine": "Malalamiko yangu",
+      "none": "Hakuna malalamiko.",
+      "sentOn": "Yametumwa tarehe {date}",
+      "dueBy": "jibu kabla ya {date}",
+      "response": "Jibu la BudaxDrive"
+    },
+    "publicPay": {
+      "loading": "Inapakia…",
+      "title": "{name} anakuomba ulipie ukodishaji huu",
+      "subtitle": "Malipo salama ya BudaxDrive: huhitaji akaunti.",
+      "total": "Jumla",
+      "depositNote": "Dhamana inarejeshwa mwishoni mwa ukodishaji, kupitia njia iliyolipa.",
+      "payButton": "Lipa",
+      "safety": "Kiungo binafsi kinatumika hadi {date}. BudaxDrive inashikilia pesa hadi mwisho wa ukodishaji.",
+      "underReview": "Malipo yamepokelewa: timu yetu inayakagua. Asante!",
+      "paid": "Asante! Malipo yamethibitishwa na uhifadhi wa {name} umethibitishwa.",
+      "cardConfirming": "Inathibitisha malipo ya kadi…",
+      "genericError": "Hitilafu imetokea. Jaribu tena.",
+      "errors": {
+        "invalidTitle": "Kiungo si sahihi",
+        "invalidDescription": "Kiungo hiki cha malipo hakipo. Kikague au omba kipya.",
+        "expiredTitle": "Kiungo kimeisha muda",
+        "expiredDescription": "Kiungo hiki hakitumiki tena. Omba kiungo kipya kwa aliyekutumia.",
+        "genericTitle": "Ukurasa haupatikani",
+        "genericDescription": "Jaribu tena baada ya muda mfupi."
+      }
+    },
+    "admin": {
+      "title": "Malipo",
+      "modeManual": "Hali ya mikono: unakagua malipo, unawalipa wamiliki na kufanya marejesho, kisha unayaweka kuwa yamefanyika.",
+      "modeSandbox": "Hali ya majaribio (sandbox): kila kitu kinakubaliwa moja kwa moja. Isitumike kamwe kwa kazi halisi.",
+      "refresh": "Onyesha upya",
+      "loading": "Inapakia…",
+      "loadError": "Imeshindikana kupakia.",
+      "done": "Imekamilika.",
+      "actionError": "Kitendo kimeshindikana.",
+      "approved": "Malipo yamethibitishwa.",
+      "empty": "Hakuna cha kushughulikia.",
+      "tabs": {
+        "reviews": "Ya kukagua",
+        "payouts": "Malipo kwa wamiliki",
+        "refunds": "Marejesho",
+        "settlements": "Pesa zilizoshikiliwa",
+        "complaints": "Malalamiko"
+      },
+      "stats": {
+        "toReview": "Malipo ya kukagua",
+        "payoutsToSend": "Malipo ya kufanya",
+        "refundsToSend": "Marejesho ya kufanya",
+        "inEscrow": "Pesa zilizoshikiliwa"
+      },
+      "alerts": {
+        "reviewLate": "Malipo {count} yanasubiri ukaguzi kwa zaidi ya saa 24.",
+        "escrowLate": "Ukodishaji {count} umepita kikomo cha kisheria cha kushikilia pesa (BRB: siku 4 za kazi, siku 14 kwa kimataifa).",
+        "complaintsLate": "Malalamiko {count} yamepita kikomo cha kujibu cha siku 15 za kazi."
+      },
+      "reviewsHint": "Thibitisha tu baada ya kuona pesa kwenye taarifa ya akaunti ya biashara (kiasi sawa, msimbo sawa).",
+      "late": "Imechelewa",
+      "thirdParty": "Imelipwa na ndugu",
+      "code": "Msimbo",
+      "from": "kutoka",
+      "approve": "Thibitisha",
+      "reject": "Kataa",
+      "rejectTitle": "Kataa malipo haya",
+      "rejectReason": "Sababu itakayoonyeshwa kwa mteja (si lazima)",
+      "payoutsHint": "Tuma pesa kutoka akaunti ya biashara, kisha weka malipo kuwa yamelipwa pamoja na kumbukumbu ya muamala.",
+      "noAccount": "Mwenye gari bado hana akaunti ya kupokea malipo.",
+      "reference": "Kumb.",
+      "markPaid": "Weka imelipwa",
+      "markPaidTitle": "Malipo yamefanyika",
+      "referenceLabel": "Kumbukumbu ya muamala (SMS au taarifa)",
+      "markFailed": "Imeshindikana",
+      "markFailedTitle": "Ripoti kushindikana",
+      "failureReason": "Sababu",
+      "retry": "Jaribu tena",
+      "refundsHint": "Rejesha kwa namba (au akaunti) iliyolipa, kisha weka marejesho kuwa yamefanyika.",
+      "markRefunded": "Weka imerejeshwa",
+      "markRefundedTitle": "Marejesho yamefanyika",
+      "settlementsHint": "Pesa za uhifadhi uliolipwa, zikisubiri mwisho wa ukodishaji (au zimeshikiliwa na mgogoro).",
+      "disputed": "Mgogoro",
+      "pastDeadline": "Kikomo cha kisheria kimepita",
+      "international": "Kimataifa",
+      "escrowBreakdown": "Ukodishaji {rental} · Kamisheni {commission} · Dhamana {deposit} FBu",
+      "heldSince": "Zimeshikiliwa tangu {date}",
+      "returnedOn": "limerudishwa {date}",
+      "releaseAt": "kuachiliwa {date}",
+      "legalDeadline": "kikomo cha kisheria {date}",
+      "releaseTitle": "Uachilie pesa hizi sasa?",
+      "releaseConfirmLabel": "Maoni (si lazima)",
+      "releaseNow": "Achilia",
+      "dueBy": "jibu kabla ya {date}",
+      "respond": "Jibu",
+      "respondTitle": "Jibu malalamiko",
+      "responseLabel": "Jibu (linatumwa kwa mwandishi)",
+      "respondAndClose": "Jibu na ufunge",
+      "closeTitle": "Jibu na ufunge",
+      "cancel": "Ghairi"
+    },
+    "diaspora": {
+      "title": "Kulipa ukiwa nje ya nchi",
+      "intro": "Unaishi nje ya Burundi na unataka kukodisha gari wakati wa ziara zako, au kulipia la ndugu? Njia tatu.",
+      "mobileMoney": {
+        "title": "1. Tuma faranga kwenye Mobile Money",
+        "when": "Rahisi zaidi, na mara nyingi ya bei nafuu zaidi.",
+        "step1": "Tuma faranga za Burundi kwenye Lumicash au EcoCash yako (au ya ndugu) kupitia huduma ya uhamisho iliyoidhinishwa: Remitly, WorldRemit, TOWB…",
+        "step2": "Kutoka kwenye simu hiyo, lipia uhifadhi wako kwa namba ya biashara ya BudaxDrive inayoonyeshwa wakati wa kulipa.",
+        "step3": "Andika msimbo wa muamala uliopokea kwa SMS: malipo yako yanakaguliwa na uhifadhi unathibitishwa."
+      },
+      "relative": {
+        "title": "2. Mwombe ndugu alipe",
+        "when": "Mtu aliye Burundi anahifadhi, na wewe unalipa kwa niaba yake (au kinyume chake).",
+        "step1": "Mtu huyo anahifadhi kwenye BudaxDrive na kuchagua « Mwombe ndugu alipe ».",
+        "step2": "Anakutumia kiungo salama kwa WhatsApp au SMS.",
+        "step3": "Unafungua kiungo na kulipa kwa kadi au Mobile Money, bila kufungua akaunti."
+      },
+      "card": {
+        "title": "3. Lipa kwa kadi ya benki",
+        "when": "Visa au Mastercard, kutoka nchi yoyote.",
+        "step1": "Chagua « Lipa kwa kadi » kwenye dirisha la malipo.",
+        "step2": "Kiasi kinatozwa kwa faranga za Burundi; benki yako inakibadilisha kuwa sarafu yako.",
+        "step3": "Ukighairi, au mwishoni mwa ukodishaji, dhamana inarejeshwa moja kwa moja kwenye kadi."
+      },
+      "protectionTitle": "Pesa zako zinalindwa",
+      "protection": "BudaxDrive inashikilia pesa zako hadi mwisho wa ukodishaji na hapo ndipo humlipa mwenye gari. Ukighairi, unarejeshewa kulingana na masharti yetu, kupitia njia iliyolipa.",
+      "exchangeNote": "Malipo kwa fedha za kigeni yanabadilishwa kwa kiwango rasmi. Una swali?",
+      "contact": "Wasiliana nasi"
+    }
   }
 }

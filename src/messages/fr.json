@@ -51,7 +51,9 @@
     "viewHistory": "Voir l'historique des notifications",
     "viewNewOnly": "Voir seulement les nouvelles",
     "closeMenu": "Fermer",
-    "openMenu": "Menu"
+    "openMenu": "Menu",
+    "payouts": "Mes versements",
+    "receipts": "Mes reçus"
   },
   "footer": {
     "tagline": "Location de voitures entre particuliers au Burundi. Simple, sécurisé et abordable.",
@@ -64,7 +66,8 @@
     "copyright": "© 2025 CarShare Burundi. Tous droits réservés.",
     "contactLabel": "Contact:",
     "privacy": "Confidentialité",
-    "legalNotice": "Mentions légales"
+    "legalNotice": "Mentions légales",
+    "payFromAbroad": "Payer depuis l'étranger"
   },
   "home": {
     "categoryFindCar": {
@@ -340,7 +343,9 @@
     "expensesInfoItem1": "Calculez votre profit réel (revenus - dépenses)",
     "expensesInfoItem2": "Optimisez la rentabilité de chaque véhicule",
     "expensesInfoItem3": "Préparez votre déclaration fiscale (déductions possibles)",
-    "expensesInfoItem4": "Gardez une trace de tous vos frais avec reçus"
+    "expensesInfoItem4": "Gardez une trace de tous vos frais avec reçus",
+    "managePayoutsTitle": "Mes versements",
+    "managePayoutsDescription": "Argent bloqué, versements reçus et compte de versement (Lumicash, EcoCash, banque)."
   },
   "financial": {
     "summaryTitle": "Résumé Financier",
@@ -559,7 +564,8 @@
       "premiumInitError": "Erreur lors de la création du paiement Premium.",
       "mobilePaymentError": "Erreur de paiement mobile.",
       "stripeError": "Erreur Stripe.",
-      "stalePendingPayment": "Ce paiement en attente n'est plus valide. Merci de relancer votre abonnement Premium."
+      "stalePendingPayment": "Ce paiement en attente n'est plus valide. Merci de relancer votre abonnement Premium.",
+      "premiumUnderReview": "Paiement reçu ! Votre Premium sera activé dès que notre équipe l'aura vérifié."
     },
     "bioLabel": "Bio",
     "bioHelp": "Visible publiquement sur votre page hôte."
@@ -847,7 +853,8 @@
       "mobilePaymentError": "Erreur lors du paiement mobile.",
       "successTitle": "Paiement validé !",
       "successMessage": "Félicitations ! Votre véhicule bénéficie maintenant de sa visibilité pour {months} mois.",
-      "backToDashboard": "Retourner au tableau de bord"
+      "backToDashboard": "Retourner au tableau de bord",
+      "paymentUnderReview": "Paiement reçu ! Votre Boost sera activé dès que notre équipe l'aura vérifié."
     },
     "metadata": {
       "title": "{make} {model} — {price} FBU/jour | BudaxDrive",
@@ -917,8 +924,10 @@
         "sessionExpiredMessage": "Vous avez été déconnecté.",
         "onlinePaymentInitError": "Impossible d'initier le paiement en ligne.",
         "redirectUrlMissing": "Impossible de démarrer le paiement, veuillez réessayer.",
-        "onlinePaymentErrorMessage": "Erreur de paiement en ligne."
-      }
+        "onlinePaymentErrorMessage": "Erreur de paiement en ligne.",
+        "paymentUnderReviewMessage": "Paiement reçu ! Il est en cours de vérification ; vous serez prévenu dès sa validation."
+      },
+      "rentalOnly": "Location"
     },
     "myBookings": {
       "pageTitle": "Mes Réservations",
@@ -1413,7 +1422,8 @@
         "vehicles": "Gestion Véhicules",
         "promotions": "Gestion Promotions",
         "reviews": "Gestion Avis",
-        "incidents": "Gestion Incidents"
+        "incidents": "Gestion Incidents",
+        "payments": "Paiements"
       }
     },
     "dashboard": {
@@ -2122,7 +2132,11 @@
       "successRedirecting": "Paiement réussi. Redirection...",
       "title": "Paiement",
       "amountDue": "Montant à régler",
-      "proceedToPayment": "Procéder au paiement"
+      "proceedToPayment": "Procéder au paiement",
+      "paymentUnderReview": "Paiement reçu, en cours de vérification.",
+      "underReviewTitle": "Paiement en cours de vérification",
+      "underReviewDescription": "Nous avons bien reçu votre paiement. Notre équipe le vérifie (en général sous 24 h) et vous serez prévenu dès sa validation.",
+      "backToProfile": "Retour à mon profil"
     }
   },
   "search": {
@@ -2208,7 +2222,18 @@
     "documentTypes": {
       "INSURANCE": "L'assurance",
       "TECHNICAL_CONTROL": "Le contrôle technique"
-    }
+    },
+    "PAYMENT_DECLARED_ADMIN": "Paiement {method} à vérifier : {amount} {currency}.",
+    "PAYMENT_UNDER_REVIEW": "Paiement reçu, en cours de vérification. Vous serez prévenu dès sa validation.",
+    "FUNDS_RELEASED": "Location terminée : {amount} {currency} vous sont versés.",
+    "PAYOUT_ACCOUNT_REQUIRED": "Un versement de {amount} {currency} vous attend : ajoutez votre compte de versement.",
+    "PAYOUT_SENT": "Versement effectué : {amount} {currency}.",
+    "PAYOUT_FAILED": "Votre versement de {amount} {currency} n'a pas abouti : vérifiez votre compte de versement.",
+    "REFUND_ISSUED": "Remboursement de {amount} {currency} en cours.",
+    "REFUND_SENT": "Remboursement effectué : {amount} {currency}.",
+    "PAYMENT_COMPLAINT_RECEIVED": "Nouvelle réclamation paiement à traiter.",
+    "PAYMENT_COMPLAINT_ANSWERED": "Nous avons répondu à votre réclamation.",
+    "PAYMENT_OPS_ALERT": "Opération d'argent à effectuer : {amount} {currency}."
   },
   "hosts": {
     "metaTitle": "{name} — Hôte BudaxDrive",
@@ -2228,5 +2253,349 @@
     "notFoundTitle": "Profil introuvable",
     "notFoundText": "Ce profil n'existe pas ou n'est plus disponible.",
     "backToHome": "Retour à l'accueil"
+  },
+  "money": {
+    "modal": {
+      "close": "Fermer",
+      "previousAttemptRejected": "Votre paiement précédent n'a pas pu être validé :",
+      "automaticConfirmation": "Validation immédiate dès que votre paiement est reçu.",
+      "manualConfirmation": "Notre équipe vérifie chaque paiement sur notre relevé (en général sous 24 h). Les dates restent bloquées pour vous pendant la vérification.",
+      "configUnavailable": "Impossible de charger les moyens de paiement. Réessayez dans un instant.",
+      "loadingOptions": "Chargement des moyens de paiement…",
+      "mobileMoneyUnavailable": "Le paiement mobile n'est pas encore ouvert. Utilisez la carte bancaire ou contactez-nous.",
+      "stepSend": "Envoyez exactement {amount} au numéro {number} ({name}) depuis votre téléphone.",
+      "stepSendBank": "Faites un virement de {amount} sur le compte {account} ({bank}, au nom de {name}).",
+      "stepSendSandbox": "Mode test : aucun envoi réel. Saisissez n'importe quel numéro et code pour simuler un paiement de {amount}.",
+      "stepKeepCode": "Notez le code de transaction reçu par SMS.",
+      "stepKeepBankReference": "Notez la référence du virement donnée par votre banque.",
+      "stepFillForm": "Indiquez ci-dessous le numéro qui a payé et ce code, puis confirmez.",
+      "bankReferenceLabel": "Référence du virement",
+      "transactionCodeLabel": "Code de transaction (SMS)",
+      "transactionCodePlaceholder": "ex. 8H3K9L2",
+      "declarePayment": "Confirmer mon paiement",
+      "cardHint": "Idéal depuis l'étranger. Le montant est débité en francs burundais ; votre banque le convertit.",
+      "payByCard": "Payer par carte",
+      "abroadHelp": "Vous payez depuis l'étranger ? Voir les solutions"
+    },
+    "labels": {
+      "methods": {
+        "LUMICASH": "Lumicash",
+        "ECOCASH": "EcoCash",
+        "BANK_TRANSFER": "Virement bancaire",
+        "CARD": "Carte bancaire",
+        "IHELA": "iHela",
+        "ORANGE_MONEY": "Orange Money",
+        "AIRTEL_MONEY": "Airtel Money",
+        "CASH": "Espèces"
+      },
+      "refundReasons": {
+        "DEPOSIT_RETURN": "Caution rendue",
+        "CANCELLATION": "Remboursement d'annulation",
+        "OWNER_CANCELLATION": "Annulation par le propriétaire",
+        "ADMIN_REFUND": "Remboursement BudaxDrive"
+      },
+      "refundStatuses": {
+        "PENDING": "En cours",
+        "PROCESSING": "En cours",
+        "COMPLETED": "Effectué",
+        "FAILED": "À relancer"
+      },
+      "payoutReasons": {
+        "RENTAL": "Location",
+        "LATE_CANCELLATION": "Annulation tardive du client"
+      },
+      "payoutStatuses": {
+        "AWAITING_ACCOUNT": "Compte à renseigner",
+        "PENDING": "Programmé",
+        "PROCESSING": "En cours",
+        "PAID": "Versé",
+        "FAILED": "Échec"
+      },
+      "settlementStatuses": {
+        "HELD": "Bloqué",
+        "RELEASED": "Libéré",
+        "CANCELLED": "Annulé"
+      },
+      "complaintCategories": {
+        "PAYMENT_NOT_RECOGNIZED": "Mon paiement n'est pas reconnu",
+        "REFUND_MISSING": "Je n'ai pas reçu mon remboursement",
+        "PAYOUT_MISSING": "Je n'ai pas reçu mon versement",
+        "WRONG_AMOUNT": "Le montant est incorrect",
+        "OTHER": "Autre"
+      },
+      "complaintStatuses": {
+        "OPEN": "En attente",
+        "ANSWERED": "Répondu",
+        "CLOSED": "Clôturé"
+      },
+      "receiptLines": {
+        "rental": "Location",
+        "serviceFee": "Frais de service BudaxDrive",
+        "deposit": "Caution (remboursable)",
+        "boost": "Mise en avant (Boost)",
+        "premium": "Abonnement Premium",
+        "registration": "Frais d'inscription entreprise",
+        "damageCompensation": "Dédommagement (prélevé sur la caution)",
+        "lateCancellationShare": "Part conservée (annulation tardive)",
+        "payout": "Versement",
+        "depositReturn": "Caution rendue",
+        "refund": "Remboursement"
+      },
+      "purposes": {
+        "BOOKING": "Réservation",
+        "BOOST": "Boost",
+        "PREMIUM_SUBSCRIPTION": "Abonnement Premium",
+        "COMPANY_REGISTRATION_FEE": "Inscription entreprise"
+      }
+    },
+    "share": {
+      "title": "Faire payer par un proche",
+      "description": "Un membre de votre famille, au Burundi ou à l'étranger, peut payer à votre place sans créer de compte. Envoyez-lui ce lien.",
+      "createButton": "Créer le lien de paiement",
+      "linkLabel": "Lien de paiement",
+      "copy": "Copier",
+      "copied": "Copié",
+      "shareWhatsapp": "Envoyer par WhatsApp",
+      "whatsappMessage": "Bonjour, peux-tu payer ma location BudaxDrive ? Voici le lien sécurisé : {url}",
+      "expires": "Valable jusqu'au {date}. Un nouveau lien annule le précédent.",
+      "createError": "Impossible de créer le lien. Réessayez.",
+      "copyError": "Copie impossible : sélectionnez le lien et copiez-le."
+    },
+    "quote": {
+      "rental": "Location : {days, plural, one {# jour} other {# jours}} × {rate} FBu",
+      "serviceFee": "Frais de service BudaxDrive ({percent} %)",
+      "paymentFee": "Frais de paiement",
+      "deposit": "Caution",
+      "depositHint": "Rendue à la fin de la location",
+      "total": "Total à payer",
+      "policyTitle": "Bon à savoir avant de payer",
+      "freeCancellation": "Annulation gratuite jusqu'à {hours} h avant le début : tout vous est rendu.",
+      "lateCancellation": "Après, {percent} % du prix de location et toute la caution vous sont rendus.",
+      "escrow": "Votre argent est conservé par BudaxDrive et n'est versé au propriétaire que {hours} h après la restitution du véhicule, s'il n'y a pas de problème."
+    },
+    "booking": {
+      "payNow": "Payer maintenant",
+      "underReview": "Paiement reçu : notre équipe le vérifie. Vos dates restent bloquées pendant la vérification.",
+      "declaredUnderReview": "Paiement reçu ! Il est en cours de vérification ; vous serez prévenu dès sa validation.",
+      "paymentValidated": "Paiement validé, votre réservation est confirmée.",
+      "genericError": "Une erreur est survenue. Réessayez.",
+      "cancel": "Annuler la réservation",
+      "cancelTitle": "Annuler cette réservation ?",
+      "cancelFree": "Vous serez remboursé de {refund} sur le moyen de paiement utilisé.",
+      "cancelLate": "Annulation tardive : vous serez remboursé de {refund}. {kept} reviennent au propriétaire et à BudaxDrive.",
+      "cancelNotAllowed": "La location a commencé : l'annulation n'est plus possible. Signalez un incident si besoin.",
+      "cancelConfirm": "Oui, annuler",
+      "keepBooking": "Garder ma réservation",
+      "close": "Fermer",
+      "cancelled": "Réservation annulée. Le remboursement est en cours.",
+      "receipts": "Mes reçus",
+      "reportProblem": "Signaler un problème de paiement"
+    },
+    "payouts": {
+      "loading": "Chargement…",
+      "loadError": "Impossible de charger vos versements.",
+      "back": "Retour aux finances",
+      "title": "Mes versements",
+      "subtitle": "L'argent de vos locations : bloqué pendant la location, puis versé sur votre compte.",
+      "statHeld": "Bloqué (locations en cours)",
+      "statToReceive": "À recevoir",
+      "statPaid": "Déjà versé",
+      "waitingForAccount": "Un versement vous attend : ajoutez un compte de versement pour le recevoir.",
+      "noAccountYet": "Ajoutez le compte sur lequel vous voulez recevoir vos gains.",
+      "accountsTitle": "Comptes de versement",
+      "accountsHint": "Le compte par défaut reçoit vos versements.",
+      "addAccount": "Ajouter un compte",
+      "default": "Par défaut",
+      "makeDefault": "Mettre par défaut",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer ce compte de versement ?",
+      "method": "Moyen",
+      "phoneNumber": "Numéro de téléphone",
+      "bankAccountNumber": "Numéro de compte",
+      "holderName": "Nom du titulaire",
+      "bankName": "Banque",
+      "holderHint": "Le titulaire doit être vous (ou votre entreprise) : nous le vérifions avant chaque versement.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "accountSaved": "Compte de versement enregistré.",
+      "saveError": "Enregistrement impossible. Vérifiez les informations.",
+      "payoutsTitle": "Historique des versements",
+      "noPayouts": "Aucun versement pour le moment.",
+      "reference": "Réf.",
+      "escrowTitle": "Argent de vos locations",
+      "escrowHint": "Pour chaque location payée : où en est l'argent.",
+      "noEscrow": "Aucune location payée pour le moment.",
+      "heldUntilReturn": "Bloqué jusqu'à la restitution du véhicule",
+      "heldUntil": "Versement prévu à partir du {date}",
+      "heldDisputed": "Bloqué : incident ou réclamation en cours",
+      "releasedOn": "Libéré le {date}",
+      "cancelledOn": "Annulée le {date}",
+      "compensation": "Dédommagement inclus : {amount}"
+    },
+    "receipts": {
+      "title": "Mes reçus",
+      "subtitle": "Un reçu pour chaque paiement, versement et remboursement.",
+      "loading": "Chargement…",
+      "loadError": "Impossible de charger les reçus.",
+      "empty": "Aucun reçu pour le moment.",
+      "types": {
+        "PAYMENT": "Reçu de paiement",
+        "PAYOUT": "Reçu de versement",
+        "REFUND": "Reçu de remboursement"
+      },
+      "backToList": "Mes reçus",
+      "print": "Imprimer / PDF",
+      "number": "N°",
+      "total": "Total",
+      "recipient": "Bénéficiaire",
+      "booking": "Réservation",
+      "vehicle": "Véhicule",
+      "period": "Période",
+      "method": "Moyen",
+      "account": "Compte",
+      "reference": "Référence",
+      "paidByThirdParty": "Payé par un proche",
+      "yes": "Oui",
+      "legalNote": "Reçu électronique émis par BudaxDrive (circulaire BRB n° 008/SP/2026). Conservez-le : il fait foi en cas de réclamation."
+    },
+    "complaints": {
+      "title": "Réclamations paiement",
+      "subtitle": "Un problème avec un paiement, un remboursement ou un versement ? Dites-le-nous : nous répondons sous 15 jours ouvrables.",
+      "booking": "Réservation concernée",
+      "noBooking": "Aucune réservation en particulier",
+      "category": "Motif",
+      "message": "Votre message",
+      "messagePlaceholder": "Décrivez le problème : date, montant, code de transaction…",
+      "slaHint": "Tant qu'une réclamation est ouverte sur une réservation, l'argent de cette réservation reste bloqué.",
+      "send": "Envoyer",
+      "sent": "Réclamation envoyée.",
+      "sendError": "Envoi impossible. Réessayez.",
+      "mine": "Mes réclamations",
+      "none": "Aucune réclamation.",
+      "sentOn": "Envoyée le {date}",
+      "dueBy": "réponse au plus tard le {date}",
+      "response": "Réponse de BudaxDrive"
+    },
+    "publicPay": {
+      "loading": "Chargement…",
+      "title": "{name} vous demande de payer cette location",
+      "subtitle": "Paiement sécurisé BudaxDrive : pas besoin de compte.",
+      "total": "Total",
+      "depositNote": "La caution est rendue à la fin de la location, sur le moyen qui a payé.",
+      "payButton": "Payer",
+      "safety": "Lien personnel valable jusqu'au {date}. L'argent est conservé par BudaxDrive jusqu'à la fin de la location.",
+      "underReview": "Paiement reçu : notre équipe le vérifie. Merci !",
+      "paid": "Merci ! Le paiement est validé et la réservation de {name} est confirmée.",
+      "cardConfirming": "Confirmation du paiement par carte en cours…",
+      "genericError": "Une erreur est survenue. Réessayez.",
+      "errors": {
+        "invalidTitle": "Lien invalide",
+        "invalidDescription": "Ce lien de paiement n'existe pas. Vérifiez-le ou demandez-en un nouveau.",
+        "expiredTitle": "Lien expiré",
+        "expiredDescription": "Ce lien n'est plus valable. Demandez un nouveau lien à la personne qui vous l'a envoyé.",
+        "genericTitle": "Page indisponible",
+        "genericDescription": "Réessayez dans quelques instants."
+      }
+    },
+    "admin": {
+      "title": "Paiements",
+      "modeManual": "Mode manuel : vous vérifiez les paiements, effectuez versements et remboursements, puis les marquez comme faits.",
+      "modeSandbox": "Mode test (sandbox) : tout est accepté automatiquement. Jamais en production.",
+      "refresh": "Actualiser",
+      "loading": "Chargement…",
+      "loadError": "Chargement impossible.",
+      "done": "C'est fait.",
+      "actionError": "Action impossible.",
+      "approved": "Paiement validé.",
+      "empty": "Rien à traiter.",
+      "tabs": {
+        "reviews": "À vérifier",
+        "payouts": "Versements",
+        "refunds": "Remboursements",
+        "settlements": "Argent bloqué",
+        "complaints": "Réclamations"
+      },
+      "stats": {
+        "toReview": "Paiements à vérifier",
+        "payoutsToSend": "Versements à faire",
+        "refundsToSend": "Remboursements à faire",
+        "inEscrow": "Argent bloqué"
+      },
+      "alerts": {
+        "reviewLate": "{count, plural, one {# paiement attend} other {# paiements attendent}} une vérification depuis plus de 24 h.",
+        "escrowLate": "{count, plural, one {# location dépasse} other {# locations dépassent}} le délai légal de séquestre (BRB : 4 jours ouvrables, 14 jours à l'international).",
+        "complaintsLate": "{count, plural, one {# réclamation dépasse} other {# réclamations dépassent}} le délai de réponse de 15 jours ouvrables."
+      },
+      "reviewsHint": "Validez seulement après avoir vu l'argent sur le relevé du compte marchand (même montant, même code).",
+      "late": "En retard",
+      "thirdParty": "Payé par un proche",
+      "code": "Code",
+      "from": "depuis le",
+      "approve": "Valider",
+      "reject": "Refuser",
+      "rejectTitle": "Refuser ce paiement",
+      "rejectReason": "Motif affiché au client (facultatif)",
+      "payoutsHint": "Envoyez l'argent depuis le compte marchand, puis marquez le versement comme payé avec la référence de l'opération.",
+      "noAccount": "Le propriétaire n'a pas encore de compte de versement.",
+      "reference": "Réf.",
+      "markPaid": "Marquer payé",
+      "markPaidTitle": "Versement effectué",
+      "referenceLabel": "Référence de l'opération (SMS ou relevé)",
+      "markFailed": "Échec",
+      "markFailedTitle": "Signaler un échec",
+      "failureReason": "Motif",
+      "retry": "Relancer",
+      "refundsHint": "Remboursez au numéro (ou au compte) qui a payé, puis marquez le remboursement comme effectué.",
+      "markRefunded": "Marquer remboursé",
+      "markRefundedTitle": "Remboursement effectué",
+      "settlementsHint": "Argent des réservations payées, en attente de la fin de la location (ou bloqué par un litige).",
+      "disputed": "Litige",
+      "pastDeadline": "Délai légal dépassé",
+      "international": "International",
+      "escrowBreakdown": "Location {rental} · Commission {commission} · Caution {deposit} FBu",
+      "heldSince": "Bloqué depuis le {date}",
+      "returnedOn": "rendu le {date}",
+      "releaseAt": "libération le {date}",
+      "legalDeadline": "limite légale {date}",
+      "releaseTitle": "Libérer cet argent maintenant ?",
+      "releaseConfirmLabel": "Commentaire (facultatif)",
+      "releaseNow": "Libérer",
+      "dueBy": "réponse avant le {date}",
+      "respond": "Répondre",
+      "respondTitle": "Répondre à la réclamation",
+      "responseLabel": "Réponse (envoyée à l'auteur)",
+      "respondAndClose": "Répondre et clôturer",
+      "closeTitle": "Répondre et clôturer",
+      "cancel": "Annuler"
+    },
+    "diaspora": {
+      "title": "Payer depuis l'étranger",
+      "intro": "Vous vivez hors du Burundi et voulez louer une voiture pendant vos séjours, ou payer celle d'un proche ? Trois solutions.",
+      "mobileMoney": {
+        "title": "1. Envoyer des francs sur Mobile Money",
+        "when": "La plus simple, et souvent la moins chère.",
+        "step1": "Envoyez des francs burundais sur votre Lumicash ou EcoCash (ou celui d'un proche) avec un service de transfert agréé : Remitly, WorldRemit, TOWB…",
+        "step2": "Depuis ce téléphone, payez votre réservation au numéro marchand BudaxDrive indiqué au moment du paiement.",
+        "step3": "Saisissez le code de transaction reçu par SMS : votre paiement est vérifié et la réservation confirmée."
+      },
+      "relative": {
+        "title": "2. Faire payer par un proche",
+        "when": "Quelqu'un au Burundi réserve, et vous payez à sa place (ou l'inverse).",
+        "step1": "La personne réserve sur BudaxDrive et choisit « Faire payer par un proche ».",
+        "step2": "Elle vous envoie le lien sécurisé par WhatsApp ou SMS.",
+        "step3": "Vous ouvrez le lien et payez par carte ou Mobile Money, sans créer de compte."
+      },
+      "card": {
+        "title": "3. Payer par carte bancaire",
+        "when": "Visa ou Mastercard, depuis n'importe quel pays.",
+        "step1": "Choisissez « Payer par carte » dans la fenêtre de paiement.",
+        "step2": "Le montant est débité en francs burundais ; votre banque le convertit dans votre devise.",
+        "step3": "En cas d'annulation ou à la fin de la location, la caution est remboursée directement sur la carte."
+      },
+      "protectionTitle": "Votre argent est protégé",
+      "protection": "BudaxDrive conserve votre argent jusqu'à la fin de la location et ne paie le propriétaire qu'ensuite. En cas d'annulation, vous êtes remboursé selon nos conditions, sur le moyen qui a payé.",
+      "exchangeNote": "Les paiements en devises sont convertis au taux officiel. Une question ?",
+      "contact": "Contactez-nous"
+    }
   }
 }

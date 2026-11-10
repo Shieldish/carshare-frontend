@@ -11,17 +11,19 @@ import ConfirmDeleteModal from '@/app/bookings/my-bookings/ConfirmDeleteModal';
 import LeaveReviewModal from '@/app/bookings/my-bookings/LeaveReviewModal';
 import { StarRating } from '@/app/components/reviews/VehicleReviews';
 import type { Review } from '@/types/review';
-import { MessageSquare, ClipboardCheck, AlertTriangle, Star, Pencil, Trash2, CreditCard, CheckCircle, ArrowLeft, Mail } from 'lucide-react';
+import { MessageSquare, ClipboardCheck, AlertTriangle, Star, Pencil, Trash2, CheckCircle, ArrowLeft, Mail } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { Badge, Button } from '@/app/components/ui';
 import type { BadgeVariant } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
+import BookingMoneyPanel from '@/app/bookings/my-bookings/BookingMoneyPanel';
+import type { Refund } from '@/lib/payments';
 
 // Types mis à jour pour correspondre à la nouvelle structure
 type PaymentInfo = {
   id: string;
-  status: 'PENDING' | 'CAPTURED' | 'FAILED' | 'REFUNDED';
+  status: 'PENDING' | 'PROCESSING' | 'AUTHORIZED' | 'CAPTURED' | 'FAILED' | 'REFUNDED';
 };
 
 type CompanyContactInfo = {
@@ -54,10 +56,14 @@ type Booking = {
 function BookingCard({
   booking,
   onDelete,
+  onChanged,
+  refunds,
   isHighlighted = false,
 }: {
   booking: Booking;
   onDelete: (id: number) => void;
+  onChanged: () => void;
+  refunds: Refund[];
   isHighlighted?: boolean;
 }) {
   const t = useTranslations('bookings.myBookings.card');
@@ -75,7 +81,8 @@ function BookingCard({
 
   const imageUrl = getPrimaryImageUrl(vehicle);
 
-  const [isLoading, setIsLoading] = useState(false);
+  // Plus de paiement direct ici (voir BookingMoneyPanel) : l'ancienne modale reste inactive.
+  const isLoading = false;
   const [error, setError] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -138,34 +145,6 @@ function BookingCard({
 
   const handleOpenChat = () => {
     openChat(booking.id);
-  };
-
-  const handleOnlinePayment = async () => {
-    if (!payment || payment.status !== 'PENDING') {
-      toast.error(t('errors.paymentNotPending'));
-      setError(t('errors.paymentNotPending'));
-      return;
-    }
-
-    setIsLoading(true);
-    setError('');
-
-    try {
-      const response = await apiClient.post(`/api/payments/${payment.id}/initiate-online-payment`, {});
-      if (response && response.redirectUrl) {
-        // Le paiement Stripe quitte la page : payment/callback lit cette valeur pour savoir
-        // qu'il s'agissait d'une réservation et rediriger au bon endroit au retour.
-        sessionStorage.setItem('paymentSource', 'booking');
-        window.location.href = response.redirectUrl;
-      } else {
-        throw new Error(t('errors.paymentUrlMissing'));
-      }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t('errors.paymentLaunchFailed');
-      toast.error(message);
-      setError(message);
-      setIsLoading(false);
-    }
   };
 
   const handleDeleteConfirm = async () => {
@@ -317,14 +296,15 @@ function BookingCard({
               </div>
 
               <div className="mt-auto pt-4 border-t border-border">
-                {status === 'PENDING' && payment?.status === 'PENDING' && (
-                  <div className="flex gap-3 mb-3">
-                    <Button onClick={handleOnlinePayment} disabled={isLoading} className="flex-1">
-                      <CreditCard className="w-4 h-4" />
-                      {isLoading ? t('initializing') : t('payNow')}
-                    </Button>
-                  </div>
-                )}
+                {/* Argent de la réservation : payer, vérification, annulation, remboursements. */}
+                <BookingMoneyPanel
+                  bookingId={booking.id}
+                  bookingStatus={status}
+                  payment={payment}
+                  totalPrice={totalPrice}
+                  refunds={refunds}
+                  onChanged={onChanged}
+                />
 
                 {payment?.status === 'CAPTURED' && status === 'CONFIRMED' && (
                   <div className="bg-green-100 dark:bg-green-900/30 border-2 border-green-500 dark:border-green-700 text-green-800 dark:text-green-300 px-4 py-3 rounded-lg text-center mb-3">
@@ -366,7 +346,7 @@ function BookingCard({
                     {t('chat')}
                   </Button>
 
-                  {status === 'PENDING' && (
+                  {status === 'PENDING' && payment?.status !== 'PROCESSING' && (
                     <Button variant="destructive" onClick={() => setShowDeleteModal(true)} disabled={isDeleting}>
                       <Trash2 className="w-4 h-4" />
                       {isDeleting ? t('deleting') : t('delete')}
@@ -542,6 +522,7 @@ function MyBookingsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [refunds, setRefunds] = useState<Refund[]>([]);
   const [activeFilter, setActiveFilter] = useState<
     'all' | 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled'
   >('all');
@@ -642,6 +623,8 @@ function MyBookingsContent() {
       try {
         const data = await apiClient.get('/api/bookings/my-bookings');
         setBookings(data);
+        // Remboursements (caution, annulations) : affichés sur chaque réservation concernée.
+        apiClient.get('/api/users/me/refunds').then(setRefunds).catch(() => setRefunds([]));
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : t('loadError');
         toast.error(message);
@@ -728,6 +711,8 @@ function MyBookingsContent() {
                 key={booking.id}
                 booking={booking}
                 onDelete={handleDeleteBooking}
+                onChanged={reloadBookings}
+                refunds={refunds.filter((refund) => refund.booking?.id === booking.id)}
                 isHighlighted={booking.id.toString() === highlightId}
               />
             ))}

@@ -9,6 +9,7 @@ import { AlertTriangle, CreditCard, CheckCircle2, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 import { formatNumber } from '@/lib/formatNumber';
+import { declareMobileMoney, type DeclaredProvider } from '@/lib/payments';
 
 function PaymentPageContent() {
   const t = useTranslations('payment.page');
@@ -28,6 +29,9 @@ function PaymentPageContent() {
   
   // ✅ Nouvel état pour sécuriser le type de paiement via le backend
   const [realPaymentType, setRealPaymentType] = useState<string | null>(null);
+  // V21 : paiement déclaré en attente de vérification, et motif d'un refus précédent.
+  const [underReview, setUnderReview] = useState(false);
+  const [reviewNote, setReviewNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!paymentId) return;
@@ -39,6 +43,8 @@ function PaymentPageContent() {
         setCurrency(data.currency || 'BIF');
         // ✅ On récupère le type réel (ex: PREMIUM, BOOST) pour éviter les erreurs d'URL
         setRealPaymentType(data.type || data.paymentType || null);
+        setUnderReview(data.status === 'PROCESSING');
+        setReviewNote(data.reviewNote ?? null);
       } catch {
         console.error("Erreur lors de la récupération du paiement");
         toast.error(t('invoiceLoadError'));
@@ -84,13 +90,20 @@ function PaymentPageContent() {
     const loadingToast = toast.loading(t('validatingTransaction'));
 
     try {
-      await apiClient.post('/api/payments/pay/mobile-money', {
-        paymentId: paymentId,
-        phoneNumber: phoneNumber,
+      const result = await declareMobileMoney({
+        paymentId,
+        provider: provider as DeclaredProvider,
+        phoneNumber,
         transactionReference: paymentCode,
       });
 
       setShowModal(false);
+      if (result.status === 'PROCESSING') {
+        toast.success(t('paymentUnderReview'), { id: loadingToast, duration: 7000 });
+        setUnderReview(true);
+        setIsProcessing(false);
+        return;
+      }
       await refreshUser();
       toast.success(t('paymentValidated'), { id: loadingToast, duration: 5000 });
       setPaymentSuccess(true);
@@ -120,6 +133,23 @@ function PaymentPageContent() {
       <div className="min-h-screen bg-slate-50 dark:bg-gray-950 flex flex-col items-center justify-center">
         <Loader2 className="animate-spin w-12 h-12 text-primary mb-4" />
         <p className="text-gray-500 font-medium">{t('loadingInvoice')}</p>
+      </div>
+    );
+  }
+
+  if (underReview) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-gray-950 flex items-center justify-center p-6">
+        <div className="max-w-md text-center space-y-3 bg-white dark:bg-gray-800 p-6 sm:p-10 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700">
+          <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto">
+            <Loader2 className="w-8 h-8 text-amber-600 animate-spin" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('underReviewTitle')}</h2>
+          <p className="text-gray-500 dark:text-gray-300">{t('underReviewDescription')}</p>
+          <button onClick={() => router.push('/profile')} className="mt-4 w-full py-3 rounded-2xl font-bold text-primary-foreground bg-primary hover:bg-primary/90">
+            {t('backToProfile')}
+          </button>
+        </div>
       </div>
     );
   }
@@ -163,7 +193,7 @@ function PaymentPageContent() {
           </button>
         </div>
       </div>
-      <UnifiedPaymentModal isOpen={showModal} onClose={() => setShowModal(false)} amount={amount} currency={currency} isLoading={isProcessing} onLocalPaymentSubmit={handleLocalPayment} onStripePaymentSubmit={handleOnlinePayment} />
+      <UnifiedPaymentModal isOpen={showModal} onClose={() => setShowModal(false)} amount={amount} currency={currency} isLoading={isProcessing} onLocalPaymentSubmit={handleLocalPayment} onStripePaymentSubmit={handleOnlinePayment} paymentId={paymentId} reviewNote={reviewNote} />
     </div>
   );
 }

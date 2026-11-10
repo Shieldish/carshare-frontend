@@ -53,7 +53,9 @@
     "viewHistory": "Raba akahise k'amamenyesha",
     "viewNewOnly": "Raba gusa amamenyesha mashasha",
     "closeMenu": "Ugara",
-    "openMenu": "Urutonde"
+    "openMenu": "Urutonde",
+    "payouts": "Amafaranga nahawe",
+    "receipts": "Inyemezamwishu zanje"
   },
   "footer": {
     "tagline": "Ukodesha ibinyabiziga hagati y'abantu ku giti cabo mu Burundi. Vyoroshe, biizigirwa kandi bihendutse.",
@@ -66,7 +68,8 @@
     "copyright": "© 2025 CarShare Burundi. Uburenganzira bwose burarinzwe.",
     "contactLabel": "Twandikire:",
     "privacy": "Ibanga",
-    "legalNotice": "Amakuru y'Amategeko"
+    "legalNotice": "Amakuru y'Amategeko",
+    "payFromAbroad": "Kwishura uri hanze y'igihugu"
   },
   "home": {
     "categoryFindCar": {
@@ -342,7 +345,9 @@
     "expensesInfoItem1": "Baza inyungu yawe nyakuri (amafaranga yinjiye - amagurisho)",
     "expensesInfoItem2": "Tuma inyungu ya buri kinyabiziga iba nziza",
     "expensesInfoItem3": "Tegura icyerekezo cawe c'amakori (amakato ashoboka)",
-    "expensesInfoItem4": "Bika akarangamutima k'amagurisho yawe yose n'inyemezabuguzi"
+    "expensesInfoItem4": "Bika akarangamutima k'amagurisho yawe yose n'inyemezabuguzi",
+    "managePayoutsTitle": "Amafaranga nahawe",
+    "managePayoutsDescription": "Amafaranga abitswe, ayo warungikiwe na konte yo kwakirirako (Lumicash, EcoCash, banki)."
   },
   "financial": {
     "summaryTitle": "Incamake y'Amafaranga",
@@ -561,7 +566,8 @@
       "premiumInitError": "Ikosa mu gushiraho ukwishura kwa Premium.",
       "mobilePaymentError": "Ikosa ryo kwishura kuri terefone.",
       "stripeError": "Ikosa rya Stripe.",
-      "stalePendingPayment": "Ubu kwishura kwari kutegerezwa ntibukiriho. Ntugire ushireho bushasha ukwiyandikisha kwawe kwa Premium."
+      "stalePendingPayment": "Ubu kwishura kwari kutegerezwa ntibukiriho. Ntugire ushireho bushasha ukwiyandikisha kwawe kwa Premium.",
+      "premiumUnderReview": "Amafaranga yashitse! Premium yawe izokora umugwi wacu umaze kuyasuzuma."
     },
     "bioLabel": "Ivyerekeye jewe",
     "bioHelp": "Biboneka ku bantu bose ku rupapuro rwawe rw'umukiriya."
@@ -849,7 +855,8 @@
       "mobilePaymentError": "Ikosa mu kwishura kuri terefone.",
       "successTitle": "Ukwishura kwemejwe!",
       "successMessage": "Amashimwe! Ikinyabiziga cawe ubu gifise ukuboneka kwongerejwe mu mezi {months}.",
-      "backToDashboard": "Subira ku rubuga rw'igenzura"
+      "backToDashboard": "Subira ku rubuga rw'igenzura",
+      "paymentUnderReview": "Amafaranga yashitse! Boost yawe izokora umugwi wacu umaze kuyasuzuma."
     },
     "metadata": {
       "title": "{make} {model} — FBU {price}/umusi | BudaxDrive",
@@ -919,8 +926,10 @@
         "sessionExpiredMessage": "Igihe c'ukwinjira carangiye.",
         "onlinePaymentInitError": "Ntibishoboka gutangura kwishura kuri interineti.",
         "redirectUrlMissing": "Ntibishoboka gutangura kwishura, ongera ugerageze.",
-        "onlinePaymentErrorMessage": "Ikosa ryo kwishura kuri interineti."
-      }
+        "onlinePaymentErrorMessage": "Ikosa ryo kwishura kuri interineti.",
+        "paymentUnderReviewMessage": "Amafaranga yashitse! Ariko arasuzumwa; uzomenyeshwa akimara kwemezwa."
+      },
+      "rentalOnly": "Ikodeshwa"
     },
     "myBookings": {
       "pageTitle": "Amapangwa Yanje",
@@ -1415,7 +1424,8 @@
         "vehicles": "Ugucungera Ibinyabiziga",
         "promotions": "Ugucungera Amatangazo",
         "reviews": "Ugucungera Ivyiyumviro",
-        "incidents": "Ugucungera Ibibazo"
+        "incidents": "Ugucungera Ibibazo",
+        "payments": "Ukwishura"
       }
     },
     "dashboard": {
@@ -2124,7 +2134,11 @@
       "successRedirecting": "Kwishura kwaragenze neza. Kurungikwa...",
       "title": "Kwishura",
       "amountDue": "Amafaranga yo kwishura",
-      "proceedToPayment": "Komeza Kwishura"
+      "proceedToPayment": "Komeza Kwishura",
+      "paymentUnderReview": "Amafaranga yashitse, ariko arasuzumwa.",
+      "underReviewTitle": "Ukwishura kuriko kurasuzumwa",
+      "underReviewDescription": "Twakiriye amafaranga yawe. Umugwi wacu urayasuzuma (akenshi mu masaha 24) kandi uzomenyeshwa akimara kwemezwa.",
+      "backToProfile": "Subira ku mwirondoro wanje"
     }
   },
   "search": {
@@ -2210,7 +2224,18 @@
     "documentTypes": {
       "INSURANCE": "Ubwishingizi",
       "TECHNICAL_CONTROL": "Igenzura ry'Ubuhinga"
-    }
+    },
+    "PAYMENT_DECLARED_ADMIN": "Ukwishura kwa {method} ko gusuzuma: {amount} {currency}.",
+    "PAYMENT_UNDER_REVIEW": "Amafaranga yashitse, ariko arasuzumwa. Uzomenyeshwa akimara kwemezwa.",
+    "FUNDS_RELEASED": "Ikodeshwa ryarangiye: urarungikirwa {amount} {currency}.",
+    "PAYOUT_ACCOUNT_REQUIRED": "Amafaranga {amount} {currency} arakurindiriye: ongerako konte yo kwakirirako.",
+    "PAYOUT_SENT": "Amafaranga yarungitswe: {amount} {currency}.",
+    "PAYOUT_FAILED": "Irungikwa ry'amafaranga {amount} {currency} ryananiranye: suzuma konte yawe.",
+    "REFUND_ISSUED": "Isubizwa rya {amount} {currency} riri mu nzira.",
+    "REFUND_SENT": "Wasubijwe: {amount} {currency}.",
+    "PAYMENT_COMPLAINT_RECEIVED": "Ikirego gishasha c'ukwishura co gusuzuma.",
+    "PAYMENT_COMPLAINT_ANSWERED": "Twatanze inyishu ku kirego cawe.",
+    "PAYMENT_OPS_ALERT": "Igikorwa c'amafaranga co gukora: {amount} {currency}."
   },
   "hosts": {
     "metaTitle": "{name} — Umukiriya wa BudaxDrive",
@@ -2230,5 +2255,349 @@
     "notFoundTitle": "Umwidondoro ntiboneka",
     "notFoundText": "Uyu mwidondoro ntabaho canke ntukiboneka.",
     "backToHome": "Subira ku rupapuro rw'itangiriro"
+  },
+  "money": {
+    "modal": {
+      "close": "Ugara",
+      "previousAttemptRejected": "Ukwishura kwawe kwabanje ntikwashoboye kwemezwa:",
+      "automaticConfirmation": "Bica vyemezwa ako kanya amafaranga yawe ashitse.",
+      "manualConfirmation": "Umugwi wacu urasuzuma ukwishura kwose kuri raporo yacu (akenshi mu masaha 24). Imisi wahisemwo iguma ibikiwe mu gihe c'isuzuma.",
+      "configUnavailable": "Ntibishobotse kuzana uburyo bwo kwishura. Subira ugerageze mu kanya.",
+      "loadingOptions": "Birimwo kuzana uburyo bwo kwishura…",
+      "mobileMoneyUnavailable": "Kwishura biciye kuri terefone ntibiratangura. Koresha ikarita ya banki canke utwandikire.",
+      "stepSend": "Rungika neza {amount} kuri numero {number} ({name}) uciye kuri terefone yawe.",
+      "stepSendBank": "Rungika {amount} kuri konte {account} ({bank}, mw'izina rya {name}).",
+      "stepSendSandbox": "Uburyo bw'igerageza: nta mafaranga y'ukuri arungikwa. Andika numero n'ikode ibo ari vyo vyose kugira wigane ukwishura {amount}.",
+      "stepKeepCode": "Andika ikode y'igikorwa wakiriye kuri SMS.",
+      "stepKeepBankReference": "Andika ikimenyetso c'irungikwa banki yawe yaguhaye.",
+      "stepFillForm": "Andika aha hepfo numero yishuye n'iyo kode, hanyuma wemeze.",
+      "bankReferenceLabel": "Ikimenyetso c'irungikwa",
+      "transactionCodeLabel": "Ikode y'igikorwa (SMS)",
+      "transactionCodePlaceholder": "nk'akarorero 8H3K9L2",
+      "declarePayment": "Emeza ukwishura kwanje",
+      "cardHint": "Ni vyiza iyo uri hanze y'igihugu. Amafaranga akurwa mu mafaranga y'Uburundi; banki yawe ni yo iyahindura.",
+      "payByCard": "Ishura n'ikarita",
+      "abroadHelp": "Urishura uri hanze y'igihugu? Raba uburyo buhari"
+    },
+    "labels": {
+      "methods": {
+        "LUMICASH": "Lumicash",
+        "ECOCASH": "EcoCash",
+        "BANK_TRANSFER": "Kurungika kuri banki",
+        "CARD": "Ikarita ya banki",
+        "IHELA": "iHela",
+        "ORANGE_MONEY": "Orange Money",
+        "AIRTEL_MONEY": "Airtel Money",
+        "CASH": "Amafaranga mu ntoke"
+      },
+      "refundReasons": {
+        "DEPOSIT_RETURN": "Ingwati yasubijwe",
+        "CANCELLATION": "Gusubizwa kubera guhagarika",
+        "OWNER_CANCELLATION": "Vyahagaritswe na nyen'imodoka",
+        "ADMIN_REFUND": "Isubizwa rya BudaxDrive"
+      },
+      "refundStatuses": {
+        "PENDING": "Biriko birakorwa",
+        "PROCESSING": "Biriko birakorwa",
+        "COMPLETED": "Vyakozwe",
+        "FAILED": "Bisubirwemwo"
+      },
+      "payoutReasons": {
+        "RENTAL": "Ikodeshwa",
+        "LATE_CANCELLATION": "Uwukodesha yahagaritse atinze"
+      },
+      "payoutStatuses": {
+        "AWAITING_ACCOUNT": "Konte irakenewe",
+        "PENDING": "Vyateguwe",
+        "PROCESSING": "Biriko birakorwa",
+        "PAID": "Yarungitswe",
+        "FAILED": "Vyananiranye"
+      },
+      "settlementStatuses": {
+        "HELD": "Abitswe",
+        "RELEASED": "Yarekuwe",
+        "CANCELLED": "Vyahagaritswe"
+      },
+      "complaintCategories": {
+        "PAYMENT_NOT_RECOGNIZED": "Ukwishura kwanje ntikuzwi",
+        "REFUND_MISSING": "Sinakiriye amafaranga nasubijwe",
+        "PAYOUT_MISSING": "Sinakiriye amafaranga yanje",
+        "WRONG_AMOUNT": "Igitigiri c'amafaranga si co",
+        "OTHER": "Ibindi"
+      },
+      "complaintStatuses": {
+        "OPEN": "Irindiriye",
+        "ANSWERED": "Yahawe inyishu",
+        "CLOSED": "Yugawe"
+      },
+      "receiptLines": {
+        "rental": "Ikodeshwa",
+        "serviceFee": "Amafaranga y'ubusuku bwa BudaxDrive",
+        "deposit": "Ingwati (izosubizwa)",
+        "boost": "Kumenyekanisha (Boost)",
+        "premium": "Iyandikisha rya Premium",
+        "registration": "Amafaranga yo kwiyandikisha kw'isosiyete",
+        "damageCompensation": "Indishi (yakuwe ku ngwati)",
+        "lateCancellationShare": "Igice cagumye (guhagarika utinze)",
+        "payout": "Amafaranga yarungitswe",
+        "depositReturn": "Ingwati yasubijwe",
+        "refund": "Isubizwa ry'amafaranga"
+      },
+      "purposes": {
+        "BOOKING": "Ipangwa",
+        "BOOST": "Boost",
+        "PREMIUM_SUBSCRIPTION": "Iyandikisha rya Premium",
+        "COMPANY_REGISTRATION_FEE": "Iyandikisha ry'isosiyete"
+      }
+    },
+    "share": {
+      "title": "Saba umuvukanyi akwishurire",
+      "description": "Umuntu wo mu muryango wawe, ari mu Burundi canke hanze, arashobora kukwishurira atiyandikishije. Murungikire uwu muhora.",
+      "createButton": "Kora umuhora wo kwishura",
+      "linkLabel": "Umuhora wo kwishura",
+      "copy": "Kopiya",
+      "copied": "Vyakopiwe",
+      "shareWhatsapp": "Rungika kuri WhatsApp",
+      "whatsappMessage": "Amahoro, woshobora kunyishurira ikodeshwa ryanje rya BudaxDrive? Uyu ni umuhora utekanye: {url}",
+      "expires": "Ukora gushika {date}. Umuhora mushasha ufuta uwabanje.",
+      "createError": "Ntibishobotse gukora umuhora. Subira ugerageze.",
+      "copyError": "Ntibishobotse gukopiya: hitamwo umuhora uwukopiye."
+    },
+    "quote": {
+      "rental": "Ikodeshwa: imisi {days} × {rate} FBu",
+      "serviceFee": "Amafaranga y'ubusuku bwa BudaxDrive ({percent} %)",
+      "paymentFee": "Amafaranga yo kwishura",
+      "deposit": "Ingwati",
+      "depositHint": "Isubizwa ikodeshwa rirangiye",
+      "total": "Igiteranyo co kwishura",
+      "policyTitle": "Ivyo ukwiye kumenya imbere yo kwishura",
+      "freeCancellation": "Guhagarika ni ubuntu gushika amasaha {hours} imbere yo gutangura: urasubizwa vyose.",
+      "lateCancellation": "Inyuma y'aho, urasubizwa {percent} % vy'igiciro c'ikodeshwa n'ingwati yose.",
+      "escrow": "BudaxDrive ibika amafaranga yawe kandi yishura nyen'imodoka gusa inyuma y'amasaha {hours} imodoka isubijwe, iyo nta kibazo."
+    },
+    "booking": {
+      "payNow": "Ishura ubu",
+      "underReview": "Amafaranga yashitse: umugwi wacu urayasuzuma. Imisi yawe iguma ibikiwe mu gihe c'isuzuma.",
+      "declaredUnderReview": "Amafaranga yashitse! Ariko arasuzumwa; uzomenyeshwa akimara kwemezwa.",
+      "paymentValidated": "Ukwishura kwemejwe, ipangwa ryawe ryemejwe.",
+      "genericError": "Habaye ikosa. Subira ugerageze.",
+      "cancel": "Hagarika ipangwa",
+      "cancelTitle": "Uhagarike iri pangwa?",
+      "cancelFree": "Uzosubizwa {refund} biciye ku buryo wakoresheje mu kwishura.",
+      "cancelLate": "Guhagarika utinze: uzosubizwa {refund}. {kept} biraja kuri nyen'imodoka na BudaxDrive.",
+      "cancelNotAllowed": "Ikodeshwa ryatanguye: ntirishobora guhagarikwa. Menyesha ikibazo nimba bikenewe.",
+      "cancelConfirm": "Ego, hagarika",
+      "keepBooking": "Guma n'ipangwa ryanje",
+      "close": "Ugara",
+      "cancelled": "Ipangwa ryahagaritswe. Isubizwa ry'amafaranga riri mu nzira.",
+      "receipts": "Inyemezamwishu zanje",
+      "reportProblem": "Menyesha ikibazo c'ukwishura"
+    },
+    "payouts": {
+      "loading": "Birimwo gupakira…",
+      "loadError": "Ntibishobotse kuzana amafaranga yawe.",
+      "back": "Subira ku mafaranga",
+      "title": "Amafaranga nahawe",
+      "subtitle": "Amafaranga y'amakodeshwa yawe: abikwa mu gihe c'ikodeshwa, hanyuma akarungikwa kuri konte yawe.",
+      "statHeld": "Abitswe (amakodeshwa ariko arabandanya)",
+      "statToReceive": "Ayo uzokwakira",
+      "statPaid": "Ayo wamaze kwakira",
+      "waitingForAccount": "Hari amafaranga akurindiriye: ongerako konte yo kwakirirako.",
+      "noAccountYet": "Ongerako konte wipfuza kwakirirako inyungu zawe.",
+      "accountsTitle": "Amakonte yo kwakirirako",
+      "accountsHint": "Konte nyamukuru ni yo yakira amafaranga yawe.",
+      "addAccount": "Ongerako konte",
+      "default": "Nyamukuru",
+      "makeDefault": "Gira nyamukuru",
+      "delete": "Futa",
+      "confirmDelete": "Ufute iyi konte?",
+      "method": "Uburyo",
+      "phoneNumber": "Numero ya terefone",
+      "bankAccountNumber": "Numero ya konte",
+      "holderName": "Izina rya nyene konte",
+      "bankName": "Banki",
+      "holderHint": "Nyene konte ategerezwa kuba ari wewe (canke isosiyete yawe): turabisuzuma imbere y'irungikwa ryose.",
+      "cancel": "Hagarika",
+      "save": "Bika",
+      "accountSaved": "Konte yabitswe.",
+      "saveError": "Ntibishobotse kubika. Suzuma amakuru.",
+      "payoutsTitle": "Kahise k'amafaranga warungikiwe",
+      "noPayouts": "Nta mafaranga arungikwa ubu.",
+      "reference": "Ikim.",
+      "escrowTitle": "Amafaranga y'amakodeshwa yawe",
+      "escrowHint": "Kuri buri kodeshwa ryishuwe: aho amafaranga ageze.",
+      "noEscrow": "Nta kodeshwa ryishuwe ubu.",
+      "heldUntilReturn": "Abitswe gushika imodoka isubijwe",
+      "heldUntil": "Azorungikwa guhera ku wa {date}",
+      "heldDisputed": "Abitswe: hari ikibazo canke ikirego kiriko kirasuzumwa",
+      "releasedOn": "Yarekuwe ku wa {date}",
+      "cancelledOn": "Ryahagaritswe ku wa {date}",
+      "compensation": "Harimwo indishi: {amount}"
+    },
+    "receipts": {
+      "title": "Inyemezamwishu zanje",
+      "subtitle": "Inyemezamwishu kuri buri kwishura, amafaranga warungikiwe n'ayo wasubijwe.",
+      "loading": "Birimwo gupakira…",
+      "loadError": "Ntibishobotse kuzana inyemezamwishu.",
+      "empty": "Nta nyemezamwishu ubu.",
+      "types": {
+        "PAYMENT": "Inyemezamwishu y'ukwishura",
+        "PAYOUT": "Inyemezamwishu y'amafaranga warungikiwe",
+        "REFUND": "Inyemezamwishu y'isubizwa"
+      },
+      "backToList": "Inyemezamwishu zanje",
+      "print": "Capa / PDF",
+      "number": "No.",
+      "total": "Igiteranyo",
+      "recipient": "Uwakira",
+      "booking": "Ipangwa",
+      "vehicle": "Imodoka",
+      "period": "Igihe",
+      "method": "Uburyo",
+      "account": "Konte",
+      "reference": "Ikimenyetso",
+      "paidByThirdParty": "Vyishuwe n'umuvukanyi",
+      "yes": "Ego",
+      "legalNote": "Inyemezamwishu ya elegitoronike yatanzwe na BudaxDrive (urwandiko rwa BRB No. 008/SP/2026). Yibike: ni icemezo mu gihe c'ikirego."
+    },
+    "complaints": {
+      "title": "Ibirego vyerekeye ukwishura",
+      "subtitle": "Hari ikibazo c'ukwishura, c'isubizwa canke c'amafaranga warungikiwe? Tubimenyeshe: turagusubiza mu misi 15 y'akazi.",
+      "booking": "Ipangwa rijanye",
+      "noBooking": "Nta pangwa ryihariye",
+      "category": "Imvo",
+      "message": "Ubutumwa bwawe",
+      "messagePlaceholder": "Dondora ikibazo: itariki, amafaranga, ikode y'igikorwa…",
+      "slaHint": "Igihe ikirego kikiri ku ipangwa, amafaranga y'iryo pangwa aguma abitswe.",
+      "send": "Rungika",
+      "sent": "Ikirego carungitswe.",
+      "sendError": "Ntibishobotse kurungika. Subira ugerageze.",
+      "mine": "Ibirego vyanje",
+      "none": "Nta kirego.",
+      "sentOn": "Carungitswe ku wa {date}",
+      "dueBy": "inyishu imbere ya {date}",
+      "response": "Inyishu ya BudaxDrive"
+    },
+    "publicPay": {
+      "loading": "Birimwo gupakira…",
+      "title": "{name} agusaba kumwishurira iri kodeshwa",
+      "subtitle": "Ukwishura gutekanye kwa BudaxDrive: ntukeneye konte.",
+      "total": "Igiteranyo",
+      "depositNote": "Ingwati isubizwa ikodeshwa rirangiye, biciye ku buryo bwishuye.",
+      "payButton": "Ishura",
+      "safety": "Umuhora wawe ukora gushika {date}. BudaxDrive ibika amafaranga gushika ikodeshwa rirangiye.",
+      "underReview": "Amafaranga yashitse: umugwi wacu urayasuzuma. Murakoze!",
+      "paid": "Murakoze! Ukwishura kwemejwe kandi ipangwa rya {name} ryemejwe.",
+      "cardConfirming": "Turiko turemeza ukwishura n'ikarita…",
+      "genericError": "Habaye ikosa. Subira ugerageze.",
+      "errors": {
+        "invalidTitle": "Umuhora si wo",
+        "invalidDescription": "Uyu muhora wo kwishura ntubaho. Usuzume canke usabe uwundi.",
+        "expiredTitle": "Umuhora warahejeje igihe",
+        "expiredDescription": "Uyu muhora ntukiri ukora. Saba uwuwukurungikiye uwundi mushasha.",
+        "genericTitle": "Urupapuro ntiruboneka",
+        "genericDescription": "Subira ugerageze mu kanya."
+      }
+    },
+    "admin": {
+      "title": "Ukwishura",
+      "modeManual": "Uburyo bw'intoke: urasuzuma ukwishura, ugarungikira ba nyen'imodoka amafaranga yabo n'abakiriya ayo basubizwa, hanyuma ukabishira ko vyakozwe.",
+      "modeSandbox": "Uburyo bw'igerageza (sandbox): vyose vyemerwa ubwavyo. Ntibikoreshwe na rimwe mu kazi nyakuri.",
+      "refresh": "Subiramwo",
+      "loading": "Birimwo gupakira…",
+      "loadError": "Ntibishobotse gupakira.",
+      "done": "Vyakozwe.",
+      "actionError": "Igikorwa cananiranye.",
+      "approved": "Ukwishura kwemejwe.",
+      "empty": "Nta co gukora.",
+      "tabs": {
+        "reviews": "Ivyo gusuzuma",
+        "payouts": "Amafaranga yo kurungika",
+        "refunds": "Ayo gusubiza",
+        "settlements": "Amafaranga abitswe",
+        "complaints": "Ibirego"
+      },
+      "stats": {
+        "toReview": "Ukwishura kwo gusuzuma",
+        "payoutsToSend": "Amafaranga yo kurungika",
+        "refundsToSend": "Amafaranga yo gusubiza",
+        "inEscrow": "Amafaranga abitswe"
+      },
+      "alerts": {
+        "reviewLate": "Ukwishura {count} kurindiriye isuzuma kuva amasaha arenga 24.",
+        "escrowLate": "Amakodeshwa {count} arenze igihe ntarengwa c'amategeko co kubika amafaranga (BRB: imisi 4 y'akazi, imisi 14 ku mahanga).",
+        "complaintsLate": "Ibirego {count} birenze igihe co gutanga inyishu c'imisi 15 y'akazi."
+      },
+      "reviewsHint": "Emeza gusa umaze kubona amafaranga kuri raporo ya konte y'ubudandaji (amafaranga angana, ikode imwe).",
+      "late": "Vyatinze",
+      "thirdParty": "Vyishuwe n'umuvukanyi",
+      "code": "Ikode",
+      "from": "kuva kuri",
+      "approve": "Emeza",
+      "reject": "Anka",
+      "rejectTitle": "Anka uku kwishura",
+      "rejectReason": "Imvo izobonwa n'umukiriya (si itegeko)",
+      "payoutsHint": "Rungika amafaranga uciye kuri konte y'ubudandaji, hanyuma ushire ko yarungitswe n'ikimenyetso c'igikorwa.",
+      "noAccount": "Nyen'imodoka ntararonka konte yo kwakirirako.",
+      "reference": "Ikim.",
+      "markPaid": "Shira ko yarungitswe",
+      "markPaidTitle": "Amafaranga yarungitswe",
+      "referenceLabel": "Ikimenyetso c'igikorwa (SMS canke raporo)",
+      "markFailed": "Vyananiranye",
+      "markFailedTitle": "Menyesha ko vyananiranye",
+      "failureReason": "Imvo",
+      "retry": "Subiramwo",
+      "refundsHint": "Subiza kuri numero (canke konte) yishuye, hanyuma ushire ko vyakozwe.",
+      "markRefunded": "Shira ko yasubijwe",
+      "markRefundedTitle": "Amafaranga yasubijwe",
+      "settlementsHint": "Amafaranga y'amapangwa yishuwe, arindiriye ko ikodeshwa rirangira (canke abitswe kubera amatati).",
+      "disputed": "Amatati",
+      "pastDeadline": "Igihe c'amategeko carenze",
+      "international": "Mu mahanga",
+      "escrowBreakdown": "Ikodeshwa {rental} · Komisiyo {commission} · Ingwati {deposit} FBu",
+      "heldSince": "Abitswe kuva {date}",
+      "returnedOn": "yasubijwe ku wa {date}",
+      "releaseAt": "azorekurwa ku wa {date}",
+      "legalDeadline": "ntarengwa {date}",
+      "releaseTitle": "Urekure aya mafaranga ubu?",
+      "releaseConfirmLabel": "Iciyumviro (si itegeko)",
+      "releaseNow": "Rekura",
+      "dueBy": "inyishu imbere ya {date}",
+      "respond": "Tanga inyishu",
+      "respondTitle": "Tanga inyishu ku kirego",
+      "responseLabel": "Inyishu (irungikwa uwanditse)",
+      "respondAndClose": "Tanga inyishu wugare",
+      "closeTitle": "Tanga inyishu wugare",
+      "cancel": "Hagarika"
+    },
+    "diaspora": {
+      "title": "Kwishura uri hanze y'igihugu",
+      "intro": "Uba hanze y'Uburundi ukaba wipfuza gukodesha imodoka igihe uje, canke kwishurira umuvukanyi? Hari uburyo butatu.",
+      "mobileMoney": {
+        "title": "1. Rungika amafaranga kuri Mobile Money",
+        "when": "Ni bwo bworoshe, kandi akenshi ni bwo buhendutse.",
+        "step1": "Rungika amafaranga y'Uburundi kuri Lumicash canke EcoCash yawe (canke y'umuvukanyi) biciye ku kigo cemewe co kurungika amafaranga: Remitly, WorldRemit, TOWB…",
+        "step2": "Uciye kuri iyo terefone, ishura ipangwa ryawe kuri numero y'ubudandaji ya BudaxDrive yerekanwa igihe co kwishura.",
+        "step3": "Andika ikode y'igikorwa wakiriye kuri SMS: ukwishura kwawe kurasuzumwa, ipangwa rikemezwa."
+      },
+      "relative": {
+        "title": "2. Saba umuvukanyi akwishurire",
+        "when": "Umuntu ari mu Burundi akora ipangwa, wewe ukamwishurira (canke ukundi).",
+        "step1": "Uwo muntu akora ipangwa kuri BudaxDrive agahitamwo « Saba umuvukanyi akwishurire ».",
+        "step2": "Akurungikira umuhora utekanye kuri WhatsApp canke SMS.",
+        "step3": "Ufungura umuhora ukishura n'ikarita canke Mobile Money, utiyandikishije."
+      },
+      "card": {
+        "title": "3. Ishura n'ikarita ya banki",
+        "when": "Visa canke Mastercard, uri mu gihugu ico ari co cose.",
+        "step1": "Hitamwo « Ishura n'ikarita » mu kadirisha ko kwishura.",
+        "step2": "Amafaranga akurwa mu mafaranga y'Uburundi; banki yawe iyahindura mu mafaranga yawe.",
+        "step3": "Uhagaritse, canke ikodeshwa rirangiye, ingwati isubizwa ako kanya ku karita."
+      },
+      "protectionTitle": "Amafaranga yawe arakingiwe",
+      "protection": "BudaxDrive ibika amafaranga yawe gushika ikodeshwa rirangiye, hanyuma ikabona kwishura nyen'imodoka. Uhagaritse, urasubizwa nk'uko amategeko yacu abivuga, biciye ku buryo bwishuye.",
+      "exchangeNote": "Ukwishura mu mafaranga y'amahanga guhindurwa ku giciro c'ileta. Hari ico wibaza?",
+      "contact": "Twandikire"
+    }
   }
 }

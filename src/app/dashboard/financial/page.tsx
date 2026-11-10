@@ -220,6 +220,21 @@ export default function FinancialDashboardPage() {
             </div>
           </Card>
         </button>
+
+        {/* V21 : où en est mon argent (séquestre, versements, compte de versement) */}
+        <button onClick={() => router.push('/dashboard/financial/payouts')} className="block w-full text-left group md:col-span-2">
+          <Card interactive className="p-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <h3 className="text-lg font-semibold text-foreground mb-2">{t('managePayoutsTitle')}</h3>
+                <p className="text-sm text-muted-foreground">
+                  {t('managePayoutsDescription')}
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+            </div>
+          </Card>
+        </button>
       </div>
 
       {/* Message pour non-propriétaires */}

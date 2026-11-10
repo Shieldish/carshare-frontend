@@ -16,8 +16,7 @@ import {
   Shield,
   AlertTriangle,
   Car, // ✅ AJOUT DE L'ICÔNE VOITURE
-  Star
-} from 'lucide-react';
+  Star, Wallet } from 'lucide-react';
 
 interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
@@ -70,6 +69,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       icon: AlertTriangle,
       label: t('nav.incidents'),
       href: '/admin/incidents',
+    },
+    { // V21 : vérification des paiements, versements, remboursements, séquestre, réclamations
+      icon: Wallet,
+      label: t('nav.payments'),
+      href: '/admin/payments',
     },
   ];
 

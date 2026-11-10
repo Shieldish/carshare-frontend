@@ -164,6 +164,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
         },
         body: JSON.stringify({
           paymentId: paymentData.paymentId,
+          provider,
           phoneNumber: phoneNumber,
           transactionReference: paymentCode,
         }),
@@ -174,6 +175,13 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
         throw new Error(errorData.message || t('mobilePaymentError'));
       }
 
+      const result = await response.json().catch(() => ({}));
+      if (result.status === 'PROCESSING') {
+        // Vérification par l'équipe : le Boost s'active dès que le paiement est validé.
+        toast.success(t('paymentUnderReview'), { duration: 7000 });
+        onClose();
+        return;
+      }
       onBoostSuccess(vehicle.id);
       setStep('SUCCESS');
 
@@ -324,6 +332,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
           errorMessage={error}
           onLocalPaymentSubmit={handleLocalPaymentSubmit}
           onStripePaymentSubmit={handleOnlinePayment}
+          paymentId={paymentData.paymentId}
         />
       )}
 

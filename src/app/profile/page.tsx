@@ -4,7 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useOnChange } from '@/hooks/useOnChange';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, ApiError } from '@/lib/apiClient';
+import toast from 'react-hot-toast';
+import { declareMobileMoney, type DeclaredProvider } from '@/lib/payments';
 import { BadgeCheck, BadgeAlert, User, Mail, Phone, Building2, Shield, AlertTriangle, CheckCircle, XCircle, Edit2, Save, X, Camera, Upload, Lock, Crown, Loader2, Trash2, Download } from 'lucide-react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
@@ -418,15 +420,22 @@ export default function ProfilePage() {
     setIsPremiumLoading(true);
     setError(null);
     try {
-      await apiClient.post('/api/payments/pay/mobile-money', {
+      const result = await declareMobileMoney({
         paymentId: premiumPaymentData.paymentId,
+        provider: provider as DeclaredProvider,
         phoneNumber,
         transactionReference: paymentCode,
       });
-      await refreshUser();
-      // ✅ NOUVEAU : On efface la mémoire d'abandon de panier après un succès mobile
+      // ✅ On efface la mémoire d'abandon de panier : le paiement est déclaré
       localStorage.removeItem('pendingPremiumPayment');
       setSavedPendingPayment(null);
+      if (result.status === 'PROCESSING') {
+        // Vérification par l'équipe : le Premium s'active dès que le paiement est validé.
+        setPremiumStep('NONE');
+        toast.success(t('toasts.premiumUnderReview'), { duration: 7000 });
+        return;
+      }
+      await refreshUser();
       setPremiumStep('SUCCESS');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('toasts.mobilePaymentError'));
@@ -453,7 +462,7 @@ export default function ProfilePage() {
       // Le paiement sauvegardé en local (anti-abandon de panier) n'existe plus côté serveur
       // (ex: base de données réinitialisée depuis) : la bannière "reprendre" ne pourra plus
       // jamais aboutir, donc on nettoie l'état local plutôt que de laisser un bouton mort.
-      if (message === 'Paiement non trouvé') {
+      if (message === 'Paiement non trouvé' || (err instanceof ApiError && err.code === 'PAYMENT_NOT_FOUND')) {
         localStorage.removeItem('pendingPremiumPayment');
         setSavedPendingPayment(null);
         setPremiumStep('NONE');
@@ -1223,6 +1232,7 @@ export default function ProfilePage() {
           errorMessage={error}
           onLocalPaymentSubmit={handlePremiumLocalPayment}
           onStripePaymentSubmit={handlePremiumStripePayment}
+          paymentId={premiumPaymentData.paymentId}
         />
       )}
 
