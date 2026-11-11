@@ -487,7 +487,9 @@
       "cancel": "Annuler",
       "confirm": "Supprimer définitivement",
       "deleting": "Suppression...",
-      "genericError": "Erreur lors de la suppression du compte."
+      "genericError": "Erreur lors de la suppression du compte.",
+      "point4": "Vos reçus et l'historique de vos paiements sont conservés 10 ans, comme l'exige la loi ; vos comptes de versement sont effacés.",
+      "moneyPending": "Votre compte ne peut pas encore être supprimé : de l'argent est en cours pour vous (versement, remboursement, réservation payée ou paiement en vérification). Vous pourrez le supprimer une fois ces opérations terminées."
     },
     "roleLabel": "Rôle",
     "takePhotoTitle": "Prendre une photo",
@@ -1656,23 +1658,25 @@
         "genericError": "Erreur lors du changement de statut"
       },
       "premiumModal": {
-        "title": "Valider le paiement Lumicash",
-        "introPrefix": "Vous êtes sur le point d'ajouter",
+        "title": "Offrir du Premium (sans paiement)",
+        "introPrefix": "Vous êtes sur le point d'offrir",
         "introHighlight": "1 mois de Premium",
         "introSuffix": "pour :",
         "activeUntilPrefix": "⚠️ Abonnement actif jusqu'au",
         "activeUntilSuffix": ". Le nouveau mois sera accumulé.",
         "noActiveSubscription": "Cet utilisateur n'a pas d'abonnement actif. Le mois démarrera aujourd'hui.",
-        "successMessage": "✅ Abonnement prolongé de 1 mois avec succès !",
+        "successMessage": "✅ 1 mois de Premium offert.",
         "genericError": "Erreur lors de la prolongation.",
         "cancel": "Annuler",
-        "confirming": "Validation...",
-        "confirm": "Confirmer +1 Mois Premium"
+        "confirming": "En cours...",
+        "confirm": "Offrir 1 mois de Premium",
+        "paymentsHint": "Ce bouton ajoute du temps sans paiement. Si l'utilisateur a payé, validez plutôt son paiement dans Paiements : le Premium s'active tout seul et un reçu est émis.",
+        "paymentsLink": "Ouvrir les paiements à vérifier"
       },
       "actionTitles": {
         "suspend": "Suspendre l'utilisateur (Kill Switch)",
         "activate": "Réactiver le compte",
-        "premium": "Valider paiement Lumicash → +1 Mois Premium"
+        "premium": "Offrir 1 mois de Premium (sans paiement)"
       },
       "lightbox": {
         "secureDisplay": "Affichage Sécurisé Budax",
@@ -1726,7 +1730,7 @@
         "alreadyBoosted": "Déjà en vedette",
         "boost": "Mettre en vedette (+24h)",
         "titleAlreadyBoosted": "Ce véhicule est déjà en vedette",
-        "titleBoost": "Valider paiement → +24h de Boost"
+        "titleBoost": "Offrir 24 h de mise en vedette (sans paiement)"
       },
       "suspendVehicle": "Suspendre ce véhicule",
       "noSuspendedVehicles": "Aucun véhicule n'est actuellement suspendu.",
@@ -1738,9 +1742,9 @@
         "suspendMessage": "🚨 ATTENTION : Vous êtes sur le point de SUSPENDRE ce véhicule. Il sera bloqué et retiré de la plateforme. Confirmez-vous ?",
         "reactivateTitle": "Réactiver le véhicule",
         "reactivateMessage": "Le véhicule sera réactivé et retrouvera son statut validé. Le propriétaire devra le rendre public lui-même. Confirmez-vous ?",
-        "boostTitle": "Activer la mise en vedette",
-        "boostMessagePrefix": "Confirmez-vous la réception du paiement pour booster le véhicule",
-        "boostMessageSuffix": "pendant 24h ?",
+        "boostTitle": "Offrir une mise en vedette",
+        "boostMessagePrefix": "Offrir 24 h de mise en vedette, sans paiement, au véhicule",
+        "boostMessageSuffix": "? Un boost payé se valide dans Paiements.",
         "cancel": "Annuler",
         "confirmAction": "Confirmer l'action"
       },
@@ -1808,7 +1812,7 @@
     "solution": {
       "title": "Notre Solution",
       "securePlatformTitle": "Plateforme Sécurisée",
-      "securePlatformDescription": "Vérification d'identité, véhicules contrôlés et paiements sécurisés via Orange Money.",
+      "securePlatformDescription": "Vérification d'identité, véhicules contrôlés et paiements sécurisés par Lumicash, EcoCash, virement ou carte.",
       "affordablePricesTitle": "Prix Abordables",
       "affordablePricesDescription": "Location dès 25$/jour avec 85% des revenus pour les propriétaires.",
       "extraIncomeTitle": "Revenus Complémentaires",
@@ -1886,12 +1890,12 @@
         "answer": "En cas d'accident, contactez immédiatement les autorités puis signalez l'incident depuis l'application. Le véhicule doit être couvert par l'assurance personnelle de son propriétaire, déclarée pour un usage locatif — c'est cette assurance qui s'applique, pas une assurance BudaxDrive. En cas de panne, contactez directement le propriétaire du véhicule."
       },
       {
-        "question": "Comment fonctionne le système de caution ?",
-        "answer": "Une caution est préautorisée sur votre carte bancaire au moment de la prise du véhicule. Le montant varie selon le véhicule (généralement entre 100 000 et 500 000 FBU). Cette caution est libérée automatiquement 7 jours après le retour du véhicule, sauf en cas de dommages ou d'infractions."
+        "question": "Comment fonctionne la caution ?",
+        "answer": "La caution est de 150 000 FBu. Elle est payée en même temps que la réservation, puis vous est rendue après la restitution du véhicule, au moment où le propriétaire est payé (48 h après la restitution). En cas de dommage constaté, une partie ou la totalité peut être retenue après examen de l'incident, jamais plus que le montant de la caution."
       },
       {
         "question": "Puis-je annuler ma réservation ?",
-        "answer": "Oui, vous pouvez annuler votre réservation selon les conditions d'annulation du propriétaire. Généralement : annulation gratuite jusqu'à 24h avant le début de la location, 50% de remboursement entre 24h et 2h avant, aucun remboursement moins de 2h avant."
+        "answer": "Oui. Jusqu'à 48 h avant le début de la location, l'annulation est gratuite : tout vous est remboursé (location, frais de service et caution). Moins de 48 h avant, vous récupérez la caution et 50 % de la location ; les frais de service ne sont pas remboursés. Une fois la location commencée, elle ne peut plus être annulée. Si le propriétaire annule, tout vous est remboursé. Le montant exact s'affiche avant que vous confirmiez l'annulation."
       },
       {
         "question": "Comment mettre ma voiture en location ?",
@@ -1899,7 +1903,7 @@
       },
       {
         "question": "CarShare Burundi prélève-t-il des commissions ?",
-        "answer": "Oui, nous prélevons une commission de service de 15% sur chaque location pour couvrir le support client, le traitement des paiements et la maintenance de la plateforme. Cette commission est transparente et incluse dans le prix affiché."
+        "answer": "Oui : des frais de service de 15 % du montant de la location (7 % si le propriétaire a un abonnement Premium) s'ajoutent au prix de la location. Ils sont affichés à part, avec la caution, avant le paiement. Le propriétaire reçoit le prix de location qu'il a fixé ; les frais des opérateurs de paiement sont pris en charge par la plateforme."
       },
       {
         "question": "Dans quelles villes CarShare Burundi est-il disponible ?",
@@ -1938,8 +1942,8 @@
         "description": "Processus de réservation simple et sécurisé",
         "details": [
           "Vérification instantanée de disponibilité",
-          "Paiement sécurisé par Orange Money ou carte",
-          "Confirmation immédiate par SMS/Email",
+          "Paiement par Lumicash, EcoCash, virement ou carte, vérifié par notre équipe",
+          "Réservation confirmée dès que le paiement est validé (en général sous 24 h)",
           "Communication directe avec le propriétaire"
         ]
       },
@@ -2014,7 +2018,7 @@
       },
       {
         "title": "Paiements sécurisés",
-        "description": "Transactions protégées avec Orange Money et cartes bancaires"
+        "description": "L'argent reste bloqué jusqu'à la fin de la location : Lumicash, EcoCash, virement ou carte"
       },
       {
         "title": "Support 7j/7",
@@ -2025,7 +2029,7 @@
     "techMobileTitle": "Application mobile",
     "techMobileDesc": "iOS et Android optimisées pour le marché local",
     "techPaymentTitle": "Paiements locaux intégrés",
-    "techPaymentDesc": "Orange Money, Airtel Money et cartes bancaires",
+    "techPaymentDesc": "Lumicash, EcoCash, virement bancaire et cartes bancaires",
     "techGeoTitle": "Géolocalisation précise",
     "techGeoDesc": "Trouvez des voitures près de chez vous à Bujumbura",
     "techPhotoTitle": "État des lieux digital",

@@ -487,7 +487,9 @@
       "cancel": "Cancel",
       "confirm": "Permanently delete",
       "deleting": "Deleting...",
-      "genericError": "Error deleting the account."
+      "genericError": "Error deleting the account.",
+      "point4": "Your receipts and payment history are kept for 10 years, as the law requires; your payout accounts are erased.",
+      "moneyPending": "Your account cannot be deleted yet: money is still being handled for you (payout, refund, paid booking or payment under review). You will be able to delete it once these operations are complete."
     },
     "roleLabel": "Role",
     "takePhotoTitle": "Take a photo",
@@ -1656,23 +1658,25 @@
         "genericError": "Error while changing status"
       },
       "premiumModal": {
-        "title": "Validate Lumicash payment",
-        "introPrefix": "You are about to add",
+        "title": "Give Premium (no payment)",
+        "introPrefix": "You are about to give",
         "introHighlight": "1 month of Premium",
         "introSuffix": "for:",
         "activeUntilPrefix": "⚠️ Active subscription until",
         "activeUntilSuffix": ". The new month will be accumulated.",
         "noActiveSubscription": "This user has no active subscription. The month will start today.",
-        "successMessage": "✅ Subscription extended by 1 month successfully!",
+        "successMessage": "✅ 1 month of Premium given.",
         "genericError": "Error during extension.",
         "cancel": "Cancel",
-        "confirming": "Validating...",
-        "confirm": "Confirm +1 Month Premium"
+        "confirming": "Working...",
+        "confirm": "Give 1 month of Premium",
+        "paymentsHint": "This button adds time without any payment. If the user has paid, validate their payment in Payments instead: Premium starts by itself and a receipt is issued.",
+        "paymentsLink": "Open payments to review"
       },
       "actionTitles": {
         "suspend": "Suspend user (Kill Switch)",
         "activate": "Reactivate account",
-        "premium": "Validate Lumicash payment → +1 Month Premium"
+        "premium": "Give 1 month of Premium (no payment)"
       },
       "lightbox": {
         "secureDisplay": "Secure Budax Display",
@@ -1726,7 +1730,7 @@
         "alreadyBoosted": "Already featured",
         "boost": "Feature vehicle (+24h)",
         "titleAlreadyBoosted": "This vehicle is already featured",
-        "titleBoost": "Validate payment → +24h Boost"
+        "titleBoost": "Give 24 h of featured listing (no payment)"
       },
       "suspendVehicle": "Suspend this vehicle",
       "noSuspendedVehicles": "No vehicle is currently suspended.",
@@ -1738,9 +1742,9 @@
         "suspendMessage": "🚨 WARNING: You are about to SUSPEND this vehicle. It will be blocked and removed from the platform. Do you confirm?",
         "reactivateTitle": "Reactivate the vehicle",
         "reactivateMessage": "The vehicle will be reactivated and regain its validated status. The owner will need to make it public themselves. Do you confirm?",
-        "boostTitle": "Activate featured listing",
-        "boostMessagePrefix": "Do you confirm receipt of payment to boost the vehicle",
-        "boostMessageSuffix": "for 24h?",
+        "boostTitle": "Give a featured listing",
+        "boostMessagePrefix": "Give 24 h of featured listing, without payment, to the vehicle",
+        "boostMessageSuffix": "? A paid boost is validated in Payments.",
         "cancel": "Cancel",
         "confirmAction": "Confirm action"
       },
@@ -1808,7 +1812,7 @@
     "solution": {
       "title": "Our Solution",
       "securePlatformTitle": "Secure Platform",
-      "securePlatformDescription": "Identity verification, checked vehicles, and secure payments via Orange Money.",
+      "securePlatformDescription": "Identity verification, checked vehicles, and secure payments by Lumicash, EcoCash, bank transfer or card.",
       "affordablePricesTitle": "Affordable Prices",
       "affordablePricesDescription": "Rentals from $25/day with 85% of revenue going to owners.",
       "extraIncomeTitle": "Extra Income",
@@ -1886,12 +1890,12 @@
         "answer": "In case of an accident, immediately contact the authorities, then report the incident from the app. The vehicle must be covered by its owner's personal insurance, declared for rental use — that insurance is what applies, not a BudaxDrive insurance policy. In case of a breakdown, contact the vehicle owner directly."
       },
       {
-        "question": "How does the deposit system work?",
-        "answer": "A deposit is pre-authorized on your bank card when you pick up the vehicle. The amount varies by vehicle (generally between 100,000 and 500,000 FBU). This deposit is automatically released 7 days after the vehicle is returned, unless there is damage or violations."
+        "question": "How does the deposit work?",
+        "answer": "The deposit is 150,000 FBu. It is paid together with the booking, then returned to you after the vehicle is returned, when the owner is paid (48 h after the return). If damage is found, part or all of it may be kept after the incident is reviewed, never more than the deposit."
       },
       {
         "question": "Can I cancel my booking?",
-        "answer": "Yes, you can cancel your booking according to the owner's cancellation conditions. Generally: free cancellation up to 24h before the rental starts, 50% refund between 24h and 2h before, no refund less than 2h before."
+        "answer": "Yes. Up to 48 h before the rental starts, cancellation is free: everything is refunded (rental, service fee and deposit). Less than 48 h before, you get back the deposit and 50% of the rental; the service fee is not refunded. Once the rental has started, it can no longer be cancelled. If the owner cancels, everything is refunded. The exact amount is shown before you confirm the cancellation."
       },
       {
         "question": "How do I list my car for rent?",
@@ -1899,7 +1903,7 @@
       },
       {
         "question": "Does CarShare Burundi charge commissions?",
-        "answer": "Yes, we charge a 15% service commission on each rental to cover customer support, payment processing, and platform maintenance. This commission is transparent and included in the displayed price."
+        "answer": "Yes: a service fee of 15% of the rental amount (7% if the owner has a Premium subscription) is added to the rental price. It is shown separately, with the deposit, before payment. The owner receives the rental price they set; payment operators' fees are covered by the platform."
       },
       {
         "question": "In which cities is CarShare Burundi available?",
@@ -1938,8 +1942,8 @@
         "description": "Simple and secure booking process",
         "details": [
           "Instant availability check",
-          "Secure payment via Orange Money or card",
-          "Immediate confirmation by SMS/Email",
+          "Payment by Lumicash, EcoCash, bank transfer or card, checked by our team",
+          "Booking confirmed as soon as the payment is validated (usually within 24 h)",
           "Direct communication with the owner"
         ]
       },
@@ -2014,7 +2018,7 @@
       },
       {
         "title": "Secure payments",
-        "description": "Protected transactions with Orange Money and bank cards"
+        "description": "The money stays on hold until the rental ends: Lumicash, EcoCash, bank transfer or card"
       },
       {
         "title": "Support 7 days a week",
@@ -2025,7 +2029,7 @@
     "techMobileTitle": "Mobile app",
     "techMobileDesc": "iOS and Android optimized for the local market",
     "techPaymentTitle": "Integrated local payments",
-    "techPaymentDesc": "Orange Money, Airtel Money and bank cards",
+    "techPaymentDesc": "Lumicash, EcoCash, bank transfer and bank cards",
     "techGeoTitle": "Precise geolocation",
     "techGeoDesc": "Find cars near you in Bujumbura",
     "techPhotoTitle": "Digital inspection",

@@ -11,6 +11,8 @@ interface ConfirmDeleteAccountModalProps {
   onConfirm: () => void;
   userEmail: string;
   isLoading?: boolean;
+  /** Refus du serveur (ex. argent encore en attente), affiché dans la fenêtre elle-même. */
+  error?: string | null;
 }
 
 const ConfirmDeleteAccountModal: React.FC<ConfirmDeleteAccountModalProps> = ({
@@ -19,6 +21,7 @@ const ConfirmDeleteAccountModal: React.FC<ConfirmDeleteAccountModalProps> = ({
   onConfirm,
   userEmail,
   isLoading = false,
+  error = null,
 }) => {
   const t = useTranslations('profile.deleteAccountModal');
   const [typedEmail, setTypedEmail] = useState('');
@@ -43,6 +46,7 @@ const ConfirmDeleteAccountModal: React.FC<ConfirmDeleteAccountModalProps> = ({
             <li>• {t('point1')}</li>
             <li>• {t('point2')}</li>
             <li>• {t('point3')}</li>
+            <li>• {t('point4')}</li>
           </ul>
           <p className="text-sm text-destructive mt-3 font-medium">{t('irreversible')}</p>
         </div>
@@ -61,6 +65,11 @@ const ConfirmDeleteAccountModal: React.FC<ConfirmDeleteAccountModalProps> = ({
             className="focus-visible:ring-destructive"
           />
         </div>
+        {error && (
+          <p role="alert" className="mt-4 text-sm rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-destructive">
+            {error}
+          </p>
+        )}
       </DialogBody>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose} disabled={isLoading} className="flex-1">

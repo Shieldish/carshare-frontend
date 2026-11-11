@@ -489,7 +489,9 @@
       "cancel": "Kureka",
       "confirm": "Gusiba burundu",
       "deleting": "Birimwo gusibwa...",
-      "genericError": "Ikosa mu gusiba konti."
+      "genericError": "Ikosa mu gusiba konti.",
+      "point4": "Inyemezamwishu zawe n'akahise k'ukwishura kwawe bibikwa imyaka 10, nk'uko itegeko ribisaba; konti zawe zo kwakirirako amafaranga zirasibwa.",
+      "moneyPending": "Konti yawe ntirashobora gusibwa: hari amafaranga ariko arakorerwa ku bwawe (ukwishurwa kw'umutunzi, ugusubizwa, ipangwa ryishuwe canke ukwishura kuriko gusuzumwa). Uzoshobora kuyisiba ivyo bikorwa birangiye."
     },
     "roleLabel": "Uruhara",
     "takePhotoTitle": "Fata ifoto",
@@ -1658,23 +1660,25 @@
         "genericError": "Ikosa mu guhindura uko bimeze"
       },
       "premiumModal": {
-        "title": "Emeza kwishura kwa Lumicash",
-        "introPrefix": "Uri hafi kwongera",
+        "title": "Tanga Premium (atakwishura)",
+        "introPrefix": "Ugiye gutanga",
         "introHighlight": "ukwezi 1 kwa Premium",
         "introSuffix": "kuri :",
         "activeUntilPrefix": "⚠️ Ukwiyandikisha kurakora gushika",
         "activeUntilSuffix": ". Ukwezi gushasha kuzokongerwa.",
         "noActiveSubscription": "Uyu mukoresha ntafise ukwiyandikisha gukora. Ukwezi kuzotangura uyu musi.",
-        "successMessage": "✅ Ukwiyandikisha kwongerejwe ukwezi 1 neza!",
+        "successMessage": "✅ Ukwezi 1 kwa Premium kwatanzwe.",
         "genericError": "Ikosa mu kwongereza igihe.",
         "cancel": "Kureka",
-        "confirming": "Birimwo kwemeza...",
-        "confirm": "Emeza +Ukwezi 1 kwa Premium"
+        "confirming": "Biriko birakorwa...",
+        "confirm": "Tanga ukwezi 1 kwa Premium",
+        "paymentsHint": "Iyi buto yongerako igihe atakwishura. Iyo uwukoresha yishuye, emeza ukwishura kwiwe muri Ukwishura: Premium izotangura yonyene kandi inyemezamwishu izotangwa.",
+        "paymentsLink": "Ugurura ukwishura gukeneye gusuzumwa"
       },
       "actionTitles": {
         "suspend": "Hagarika umukoresha (Kill Switch)",
         "activate": "Subiza konti",
-        "premium": "Emeza kwishura kwa Lumicash → +Ukwezi 1 kwa Premium"
+        "premium": "Tanga ukwezi 1 kwa Premium (atakwishura)"
       },
       "lightbox": {
         "secureDisplay": "Igaragazwa Ryizigirwa rya Budax",
@@ -1728,7 +1732,7 @@
         "alreadyBoosted": "Carimwo kuboneka",
         "boost": "Erekana ikinyabiziga (+amasaha 24)",
         "titleAlreadyBoosted": "Iki kinyabiziga carimwo kuboneka",
-        "titleBoost": "Emeza kwishura → +Amasaha 24 y'Ivyongerezo"
+        "titleBoost": "Tanga amasaha 24 yo kugaragazwa (atakwishura)"
       },
       "suspendVehicle": "Hagarika iki kinyabiziga",
       "noSuspendedVehicles": "Nta kinyabiziga cahagaritswe ubu.",
@@ -1740,9 +1744,9 @@
         "suspendMessage": "🚨 ICITONDERWA: Uri hafi GUHAGARIKA iki kinyabiziga. Kizofungwa kandi gikurwe kuri uru rubuga. Urarabyemeza?",
         "reactivateTitle": "Subiza ikinyabiziga",
         "reactivateMessage": "Ikinyabiziga kizosubizwa kandi gisubire uko kimeze kemejwe. Umutunzi azolazimika kugishira ahagaragara ubwiwe. Urarabyemeza?",
-        "boostTitle": "Fungura kuboneka",
-        "boostMessagePrefix": "Uremeje ukuriirwa amafaranga kugira ngo wongereze ikinyabiziga",
-        "boostMessageSuffix": "mu masaha 24?",
+        "boostTitle": "Tanga ukugaragazwa",
+        "boostMessagePrefix": "Tanga amasaha 24 yo kugaragazwa, atakwishura, ku kinyabiziga",
+        "boostMessageSuffix": "? Ivyongerezo vyishuriwe vyemezwa muri Ukwishura.",
         "cancel": "Kureka",
         "confirmAction": "Emeza igikorwa"
       },
@@ -1810,7 +1814,7 @@
     "solution": {
       "title": "Umusubirizo Wacu",
       "securePlatformTitle": "Urubuga Rwizigirwa",
-      "securePlatformDescription": "Kwemeza ikimenyetso, ibinyabiziga vyagenzuwe n'amafaranga akingiwe biciye kuri Orange Money.",
+      "securePlatformDescription": "Kwemeza ikimenyetso, ibinyabiziga vyagenzuwe n'ukwishura kwizigirwa biciye kuri Lumicash, EcoCash, ukurungika canke ikarita.",
       "affordablePricesTitle": "Ibiciro Bihendutse",
       "affordablePricesDescription": "Ukukodesha guhera kuri 25$/umusi hamwe na 85% by'amafaranga ku batunzi.",
       "extraIncomeTitle": "Amafaranga y'Inyongera",
@@ -1888,12 +1892,12 @@
         "answer": "Igihe hari impanuka, vugana ako kanya n'ababuyobozi hanyuma umenyeshe ikibazo biciye kuri porogaramu. Ikinyabiziga kigomba kuba gifashwe n'ubwishingizi bwite bw'umutunzi wako, bwatangajwe ku bijanye no gukodeshwa — ni ubwo bwishingizi bukoreshwa, atari ubwishingizi bwa BudaxDrive. Igihe hari ikibazo, vugana ako kanya n'umutunzi w'ikinyabiziga."
       },
       {
-        "question": "Uburyo bw'intererano bukora gute?",
-        "answer": "Intererano yemezwa imbere kuri ikarita yawe ya banki mu gihe co gufata ikinyabiziga. Umubare uratandukanira bivanye n'ikinyabiziga (bisanzwe hagati ya FBU 100,000 na 500,000). Iyi ntererano irekurwa mu buryo bwikora imisi 7 inyuma yo gusubiza ikinyabiziga, keretse hari ivyononekaye canke amakosa."
+        "question": "Intererano ikora gute?",
+        "answer": "Intererano ni FBu 150 000. Irishwa hamwe n'ipangwa, hanyuma ugasubizwa inyuma yo gusubiza ikinyabiziga, igihe umutunzi arishwa (amasaha 48 inyuma yo gusubiza). Hagaragaye ivyononekaye, igice canke yose irashobora gufatwa inyuma yo gusuzuma ingorane, ntibirenga intererano."
       },
       {
         "question": "Noshobora guhagarika ipangwa ryanje?",
-        "answer": "Ego, urashobora guhagarika ipangwa ryawe bivanye n'amabwirizwa yo guhagarika y'umutunzi. Bisanzwe: guhagarika ku buntu gushika amasaha 24 imbere y'itanguriro ry'ukukodesha, gusubizwa 50% hagati y'amasaha 24 n'amasaha 2 imbere, nta gusubizwa munsi y'amasaha 2 imbere."
+        "answer": "Ego. Gushika amasaha 48 imbere y'itanguriro ry'ukukodesha, guhagarika ni ubuntu: urasubizwa vyose (ukukodesha, amafaranga y'igikorwa n'intererano). Munsi y'amasaha 48 imbere, urasubizwa intererano na 50% y'ukukodesha; amafaranga y'igikorwa ntasubizwa. Ukukodesha kumaze gutangura, ntigushobora guhagarikwa. Umutunzi ahagaritse, urasubizwa vyose. Umubare nyawo werekanwa imbere y'uko wemeza uguhagarika."
       },
       {
         "question": "Nshira gute ikinyabiziga canje mu kukodesha?",
@@ -1901,7 +1905,7 @@
       },
       {
         "question": "CarShare Burundi ikuramwo amafaranga y'ivyunguzo?",
-        "answer": "Ego, dukuramwo amafaranga y'igikorwa ya 15% kuri buri gukodesha kugira ngo tugwize ubufasha ku bakiriya, ugutunganya kwishura n'ugutunganya urubuga. Aya mafaranga aratomoye kandi arimwo mu giciro cerekanwa."
+        "answer": "Ego: amafaranga y'igikorwa ya 15% y'igiciro c'ukukodesha (7% iyo umutunzi afise Premium) yongerwa ku giciro c'ukukodesha. Yerekanwa ukwayo, hamwe n'intererano, imbere yo kwishura. Umutunzi aronka igiciro c'ukukodesha yashinze; amafaranga y'abatanga uburyo bwo kwishura arishwa n'urubuga."
       },
       {
         "question": "CarShare Burundi iraboneka mu bihe bihe?",
@@ -1940,8 +1944,8 @@
         "description": "Inzira yoroshe kandi yizigirwa yo gupanga",
         "details": [
           "Ugusuzuma vyihuse kw'uboneka",
-          "Kwishura kwizigirwa biciye kuri Orange Money canke ikarita",
-          "Icemezo ca ako kanya kuri SMS/Imeyili",
+          "Kwishura biciye kuri Lumicash, EcoCash, ukurungika kuri banki canke ikarita, bisuzumwa n'umurwi wacu",
+          "Ipangwa ryemezwa igihe ukwishura kwemejwe (bisanzwe mu masaha 24)",
           "Uguhuza ako kanya n'umutunzi"
         ]
       },
@@ -2016,7 +2020,7 @@
       },
       {
         "title": "Amafaranga akingiwe",
-        "description": "Ivyakozwe birindwe hamwe na Orange Money n'amakarita ya banki"
+        "description": "Amafaranga aguma afashwe gushika ukukodesha kurangiye: Lumicash, EcoCash, ukurungika canke ikarita"
       },
       {
         "title": "Ubufasha iminsi 7 ku ndwi",
@@ -2027,7 +2031,7 @@
     "techMobileTitle": "Porogaramu ya terefone ngendanwa",
     "techMobileDesc": "iOS na Android biboneje ku isoko ryo mu gace",
     "techPaymentTitle": "Amafaranga yo mu gace ahuzwe",
-    "techPaymentDesc": "Orange Money, Airtel Money n'amakarita ya banki",
+    "techPaymentDesc": "Lumicash, EcoCash, ukurungika kuri banki n'amakarita ya banki",
     "techGeoTitle": "Ukumenya ahantu neza",
     "techGeoDesc": "Ronka ibinyabiziga hafi yawe i Bujumbura",
     "techPhotoTitle": "Isuzuma ry'ikoranabuhanga",

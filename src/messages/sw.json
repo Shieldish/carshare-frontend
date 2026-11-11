@@ -489,7 +489,9 @@
       "cancel": "Ghairi",
       "confirm": "Futa kabisa",
       "deleting": "Inafuta...",
-      "genericError": "Hitilafu wakati wa kufuta akaunti."
+      "genericError": "Hitilafu wakati wa kufuta akaunti.",
+      "point4": "Risiti zako na historia ya malipo yako zinahifadhiwa kwa miaka 10, kama sheria inavyotaka; akaunti zako za kupokea malipo zinafutwa.",
+      "moneyPending": "Akaunti yako bado haiwezi kufutwa: kuna pesa inayoshughulikiwa kwa ajili yako (malipo kwa mmiliki, kurejeshewa pesa, uhifadhi uliolipiwa au malipo yanayokaguliwa). Utaweza kuifuta shughuli hizi zikikamilika."
     },
     "roleLabel": "Wadhifa",
     "takePhotoTitle": "Piga picha",
@@ -1658,23 +1660,25 @@
         "genericError": "Hitilafu wakati wa kubadilisha hali"
       },
       "premiumModal": {
-        "title": "Thibitisha malipo ya Lumicash",
-        "introPrefix": "Uko karibu kuongeza",
+        "title": "Toa Premium (bila malipo)",
+        "introPrefix": "Unakaribia kutoa",
         "introHighlight": "mwezi 1 wa Premium",
         "introSuffix": "kwa:",
         "activeUntilPrefix": "⚠️ Usajili unatumika hadi",
         "activeUntilSuffix": ". Mwezi mpya utaongezwa.",
         "noActiveSubscription": "Mtumiaji huyu hana usajili unaotumika. Mwezi utaanza leo.",
-        "successMessage": "✅ Usajili umeongezwa kwa mwezi 1 kwa mafanikio!",
+        "successMessage": "✅ Mwezi 1 wa Premium umetolewa.",
         "genericError": "Hitilafu wakati wa kuongeza muda.",
         "cancel": "Ghairi",
-        "confirming": "Inathibitisha...",
-        "confirm": "Thibitisha +Mwezi 1 wa Premium"
+        "confirming": "Inaendelea...",
+        "confirm": "Toa mwezi 1 wa Premium",
+        "paymentsHint": "Kitufe hiki kinaongeza muda bila malipo. Ikiwa mtumiaji amelipa, thibitisha malipo yake kwenye Malipo: Premium itaanza yenyewe na risiti itatolewa.",
+        "paymentsLink": "Fungua malipo ya kukagua"
       },
       "actionTitles": {
         "suspend": "Simamisha mtumiaji (Kill Switch)",
         "activate": "Rejesha akaunti",
-        "premium": "Thibitisha malipo ya Lumicash → +Mwezi 1 wa Premium"
+        "premium": "Toa mwezi 1 wa Premium (bila malipo)"
       },
       "lightbox": {
         "secureDisplay": "Onyesho Salama la Budax",
@@ -1728,7 +1732,7 @@
         "alreadyBoosted": "Tayari limeangaziwa",
         "boost": "Angazia gari (+saa 24)",
         "titleAlreadyBoosted": "Gari hili tayari limeangaziwa",
-        "titleBoost": "Thibitisha malipo → +Saa 24 za Uboreshaji"
+        "titleBoost": "Toa saa 24 za kuangaziwa (bila malipo)"
       },
       "suspendVehicle": "Simamisha gari hili",
       "noSuspendedVehicles": "Hakuna gari lililosimamishwa kwa sasa.",
@@ -1740,9 +1744,9 @@
         "suspendMessage": "🚨 TAHADHARI: Uko karibu KUSIMAMISHA gari hili. Litazuiwa na kuondolewa kwenye jukwaa. Unathibitisha?",
         "reactivateTitle": "Rejesha gari",
         "reactivateMessage": "Gari litarejeshwa na kupata tena hali yake iliyothibitishwa. Mmiliki atalazimika kulifanya wazi mwenyewe. Unathibitisha?",
-        "boostTitle": "Washa uangaziaji",
-        "boostMessagePrefix": "Unathibitisha upokeaji wa malipo kuangazia gari",
-        "boostMessageSuffix": "kwa saa 24?",
+        "boostTitle": "Toa kuangaziwa",
+        "boostMessagePrefix": "Toa saa 24 za kuangaziwa, bila malipo, kwa gari",
+        "boostMessageSuffix": "? Uboreshaji uliolipiwa unathibitishwa kwenye Malipo.",
         "cancel": "Ghairi",
         "confirmAction": "Thibitisha kitendo"
       },
@@ -1810,7 +1814,7 @@
     "solution": {
       "title": "Suluhisho Letu",
       "securePlatformTitle": "Jukwaa Salama",
-      "securePlatformDescription": "Uthibitishaji wa utambulisho, magari yaliyokaguliwa na malipo salama kupitia Orange Money.",
+      "securePlatformDescription": "Uthibitishaji wa utambulisho, magari yaliyokaguliwa na malipo salama kwa Lumicash, EcoCash, uhamisho au kadi.",
       "affordablePricesTitle": "Bei Nafuu",
       "affordablePricesDescription": "Ukodishaji kuanzia $25/siku na 85% ya mapato kwa wamiliki.",
       "extraIncomeTitle": "Mapato ya Ziada",
@@ -1888,12 +1892,12 @@
         "answer": "Iwapo kuna ajali, wasiliana mara moja na mamlaka kisha uripoti tukio hilo kupitia programu. Gari lazima lifunikwe na bima binafsi ya mmiliki wake, iliyotangazwa kwa matumizi ya ukodishaji — ni bima hiyo inayotumika, si bima ya BudaxDrive. Iwapo kuna hitilafu, wasiliana moja kwa moja na mmiliki wa gari."
       },
       {
-        "question": "Mfumo wa dhamana unafanya kazi vipi?",
-        "answer": "Dhamana inaidhinishwa awali kwenye kadi yako ya benki wakati wa kuchukua gari. Kiasi kinatofautiana kulingana na gari (kwa kawaida kati ya FBU 100,000 na 500,000). Dhamana hii inaachiliwa kiotomatiki siku 7 baada ya kurejesha gari, isipokuwa kuna uharibifu au ukiukwaji."
+        "question": "Dhamana inafanya kazi vipi?",
+        "answer": "Dhamana ni FBu 150 000. Inalipwa pamoja na uhifadhi, kisha unarudishiwa baada ya kurejesha gari, wakati mmiliki analipwa (saa 48 baada ya kurejesha). Uharibifu ukithibitishwa, sehemu au yote inaweza kuzuiliwa baada ya tukio kuchunguzwa, kamwe isizidi kiasi cha dhamana."
       },
       {
         "question": "Naweza kughairi uhifadhi wangu?",
-        "answer": "Ndiyo, unaweza kughairi uhifadhi wako kulingana na masharti ya ughairi ya mmiliki. Kwa kawaida: ughairi wa bure hadi saa 24 kabla ya ukodishaji kuanza, urejeshaji wa 50% kati ya saa 24 na saa 2 kabla, hakuna urejeshaji chini ya saa 2 kabla."
+        "answer": "Ndiyo. Hadi saa 48 kabla ya ukodishaji kuanza, kughairi ni bure: unarudishiwa kila kitu (ukodishaji, ada ya huduma na dhamana). Chini ya saa 48 kabla, unarudishiwa dhamana na 50% ya ukodishaji; ada ya huduma hairudishwi. Ukodishaji ukishaanza, hauwezi tena kughairiwa. Mmiliki akighairi, unarudishiwa kila kitu. Kiasi kamili kinaonyeshwa kabla ya kuthibitisha kughairi."
       },
       {
         "question": "Ninawekaje gari langu kwa ukodishaji?",
@@ -1901,7 +1905,7 @@
       },
       {
         "question": "Je, CarShare Burundi inatoza kamisheni?",
-        "answer": "Ndiyo, tunatoza kamisheni ya huduma ya 15% kwa kila ukodishaji ili kufunika msaada kwa wateja, uchakataji wa malipo na matengenezo ya jukwaa. Kamisheni hii ni wazi na imejumuishwa kwenye bei inayoonyeshwa."
+        "answer": "Ndiyo: ada ya huduma ya 15% ya bei ya ukodishaji (7% ikiwa mmiliki ana usajili wa Premium) inaongezwa kwenye bei ya ukodishaji. Inaonyeshwa peke yake, pamoja na dhamana, kabla ya malipo. Mmiliki anapokea bei ya ukodishaji aliyoweka; ada za watoa huduma za malipo zinalipwa na jukwaa."
       },
       {
         "question": "CarShare Burundi inapatikana katika miji gani?",
@@ -1940,8 +1944,8 @@
         "description": "Mchakato rahisi na salama wa uhifadhi",
         "details": [
           "Uangalizi wa haraka wa upatikanaji",
-          "Malipo salama kupitia Orange Money au kadi",
-          "Uthibitisho wa papo hapo kwa SMS/Barua pepe",
+          "Malipo kwa Lumicash, EcoCash, uhamisho wa benki au kadi, yanayokaguliwa na timu yetu",
+          "Uhifadhi unathibitishwa mara malipo yanapokubaliwa (kwa kawaida ndani ya saa 24)",
           "Mawasiliano ya moja kwa moja na mmiliki"
         ]
       },
@@ -2016,7 +2020,7 @@
       },
       {
         "title": "Malipo salama",
-        "description": "Miamala iliyolindwa na Orange Money na kadi za benki"
+        "description": "Pesa inabaki imezuiliwa hadi ukodishaji umalizike: Lumicash, EcoCash, uhamisho au kadi"
       },
       {
         "title": "Msaada siku 7 kwa wiki",
@@ -2027,7 +2031,7 @@
     "techMobileTitle": "Programu ya simu",
     "techMobileDesc": "iOS na Android zilizoboreshwa kwa soko la ndani",
     "techPaymentTitle": "Malipo ya ndani yaliyounganishwa",
-    "techPaymentDesc": "Orange Money, Airtel Money na kadi za benki",
+    "techPaymentDesc": "Lumicash, EcoCash, uhamisho wa benki na kadi za benki",
     "techGeoTitle": "Utambuzi sahihi wa eneo",
     "techGeoDesc": "Pata magari karibu na wewe huko Bujumbura",
     "techPhotoTitle": "Ukaguzi wa kidijitali",

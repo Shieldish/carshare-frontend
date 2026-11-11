@@ -4,6 +4,7 @@
 import React, { useState, useEffect, Suspense, useMemo, useReducer } from 'react';
 import { useOnChange } from '@/hooks/useOnChange';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/context/AuthContext';
@@ -406,6 +407,14 @@ const UserRow: React.FC<{
                 {t('premiumModal.noActiveSubscription')}
               </p>
             )}
+            {/* Ce bouton offre du temps sans paiement : un Premium payé se valide dans « Paiements »,
+                qui active l'abonnement et émet le reçu (sinon le paiement resterait « à vérifier »). */}
+            <p className="text-xs rounded-lg border border-border bg-muted/50 px-3 py-2 text-muted-foreground mb-4">
+              {t('premiumModal.paymentsHint')}{' '}
+              <Link href="/admin/payments" className="font-medium text-primary hover:underline">
+                {t('premiumModal.paymentsLink')}
+              </Link>
+            </p>
             {premiumSuccess && (
               <div className="mb-4 flex items-center gap-2 text-sm rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
                 <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> {premiumSuccess}

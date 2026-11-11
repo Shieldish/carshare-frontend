@@ -209,6 +209,7 @@ export default function ProfilePage() {
 
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
   const [isExportingData, setIsExportingData] = useState(false);
 
   // ✅ NOUVEAUX ÉTATS POUR L'ABONNEMENT PREMIUM
@@ -355,15 +356,19 @@ export default function ProfilePage() {
   const handleDeleteAccount = async () => {
     if (!user) return;
     setIsDeletingAccount(true);
-    setError(null);
+    setDeleteAccountError(null);
     try {
       await apiClient.delete(`/api/users/${user.id}`);
       setShowDeleteAccountModal(false);
       await logout();
       router.push('/');
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : t('deleteAccountModal.genericError');
-      setError(errorMessage);
+      // Affiché dans la fenêtre de confirmation (le bandeau d'erreur de la page est caché derrière).
+      // MONEY_PENDING : versement, remboursement, réservation payée ou paiement en vérification en cours.
+      const errorMessage = err instanceof ApiError && err.code === 'MONEY_PENDING'
+        ? t('deleteAccountModal.moneyPending')
+        : err instanceof Error ? err.message : t('deleteAccountModal.genericError');
+      setDeleteAccountError(errorMessage);
       setIsDeletingAccount(false);
     }
   };
@@ -1153,10 +1158,11 @@ export default function ProfilePage() {
 
       <ConfirmDeleteAccountModal
         isOpen={showDeleteAccountModal}
-        onClose={() => setShowDeleteAccountModal(false)}
+        onClose={() => { setShowDeleteAccountModal(false); setDeleteAccountError(null); }}
         onConfirm={handleDeleteAccount}
         userEmail={user?.email ?? ''}
         isLoading={isDeletingAccount}
+        error={deleteAccountError}
       />
 
       {/* ======================================= */}

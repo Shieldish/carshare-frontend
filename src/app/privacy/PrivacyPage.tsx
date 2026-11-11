@@ -22,7 +22,7 @@ const content: Record<DocLang, {
   updates: { title: string; p1: string; p2: string; versionLabel: string };
 }> = {
   fr: {
-    lastUpdated: "Dernière mise à jour : 24 août 2026",
+    lastUpdated: "Dernière mise à jour : 11 novembre 2026",
     intro: {
       title: "1. Introduction",
       p1: "CarShare Burundi s'engage à protéger votre vie privée et vos données personnelles. Cette politique explique comment nous collectons, utilisons, stockons et protégeons vos informations personnelles.",
@@ -32,7 +32,7 @@ const content: Record<DocLang, {
     collection: {
       title: "2. Données Collectées",
       sub1Title: "2.1 Informations personnelles",
-      sub1Items: ["Nom et prénom", "Adresse email et numéro de téléphone", "Pièce d'identité, permis de conduire et selfie (vérification de compte)", "Photo de profil"],
+      sub1Items: ["Nom et prénom", "Adresse email et numéro de téléphone", "Pièce d'identité, permis de conduire et selfie (vérification de compte)", "Photo de profil", "Données de paiement : moyen utilisé, numéro de téléphone qui a payé, code de transaction", "Pour les propriétaires : compte de versement (numéro Lumicash, EcoCash ou bancaire, nom du titulaire)", "Personne qui paie à votre place avec un lien de paiement : son numéro de téléphone et le code de transaction, sans création de compte"],
       sub2Title: "2.2 Données d'utilisation",
       sub2Items: ["Historique des réservations", "Évaluations et commentaires", "Messages échangés sur la messagerie intégrée", "Localisation des véhicules (renseignée par les propriétaires, affichée sur la carte)"],
       sub3Title: "2.3 Données techniques",
@@ -41,7 +41,7 @@ const content: Record<DocLang, {
     usage: {
       title: "3. Utilisation des Données",
       coreTitle: "Services principaux",
-      coreItems: ["Création et gestion de comptes", "Mise en relation propriétaires/locataires", "Traitement des réservations", "Support client", "Vérification d'identité"],
+      coreItems: ["Création et gestion de comptes", "Mise en relation propriétaires/locataires", "Traitement des réservations", "Support client", "Vérification d'identité", "Encaissement des paiements, versements aux propriétaires, remboursements et reçus", "Traitement des réclamations sur les paiements"],
       improveTitle: "Amélioration",
       improveItems: ["Développement de nouvelles fonctionnalités", "Prévention des abus (ex. limites sur les tentatives de réservation)", "Sécurisation de la plateforme"]
     },
@@ -52,9 +52,9 @@ const content: Record<DocLang, {
       sub1Items: ["Nom, photo de profil et évaluations", "Coordonnées personnelles (téléphone, email) : jamais partagées directement — les échanges passent par la messagerie intégrée ou par BudaxDrive", "Historique de location (nombre de voyages)"],
       sub2Title: "4.2 Avec des tiers",
       partnersTitle: "Partenaires autorisés",
-      partnersItems: ["Stripe (traitement des paiements par carte)", "Cloudinary (hébergement des photos)", "OpenStreetMap (cartes et localisation)"],
+      partnersItems: ["Stripe (traitement des paiements par carte)", "Cloudinary (hébergement des photos)", "OpenStreetMap (cartes et localisation)", "Opérateurs Mobile Money et banques (Lumicash, EcoCash, banques) pour exécuter les paiements, versements et remboursements"],
       authoritiesTitle: "Autorités légales",
-      authoritiesItems: ["Demandes judiciaires", "Enquêtes policières", "Obligations légales", "Protection des droits"]
+      authoritiesItems: ["Demandes judiciaires", "Enquêtes policières", "Obligations légales", "Protection des droits", "Banque de la République du Burundi, pour le contrôle des paiements électroniques"]
     },
     security: {
       title: "5. Sécurité des Données",
@@ -85,8 +85,8 @@ const content: Record<DocLang, {
     retention: {
       title: "8. Conservation des Données",
       activeTitle: "Données de compte actif", activeDesc: "Tant que votre compte est actif", activeValue: "Illimitée",
-      deletedTitle: "Après suppression du compte", deletedDesc: "Vos documents d'identité sont supprimés immédiatement ; le reste de vos données personnelles est effacé ou anonymisé", deletedValue: "5 ans",
-      legalTitle: "Données de transaction", legalDesc: "Conservées pour nos obligations comptables et légales", legalValue: "10 ans",
+      deletedTitle: "Après suppression du compte", deletedDesc: "Vos documents d'identité et vos comptes de versement sont supprimés immédiatement ; le reste de vos données personnelles est effacé ou anonymisé", deletedValue: "5 ans",
+      legalTitle: "Données de transaction", legalDesc: "Paiements, reçus, versements, remboursements et réclamations : conservés pour nos obligations comptables et légales (circulaire BRB n° 008/SP/2026), même après la suppression du compte", legalValue: "10 ans",
       anonTitle: "Données anonymisées", anonDesc: "Statistiques internes", anonValue: "Permanent"
     },
     contact: {
@@ -99,11 +99,11 @@ const content: Record<DocLang, {
       title: "Mises à jour de cette Politique",
       p1: "Cette politique peut être mise à jour périodiquement pour refléter les changements dans nos pratiques ou pour des raisons légales et réglementaires.",
       p2: "Nous vous informerons de tout changement significatif par email et via une notification sur la plateforme au moins 30 jours avant l'entrée en vigueur.",
-      versionLabel: "Version actuelle : 3.0 - Août 2026"
+      versionLabel: "Version actuelle : 3.1 - Novembre 2026"
     }
   },
   en: {
-    lastUpdated: "Last updated: August 24, 2026",
+    lastUpdated: "Last updated: November 11, 2026",
     intro: {
       title: "1. Introduction",
       p1: "CarShare Burundi is committed to protecting your privacy and personal data. This policy explains how we collect, use, store and protect your personal information.",
@@ -113,7 +113,7 @@ const content: Record<DocLang, {
     collection: {
       title: "2. Data Collected",
       sub1Title: "2.1 Personal information",
-      sub1Items: ["First and last name", "Email address and phone number", "ID document, driving license and selfie (account verification)", "Profile photo"],
+      sub1Items: ["First and last name", "Email address and phone number", "ID document, driving license and selfie (account verification)", "Profile photo", "Payment data: method used, phone number that paid, transaction code", "For owners: payout account (Lumicash, EcoCash or bank account number, holder name)", "Someone who pays for you through a payment link: their phone number and the transaction code, without creating an account"],
       sub2Title: "2.2 Usage data",
       sub2Items: ["Booking history", "Ratings and reviews", "Messages sent through the built-in chat", "Vehicle locations (set by owners, shown on the map)"],
       sub3Title: "2.3 Technical data",
@@ -122,7 +122,7 @@ const content: Record<DocLang, {
     usage: {
       title: "3. Use of Data",
       coreTitle: "Core services",
-      coreItems: ["Account creation and management", "Connecting owners/renters", "Booking processing", "Customer support", "Identity verification"],
+      coreItems: ["Account creation and management", "Connecting owners/renters", "Booking processing", "Customer support", "Identity verification", "Collecting payments, paying owners, refunds and receipts", "Handling payment complaints"],
       improveTitle: "Improvement",
       improveItems: ["Development of new features", "Abuse prevention (e.g. limits on booking attempts)", "Platform security"]
     },
@@ -133,9 +133,9 @@ const content: Record<DocLang, {
       sub1Items: ["Name, profile photo and ratings", "Personal contact details (phone, email): never shared directly — all communication goes through the built-in chat or via BudaxDrive", "Rental history (number of trips)"],
       sub2Title: "4.2 With third parties",
       partnersTitle: "Authorized partners",
-      partnersItems: ["Stripe (card payment processing)", "Cloudinary (photo hosting)", "OpenStreetMap (maps and location)"],
+      partnersItems: ["Stripe (card payment processing)", "Cloudinary (photo hosting)", "OpenStreetMap (maps and location)", "Mobile Money operators and banks (Lumicash, EcoCash, banks) to carry out payments, payouts and refunds"],
       authoritiesTitle: "Legal authorities",
-      authoritiesItems: ["Judicial requests", "Police investigations", "Legal obligations", "Protection of rights"]
+      authoritiesItems: ["Judicial requests", "Police investigations", "Legal obligations", "Protection of rights", "Bank of the Republic of Burundi, for the supervision of electronic payments"]
     },
     security: {
       title: "5. Data Security",
@@ -166,8 +166,8 @@ const content: Record<DocLang, {
     retention: {
       title: "8. Data Retention",
       activeTitle: "Active account data", activeDesc: "As long as your account is active", activeValue: "Unlimited",
-      deletedTitle: "After account deletion", deletedDesc: "Your identity documents are deleted immediately; the rest of your personal data is erased or anonymized", deletedValue: "5 years",
-      legalTitle: "Transaction data", legalDesc: "Kept for our accounting and legal obligations", legalValue: "10 years",
+      deletedTitle: "After account deletion", deletedDesc: "Your identity documents and payout accounts are deleted immediately; the rest of your personal data is erased or anonymized", deletedValue: "5 years",
+      legalTitle: "Transaction data", legalDesc: "Payments, receipts, payouts, refunds and complaints: kept for our accounting and legal obligations (BRB circular No. 008/SP/2026), even after the account is deleted", legalValue: "10 years",
       anonTitle: "Anonymized data", anonDesc: "Internal statistics", anonValue: "Permanent"
     },
     contact: {
@@ -180,7 +180,7 @@ const content: Record<DocLang, {
       title: "Updates to this Policy",
       p1: "This policy may be updated periodically to reflect changes in our practices or for legal and regulatory reasons.",
       p2: "We will inform you of any significant change by email and via a notification on the platform at least 30 days before it takes effect.",
-      versionLabel: "Current version: 3.0 - August 2026"
+      versionLabel: "Current version: 3.1 - November 2026"
     }
   }
 };

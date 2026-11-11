@@ -13,7 +13,7 @@ const content: Record<DocLang, {
   definitions: { title: string; owner: string; ownerDesc: string; renter: string; renterDesc: string; vehicle: string; vehicleDesc: string; booking: string; bookingDesc: string };
   accounts: { title: string; sub1Title: string; sub1Items: string[]; sub2Title: string; sub2Items: string[] };
   rentals: { title: string; sub1Title: string; sub1Items: string[]; sub2Title: string; sub2Items: string[]; sub3Title: string; sub3Items: string[] };
-  payments: { title: string; sub1Title: string; sub1Items: string[]; sub2Title: string; sub2Items: string[]; sub3Title: string; sub3Items: string[] };
+  payments: { title: string; sub1Title: string; sub1Items: string[]; sub2Title: string; sub2Items: string[]; sub3Title: string; sub3Items: string[]; sub4Title: string; sub4Items: string[]; sub5Title: string; sub5Items: string[] };
   responsibilities: { title: string; sub1Title: string; sub1Items: string[]; sub2Title: string; sub2Items: string[]; sub3Title: string; sub3Items: string[] };
   cancellation: { title: string; headerDelay: string; headerRefund: string; rows: [string, string][] };
   prohibited: { title: string; strictlyTitle: string; strictlyItems: string[]; sanctionsTitle: string; sanctionsItems: string[] };
@@ -21,7 +21,7 @@ const content: Record<DocLang, {
   final: { title: string; p1: string; p2: string };
 }> = {
   fr: {
-    lastUpdated: "Dernière mise à jour : 15 septembre 2025",
+    lastUpdated: "Dernière mise à jour : 11 novembre 2026",
     intro: {
       title: "1. Introduction",
       p1: "Bienvenue sur CarShare Burundi, la plateforme de location de véhicules entre particuliers au Burundi. En utilisant nos services, vous acceptez d'être lié par ces conditions d'utilisation.",
@@ -45,7 +45,7 @@ const content: Record<DocLang, {
     rentals: {
       title: "4. Location de Véhicules",
       sub1Title: "4.1 Conditions de location",
-      sub1Items: ["Âge minimum : 21 ans (25 ans pour certains véhicules premium)", "Permis de conduire valide depuis au moins 2 ans", "Aucune suspension de permis en cours", "Carte bancaire valide pour la caution"],
+      sub1Items: ["Âge minimum : 21 ans (25 ans pour certains véhicules premium)", "Permis de conduire valide depuis au moins 2 ans", "Aucune suspension de permis en cours", "Paiement complet (location, frais de service et caution) avant la prise du véhicule"],
       sub2Title: "4.2 Utilisation du véhicule",
       sub2Items: ["Usage personnel uniquement (pas commercial)", "Respect du code de la route du Burundi", "Interdiction de sous-location", "Nombre maximum de conducteurs : 2 (déclarés)", "Transport de matières dangereuses interdit"],
       sub3Title: "4.3 Restitution",
@@ -54,11 +54,15 @@ const content: Record<DocLang, {
     payments: {
       title: "5. Paiements et Tarification",
       sub1Title: "5.1 Prix et frais",
-      sub1Items: ["Prix fixés librement par les propriétaires", "Commission CarShare Burundi : 15% du montant de la location", "Frais de traitement des paiements inclus"],
+      sub1Items: ["Prix de location fixés librement par les propriétaires", "Frais de service de la plateforme : 15 % du montant de la location (7 % si le propriétaire a un abonnement Premium), payés par le locataire en plus du prix de location", "Le détail (location, frais de service, caution) et le total sont affichés avant le paiement", "Les frais des opérateurs de paiement sont pris en charge par la plateforme"],
       sub2Title: "5.2 Caution",
-      sub2Items: ["Montant : 100 000 à 500 000 FBU selon le véhicule", "Préautorisation sur carte bancaire", "Libération automatique 7 jours après restitution", "Retenue en cas de dommages ou d'infractions"],
+      sub2Items: ["Montant : 150 000 FBu, payé avec la réservation", "Rendue au locataire après la restitution du véhicule, en même temps que le versement au propriétaire (48 h après la restitution)", "En cas de dommage, une retenue peut être décidée après examen de l'incident, sans jamais dépasser le montant de la caution"],
       sub3Title: "5.3 Moyens de paiement",
-      sub3Items: ["Orange Money", "Eco Cash", "Cartes bancaires internationales", "Virements bancaires"]
+      sub3Items: ["Lumicash", "EcoCash", "Virement bancaire", "Carte bancaire, lorsque ce moyen est proposé", "Paiement par un proche, au Burundi ou à l'étranger, grâce à un lien de paiement valable 72 h"],
+      sub4Title: "5.4 Vérification, garde de l'argent et versement",
+      sub4Items: ["Les paiements Mobile Money et les virements sont vérifiés par notre équipe, en général sous 24 h ; les dates restent réservées pendant la vérification", "L'argent payé reste bloqué jusqu'à la fin de la location", "Le propriétaire reçoit le prix de la location 48 h après la restitution, si aucun incident ni réclamation n'est en cours, sur le compte Lumicash, EcoCash ou bancaire qu'il a indiqué", "Si la restitution n'est pas enregistrée, la location est considérée terminée 3 jours après la date de fin prévue"],
+      sub5Title: "5.5 Reçus et réclamations",
+      sub5Items: ["Un reçu électronique est émis pour chaque paiement, remboursement et versement ; il est envoyé par email et reste disponible dans « Mes reçus »", "Une réclamation sur un paiement se dépose en ligne ; nous y répondons sous 15 jours ouvrables", "Un incident ou une réclamation en cours suspend le versement au propriétaire jusqu'à sa résolution"]
     },
     responsibilities: {
       title: "6. Responsabilités",
@@ -72,7 +76,7 @@ const content: Record<DocLang, {
     cancellation: {
       title: "7. Annulation et Remboursement",
       headerDelay: "Délai d'annulation", headerRefund: "Remboursement",
-      rows: [["Plus de 24h avant", "100% (gratuit)"], ["Entre 24h et 2h avant", "50%"], ["Moins de 2h avant", "Aucun remboursement"], ["Annulation propriétaire", "100%"]]
+      rows: [["Jusqu'à 48 h avant le début", "100 % : location, frais de service et caution"], ["Moins de 48 h avant le début", "La caution et 50 % de la location (les frais de service ne sont pas remboursés)"], ["Après le début de la location", "Annulation impossible"], ["Annulation par le propriétaire, avant le début", "100 %"]]
     },
     prohibited: {
       title: "8. Utilisations Interdites",
@@ -93,7 +97,7 @@ const content: Record<DocLang, {
     }
   },
   en: {
-    lastUpdated: "Last updated: September 15, 2025",
+    lastUpdated: "Last updated: November 11, 2026",
     intro: {
       title: "1. Introduction",
       p1: "Welcome to CarShare Burundi, the peer-to-peer vehicle rental platform in Burundi. By using our services, you agree to be bound by these terms of use.",
@@ -117,7 +121,7 @@ const content: Record<DocLang, {
     rentals: {
       title: "4. Vehicle Rentals",
       sub1Title: "4.1 Rental conditions",
-      sub1Items: ["Minimum age: 21 (25 for certain premium vehicles)", "Driving license valid for at least 2 years", "No current license suspension", "Valid bank card for the deposit"],
+      sub1Items: ["Minimum age: 21 (25 for certain premium vehicles)", "Driving license valid for at least 2 years", "No current license suspension", "Full payment (rental, service fee and deposit) before picking up the vehicle"],
       sub2Title: "4.2 Vehicle use",
       sub2Items: ["Personal use only (not commercial)", "Compliance with Burundian traffic laws", "Subletting is prohibited", "Maximum number of drivers: 2 (declared)", "Transport of dangerous materials is prohibited"],
       sub3Title: "4.3 Return",
@@ -126,11 +130,15 @@ const content: Record<DocLang, {
     payments: {
       title: "5. Payments and Pricing",
       sub1Title: "5.1 Prices and fees",
-      sub1Items: ["Prices freely set by owners", "CarShare Burundi commission: 15% of the rental amount", "Payment processing fees included"],
+      sub1Items: ["Rental prices freely set by owners", "Platform service fee: 15% of the rental amount (7% if the owner has a Premium subscription), paid by the renter on top of the rental price", "The breakdown (rental, service fee, deposit) and the total are shown before payment", "Payment operators' fees are covered by the platform"],
       sub2Title: "5.2 Deposit",
-      sub2Items: ["Amount: 100,000 to 500,000 FBU depending on the vehicle", "Pre-authorization on bank card", "Automatic release 7 days after return", "Withheld in case of damage or violations"],
+      sub2Items: ["Amount: 150,000 FBu, paid with the booking", "Returned to the renter after the vehicle is returned, at the same time as the owner's payout (48 h after the return)", "In case of damage, a deduction may be decided after the incident is reviewed, never more than the deposit"],
       sub3Title: "5.3 Payment methods",
-      sub3Items: ["Orange Money", "Eco Cash", "International bank cards", "Bank transfers"]
+      sub3Items: ["Lumicash", "EcoCash", "Bank transfer", "Bank card, when this method is offered", "Payment by a relative, in Burundi or abroad, through a payment link valid for 72 h"],
+      sub4Title: "5.4 Verification, holding of funds and payout",
+      sub4Items: ["Mobile Money payments and bank transfers are checked by our team, usually within 24 h; the dates stay reserved during the check", "The money paid stays on hold until the rental ends", "The owner receives the rental price 48 h after the return, if no incident or complaint is open, on the Lumicash, EcoCash or bank account they provided", "If the return is never recorded, the rental is considered finished 3 days after the planned end date"],
+      sub5Title: "5.5 Receipts and complaints",
+      sub5Items: ["An electronic receipt is issued for every payment, refund and payout; it is sent by email and stays available in \"My receipts\"", "A payment complaint is filed online; we answer within 15 working days", "An open incident or complaint suspends the owner's payout until it is resolved"]
     },
     responsibilities: {
       title: "6. Responsibilities",
@@ -144,7 +152,7 @@ const content: Record<DocLang, {
     cancellation: {
       title: "7. Cancellation and Refunds",
       headerDelay: "Cancellation notice", headerRefund: "Refund",
-      rows: [["More than 24h before", "100% (free)"], ["Between 24h and 2h before", "50%"], ["Less than 2h before", "No refund"], ["Owner cancellation", "100%"]]
+      rows: [["Up to 48 h before the start", "100%: rental, service fee and deposit"], ["Less than 48 h before the start", "The deposit and 50% of the rental (the service fee is not refunded)"], ["After the rental has started", "Cancellation not possible"], ["Cancellation by the owner, before the start", "100%"]]
     },
     prohibited: {
       title: "8. Prohibited Uses",
@@ -270,7 +278,9 @@ const TermsPage = () => {
           <LegalSection icon={CreditCard} iconClassName="text-green-600 dark:text-green-400" title={c.payments.title}>
             <LegalList title={c.payments.sub1Title} items={c.payments.sub1Items} />
             <LegalList title={c.payments.sub2Title} items={c.payments.sub2Items} />
-            <LegalList title={c.payments.sub3Title} items={c.payments.sub3Items} last />
+            <LegalList title={c.payments.sub3Title} items={c.payments.sub3Items} />
+            <LegalList title={c.payments.sub4Title} items={c.payments.sub4Items} />
+            <LegalList title={c.payments.sub5Title} items={c.payments.sub5Items} last />
           </LegalSection>
 
           {/* Responsibilities */}
