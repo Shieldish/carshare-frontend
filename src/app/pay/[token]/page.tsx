@@ -154,6 +154,14 @@ function PayContent() {
           <p>{t('underReview')}</p>
         </div>
       )}
+      {/* Réservation annulée ou expirée (paiement FAILED, REFUNDED) : sans ce message, la page montrait
+          le montant sans bouton ni explication. */}
+      {!payable && view.status !== 'CAPTURED' && view.status !== 'PROCESSING' && !returningFromCard && (
+        <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/50 p-4 text-foreground" role="status">
+          <Clock className="w-5 h-5 shrink-0 mt-0.5 text-muted-foreground" />
+          <p>{t('notPayable', { name: view.requesterFirstName })}</p>
+        </div>
+      )}
       {returningFromCard && view.status !== 'CAPTURED' && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> {t('cardConfirming')}</p>
       )}

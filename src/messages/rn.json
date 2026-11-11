@@ -2239,7 +2239,8 @@
     "REFUND_SENT": "Wasubijwe: {amount} {currency}.",
     "PAYMENT_COMPLAINT_RECEIVED": "Ikirego gishasha c'ukwishura co gusuzuma.",
     "PAYMENT_COMPLAINT_ANSWERED": "Twatanze inyishu ku kirego cawe.",
-    "PAYMENT_OPS_ALERT": "Igikorwa c'amafaranga co gukora: {amount} {currency}."
+    "PAYMENT_OPS_ALERT": "Igikorwa c'amafaranga co gukora: {amount} {currency}.",
+    "PAYMENT_REJECTED": "Ukwishura kwawe ntikwashoboye kwemezwa. Suzuma kode y'igikorwa hanyuma usubire ugerageze."
   },
   "hosts": {
     "metaTitle": "{name} — Umukiriya wa BudaxDrive",
@@ -2501,7 +2502,8 @@
         "expiredDescription": "Uyu muhora ntukiri ukora. Saba uwuwukurungikiye uwundi mushasha.",
         "genericTitle": "Urupapuro ntiruboneka",
         "genericDescription": "Subira ugerageze mu kanya."
-      }
+      },
+      "notPayable": "Uku kwishura ntigushoboka kuko ipangwa ryahagaritswe canke ryarenganye igihe. Saba {name} gusubira gukora ipangwa."
     },
     "admin": {
       "title": "Ukwishura",

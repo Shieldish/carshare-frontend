@@ -2239,7 +2239,8 @@
     "REFUND_SENT": "Marejesho yamefanyika: {amount} {currency}.",
     "PAYMENT_COMPLAINT_RECEIVED": "Malalamiko mapya ya malipo ya kushughulikia.",
     "PAYMENT_COMPLAINT_ANSWERED": "Tumejibu malalamiko yako.",
-    "PAYMENT_OPS_ALERT": "Operesheni ya pesa ya kufanya: {amount} {currency}."
+    "PAYMENT_OPS_ALERT": "Operesheni ya pesa ya kufanya: {amount} {currency}.",
+    "PAYMENT_REJECTED": "Malipo yako hayakuweza kuthibitishwa. Hakikisha msimbo wako wa muamala kisha ujaribu tena."
   },
   "hosts": {
     "metaTitle": "{name} — Mwenyeji wa BudaxDrive",
@@ -2501,7 +2502,8 @@
         "expiredDescription": "Kiungo hiki hakitumiki tena. Omba kiungo kipya kwa aliyekutumia.",
         "genericTitle": "Ukurasa haupatikani",
         "genericDescription": "Jaribu tena baada ya muda mfupi."
-      }
+      },
+      "notPayable": "Malipo haya hayawezekani tena: uhifadhi umeghairiwa au muda wake umeisha. Mwombe {name} afanye uhifadhi upya."
     },
     "admin": {
       "title": "Malipo",

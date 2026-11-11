@@ -2237,7 +2237,8 @@
     "REFUND_SENT": "Refund made: {amount} {currency}.",
     "PAYMENT_COMPLAINT_RECEIVED": "New payment complaint to handle.",
     "PAYMENT_COMPLAINT_ANSWERED": "We have replied to your complaint.",
-    "PAYMENT_OPS_ALERT": "Money operation to carry out: {amount} {currency}."
+    "PAYMENT_OPS_ALERT": "Money operation to carry out: {amount} {currency}.",
+    "PAYMENT_REJECTED": "Your payment could not be validated. Check your transaction code and try again."
   },
   "hosts": {
     "metaTitle": "{name} — BudaxDrive Host",
@@ -2499,7 +2500,8 @@
         "expiredDescription": "This link is no longer valid. Ask the person who sent it for a new one.",
         "genericTitle": "Page unavailable",
         "genericDescription": "Please try again in a moment."
-      }
+      },
+      "notPayable": "This payment is no longer possible: the booking was cancelled or has expired. Ask {name} to book again."
     },
     "admin": {
       "title": "Payments",

@@ -2237,7 +2237,8 @@
     "REFUND_SENT": "Remboursement effectué : {amount} {currency}.",
     "PAYMENT_COMPLAINT_RECEIVED": "Nouvelle réclamation paiement à traiter.",
     "PAYMENT_COMPLAINT_ANSWERED": "Nous avons répondu à votre réclamation.",
-    "PAYMENT_OPS_ALERT": "Opération d'argent à effectuer : {amount} {currency}."
+    "PAYMENT_OPS_ALERT": "Opération d'argent à effectuer : {amount} {currency}.",
+    "PAYMENT_REJECTED": "Votre paiement n'a pas pu être validé. Vérifiez votre code de transaction et réessayez."
   },
   "hosts": {
     "metaTitle": "{name} — Hôte BudaxDrive",
@@ -2499,7 +2500,8 @@
         "expiredDescription": "Ce lien n'est plus valable. Demandez un nouveau lien à la personne qui vous l'a envoyé.",
         "genericTitle": "Page indisponible",
         "genericDescription": "Réessayez dans quelques instants."
-      }
+      },
+      "notPayable": "Ce paiement n'est plus possible : la réservation a été annulée ou a expiré. Demandez à {name} de refaire sa réservation."
     },
     "admin": {
       "title": "Paiements",
