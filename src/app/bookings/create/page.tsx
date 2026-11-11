@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
+import { getApiErrorMessageKey, apiErrorText } from '@/lib/apiErrorMessages';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
 import { Calendar, ArrowLeft, XCircle, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -268,8 +268,7 @@ function BookingCreateContent() {
         router.push(`/bookings/my-bookings`);
       }, 2000);
     } catch (err: unknown) {
-      let errorMessage = t('notifications.mobilePaymentErrorMessage');
-      if (err instanceof Error || err instanceof ApiError) errorMessage = err.message;
+      const errorMessage = apiErrorText(err, tToast, t('notifications.mobilePaymentErrorMessage'));
       toast.error(errorMessage);
       setPaymentModalError(errorMessage);
     } finally {
@@ -313,8 +312,7 @@ function BookingCreateContent() {
         throw new Error(t('notifications.redirectUrlMissing'));
       }
     } catch (err: unknown) {
-      let errorMessage = t('notifications.onlinePaymentErrorMessage');
-      if (err instanceof Error) errorMessage = err.message;
+      const errorMessage = apiErrorText(err, tToast, t('notifications.onlinePaymentErrorMessage'));
       toast.error(errorMessage);
       setPaymentModalError(errorMessage);
       setIsProcessingPayment(false);

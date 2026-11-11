@@ -5,6 +5,7 @@ import { useOnChange } from '@/hooks/useOnChange';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 import toast from 'react-hot-toast';
 import { declareMobileMoney, type DeclaredProvider } from '@/lib/payments';
 import { BadgeCheck, BadgeAlert, User, Mail, Phone, Building2, Shield, AlertTriangle, CheckCircle, XCircle, Edit2, Save, X, Camera, Upload, Lock, Crown, Loader2, Trash2, Download } from 'lucide-react';
@@ -191,6 +192,7 @@ function WebcamModal({ onCapture, onClose, isProfilePicture = false }: { onCaptu
 
 export default function ProfilePage() {
   const t = useTranslations('profile');
+  const tToast = useTranslations('toast.errors');
   const locale = useLocale();
   const router = useRouter();
   const { user, isLoading: isAuthLoading, refreshUser, logout } = useAuth();
@@ -413,7 +415,7 @@ export default function ProfilePage() {
 
       setPremiumStep('PAYMENT');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t('toasts.premiumInitError'));
+      setError(apiErrorText(err, tToast, t('toasts.premiumInitError')));
     } finally {
       setIsPremiumLoading(false);
     }
@@ -443,7 +445,7 @@ export default function ProfilePage() {
       await refreshUser();
       setPremiumStep('SUCCESS');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t('toasts.mobilePaymentError'));
+      setError(apiErrorText(err, tToast, t('toasts.mobilePaymentError')));
     } finally {
       setIsPremiumLoading(false);
     }
@@ -463,7 +465,7 @@ export default function ProfilePage() {
         window.location.href = response.redirectUrl;
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t('toasts.stripeError');
+      const message = apiErrorText(err, tToast, t('toasts.stripeError'));
       // Le paiement sauvegardé en local (anti-abandon de panier) n'existe plus côté serveur
       // (ex: base de données réinitialisée depuis) : la bannière "reprendre" ne pourra plus
       // jamais aboutir, donc on nettoie l'état local plutôt que de laisser un bouton mort.

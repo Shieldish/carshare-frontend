@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, Clock, Loader2, AlertTriangle, Car, ShieldCheck } from 'lucide-react';
 import { ApiError } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 import { formatNumber } from '@/lib/formatNumber';
 import { Button, Card } from '@/app/components/ui';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
@@ -17,6 +18,7 @@ import { currencyLabel, publicFetch, type PublicPaymentView } from '@/lib/paymen
 function PayContent() {
   const t = useTranslations('money.publicPay');
   const tl = useTranslations('money.labels');
+  const tToast = useTranslations('toast.errors');
   const params = useParams();
   const searchParams = useSearchParams();
   const token = params.token as string;
@@ -67,7 +69,7 @@ function PayContent() {
       setView(data);
       setShowModal(false);
     } catch (e) {
-      setPayError(e instanceof Error ? e.message : t('genericError'));
+      setPayError(apiErrorText(e, tToast, t('genericError')));
     } finally {
       setIsPaying(false);
     }
@@ -80,7 +82,7 @@ function PayContent() {
       const data = await publicFetch<{ redirectUrl: string }>(`/api/public/pay/${encodeURIComponent(token)}/card`, { method: 'POST', body: '{}' });
       window.location.href = data.redirectUrl;
     } catch (e) {
-      setPayError(e instanceof Error ? e.message : t('genericError'));
+      setPayError(apiErrorText(e, tToast, t('genericError')));
       setIsPaying(false);
     }
   };

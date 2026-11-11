@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, XCircle, Loader2, RefreshCw, Wallet, Undo2, Lock, MessageSquareWarning, ShieldAlert, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 import { formatNumber } from '@/lib/formatNumber';
 import {
   Badge, Button, Card, Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitle, Input, Label, StatCard, type BadgeVariant,
@@ -66,6 +67,7 @@ const dateTime = (value: string | null | undefined) =>
 export default function AdminPaymentsPage() {
   const t = useTranslations('money.admin');
   const tl = useTranslations('money.labels');
+  const tToast = useTranslations('toast.errors');
   const [tab, setTab] = useState<Tab>('reviews');
   const [summary, setSummary] = useState<Summary | null>(null);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
@@ -96,11 +98,11 @@ export default function AdminPaymentsPage() {
       setSettlements(st);
       setComplaints(c);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('loadError'));
+      toast.error(apiErrorText(error, tToast, t('loadError')));
     } finally {
       setIsLoading(false);
     }
-  }, [t]);
+  }, [t, tToast]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement initial des données admin
@@ -122,7 +124,7 @@ export default function AdminPaymentsPage() {
       setAction(null);
       await load();
     } catch (error) {
-      toast.error(error instanceof ApiError && error.message ? error.message : t('actionError'));
+      toast.error(apiErrorText(error, tToast, t('actionError')));
     } finally {
       setIsRunning(false);
     }
@@ -134,7 +136,7 @@ export default function AdminPaymentsPage() {
       toast.success(t('approved'));
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('actionError'));
+      toast.error(apiErrorText(error, tToast, t('actionError')));
     }
   };
 
@@ -269,7 +271,7 @@ export default function AdminPaymentsPage() {
                 )}
                 {payout.status === 'FAILED' && (
                   <Button size="sm" variant="outline" onClick={async () => {
-                    try { await apiClient.post(`/api/admin/payment-ops/payouts/${payout.id}/retry`, {}); await load(); } catch (e) { toast.error(e instanceof Error ? e.message : t('actionError')); }
+                    try { await apiClient.post(`/api/admin/payment-ops/payouts/${payout.id}/retry`, {}); await load(); } catch (e) { toast.error(apiErrorText(e, tToast, t('actionError'))); }
                   }}>{t('retry')}</Button>
                 )}
               </div>

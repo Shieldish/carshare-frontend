@@ -18,7 +18,42 @@ type ToastErrorKey =
   | 'tooManyPendingBookings'
   | 'bookingRateLimitExceeded'
   | 'tooManyPendingBoostPayments'
-  | 'boostRateLimitExceeded';
+  | 'boostRateLimitExceeded'
+  | 'transactionReferenceRequired'
+  | 'transactionReferenceInvalid'
+  | 'transactionReferenceAlreadyUsed'
+  | 'phoneInvalid'
+  | 'providerInvalid'
+  | 'paymentUnderReview'
+  | 'paymentAlreadyProcessed'
+  | 'paymentNotPayable'
+  | 'bookingCancelled'
+  | 'cardDisabled'
+  | 'gatewayRefused'
+  | 'shareLinkExpired'
+  | 'shareLinkInvalid'
+  | 'bookingAlreadyStarted'
+  | 'settlementAlreadyReleased'
+  | 'statusChangeNotAllowed'
+  | 'vehicleNotRentable'
+  | 'ownVehicle'
+  | 'payoutMethodRequired'
+  | 'payoutHolderRequired'
+  | 'payoutAccountInvalid'
+  | 'payoutBankRequired'
+  | 'payoutPhoneInvalid'
+  | 'tooManyPayoutAccounts'
+  | 'complaintCategoryRequired'
+  | 'complaintMessageTooShort'
+  | 'tooManyRequests'
+  | 'moneyPending'
+  | 'referenceRequired'
+  | 'payoutAccountMissing'
+  | 'paymentNotUnderReview'
+  | 'complaintResponseRequired'
+  | 'payoutAlreadyPaid'
+  | 'refundAlreadyCompleted'
+  | 'settlementAlreadyClosed';
 
 const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_CREDENTIALS: 'invalidCredentials',
@@ -35,6 +70,42 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   BOOKING_RATE_LIMIT_EXCEEDED: 'bookingRateLimitExceeded',
   TOO_MANY_PENDING_BOOST_PAYMENTS: 'tooManyPendingBoostPayments',
   BOOST_RATE_LIMIT_EXCEEDED: 'boostRateLimitExceeded',
+  // Paiements, versements, réclamations (codes de PaymentFlowException côté serveur)
+  TRANSACTION_REFERENCE_REQUIRED: 'transactionReferenceRequired',
+  TRANSACTION_REFERENCE_INVALID: 'transactionReferenceInvalid',
+  TRANSACTION_REFERENCE_ALREADY_USED: 'transactionReferenceAlreadyUsed',
+  PHONE_INVALID: 'phoneInvalid',
+  PROVIDER_INVALID: 'providerInvalid',
+  PAYMENT_UNDER_REVIEW: 'paymentUnderReview',
+  PAYMENT_ALREADY_PROCESSED: 'paymentAlreadyProcessed',
+  PAYMENT_NOT_PAYABLE: 'paymentNotPayable',
+  BOOKING_CANCELLED: 'bookingCancelled',
+  CARD_DISABLED: 'cardDisabled',
+  GATEWAY_REFUSED: 'gatewayRefused',
+  SHARE_LINK_EXPIRED: 'shareLinkExpired',
+  SHARE_LINK_INVALID: 'shareLinkInvalid',
+  BOOKING_ALREADY_STARTED: 'bookingAlreadyStarted',
+  SETTLEMENT_ALREADY_RELEASED: 'settlementAlreadyReleased',
+  STATUS_CHANGE_NOT_ALLOWED: 'statusChangeNotAllowed',
+  VEHICLE_NOT_RENTABLE: 'vehicleNotRentable',
+  OWN_VEHICLE: 'ownVehicle',
+  PAYOUT_METHOD_REQUIRED: 'payoutMethodRequired',
+  PAYOUT_HOLDER_REQUIRED: 'payoutHolderRequired',
+  PAYOUT_ACCOUNT_INVALID: 'payoutAccountInvalid',
+  PAYOUT_BANK_REQUIRED: 'payoutBankRequired',
+  PAYOUT_PHONE_INVALID: 'payoutPhoneInvalid',
+  TOO_MANY_PAYOUT_ACCOUNTS: 'tooManyPayoutAccounts',
+  COMPLAINT_CATEGORY_REQUIRED: 'complaintCategoryRequired',
+  COMPLAINT_MESSAGE_TOO_SHORT: 'complaintMessageTooShort',
+  TOO_MANY_REQUESTS: 'tooManyRequests',
+  MONEY_PENDING: 'moneyPending',
+  REFERENCE_REQUIRED: 'referenceRequired',
+  PAYOUT_ACCOUNT_MISSING: 'payoutAccountMissing',
+  PAYMENT_NOT_UNDER_REVIEW: 'paymentNotUnderReview',
+  COMPLAINT_RESPONSE_REQUIRED: 'complaintResponseRequired',
+  PAYOUT_ALREADY_PAID: 'payoutAlreadyPaid',
+  REFUND_ALREADY_COMPLETED: 'refundAlreadyCompleted',
+  SETTLEMENT_ALREADY_CLOSED: 'settlementAlreadyClosed',
 };
 
 // Traduit une erreur API en clé du namespace `toast.errors`, sans dépendre
@@ -48,4 +119,16 @@ export function getApiErrorMessageKey(error: unknown): ToastErrorKey {
   }
   if (error instanceof TypeError) return 'network';
   return 'generic';
+}
+
+// Texte d'erreur dans la langue active pour les écrans d'argent : message traduit quand le code est
+// connu, sinon le message du serveur (en français), sinon le texte de repli de l'écran.
+// Contrairement à getApiErrorMessageKey, un 401 n'est pas traduit en « identifiants invalides ».
+export function apiErrorText(error: unknown, tToast: (key: ToastErrorKey) => string, fallback: string): string {
+  if (error instanceof ApiError && error.code && CODE_TO_KEY[error.code]) {
+    return tToast(CODE_TO_KEY[error.code]);
+  }
+  if (error instanceof TypeError) return tToast('network');
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
 }

@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, Lock, Hourglass, CheckCircle2, Plus, Trash2, Star, Loader2, AlertTriangle, Landmark, Smartphone } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 import { useAuth } from '@/context/AuthContext';
 import { formatNumber } from '@/lib/formatNumber';
 import { Badge, Button, Card, Input, Label, StatCard, type BadgeVariant } from '@/app/components/ui';
@@ -33,6 +34,7 @@ function formatDate(value: string | null | undefined) {
 function PayoutsContent() {
   const t = useTranslations('money.payouts');
   const tl = useTranslations('money.labels');
+  const tToast = useTranslations('toast.errors');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -68,14 +70,14 @@ function PayoutsContent() {
         setPayouts(p);
         setSettlements(s);
       })
-      .catch((error) => toast.error(error instanceof Error ? error.message : t('loadError')))
+      .catch((error) => toast.error(apiErrorText(error, tToast, t('loadError'))))
       .finally(() => {
         if (!cancelled) setIsLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [user, isAuthLoading, router, reloadKey, t]);
+  }, [user, isAuthLoading, router, reloadKey, t, tToast]);
 
   const totals = useMemo(() => {
     const held = settlements.filter((s) => s.status === 'HELD').reduce((sum, s) => sum + s.rentalAmount + s.penaltyAmount, 0);
@@ -104,7 +106,7 @@ function PayoutsContent() {
       setBankName('');
       reload();
     } catch (error) {
-      toast.error(error instanceof ApiError && error.message ? error.message : t('saveError'));
+      toast.error(apiErrorText(error, tToast, t('saveError')));
     } finally {
       setIsSaving(false);
     }
@@ -115,7 +117,7 @@ function PayoutsContent() {
       await apiClient.put(`/api/users/me/payout-accounts/${id}/default`, {});
       reload();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('saveError'));
+      toast.error(apiErrorText(error, tToast, t('saveError')));
     }
   };
 
@@ -125,7 +127,7 @@ function PayoutsContent() {
       await apiClient.delete(`/api/users/me/payout-accounts/${id}`);
       reload();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('saveError'));
+      toast.error(apiErrorText(error, tToast, t('saveError')));
     }
   };
 

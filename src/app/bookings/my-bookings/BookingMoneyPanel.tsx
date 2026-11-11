@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { CreditCard, Clock, Ban, Receipt, MessageSquareWarning, Undo2, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 import { formatNumber } from '@/lib/formatNumber';
 import { Button, ConfirmDialog } from '@/app/components/ui';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
@@ -34,6 +35,7 @@ type Props = {
 export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, totalPrice, refunds, onChanged }: Props) {
   const t = useTranslations('money.booking');
   const tl = useTranslations('money.labels');
+  const tToast = useTranslations('toast.errors');
   const [showPay, setShowPay] = useState(false);
   const [details, setDetails] = useState<PaymentDetails | null>(null);
   const [isPaying, setIsPaying] = useState(false);
@@ -66,7 +68,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
       toast.success(result.status === 'PROCESSING' ? t('declaredUnderReview') : t('paymentValidated'), { duration: 6000 });
       onChanged();
     } catch (error) {
-      setPayError(error instanceof Error ? error.message : t('genericError'));
+      setPayError(apiErrorText(error, tToast, t('genericError')));
     } finally {
       setIsPaying(false);
     }
@@ -84,7 +86,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
       }
       throw new Error(t('genericError'));
     } catch (error) {
-      setPayError(error instanceof Error ? error.message : t('genericError'));
+      setPayError(apiErrorText(error, tToast, t('genericError')));
       setIsPaying(false);
     }
   };
@@ -94,7 +96,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
     try {
       setPreview(await getCancellationPreview(bookingId));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('genericError'));
+      toast.error(apiErrorText(error, tToast, t('genericError')));
     } finally {
       setIsLoadingPreview(false);
     }
@@ -108,7 +110,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
       setPreview(null);
       onChanged();
     } catch (error) {
-      toast.error(error instanceof ApiError && error.message ? error.message : t('genericError'));
+      toast.error(apiErrorText(error, tToast, t('genericError')));
     } finally {
       setIsCancelling(false);
     }

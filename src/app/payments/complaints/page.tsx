@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Loader2, MessageSquareWarning, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 import { useAuth } from '@/context/AuthContext';
 import { Badge, Button, Card, Label, type BadgeVariant } from '@/app/components/ui';
 import type { Complaint, ComplaintCategory } from '@/lib/payments';
@@ -24,6 +25,7 @@ type BookingOption = { id: number; label: string };
 function ComplaintsContent() {
   const t = useTranslations('money.complaints');
   const tl = useTranslations('money.labels');
+  const tToast = useTranslations('toast.errors');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -63,7 +65,7 @@ function ComplaintsContent() {
       setMessage('');
       reload();
     } catch (error) {
-      toast.error(error instanceof ApiError && error.message ? error.message : t('sendError'));
+      toast.error(apiErrorText(error, tToast, t('sendError')));
     } finally {
       setIsSending(false);
     }

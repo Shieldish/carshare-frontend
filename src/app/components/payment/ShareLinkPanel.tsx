@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Users, Copy, Check, Loader2, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { createShareLink, type ShareLink } from '@/lib/payments';
-import { ApiError } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 
 /**
  * « Faire payer par un proche » : génère un lien secret (valable 72 h) à envoyer par WhatsApp
@@ -13,6 +13,7 @@ import { ApiError } from '@/lib/apiClient';
  */
 export default function ShareLinkPanel({ paymentId }: { paymentId: string }) {
   const t = useTranslations('money.share');
+  const tToast = useTranslations('toast.errors');
   const [link, setLink] = useState<ShareLink | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -22,7 +23,7 @@ export default function ShareLinkPanel({ paymentId }: { paymentId: string }) {
     try {
       setLink(await createShareLink(paymentId));
     } catch (error) {
-      toast.error(error instanceof ApiError && error.message ? error.message : t('createError'));
+      toast.error(apiErrorText(error, tToast, t('createError')));
     } finally {
       setIsCreating(false);
     }

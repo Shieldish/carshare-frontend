@@ -8,7 +8,7 @@ import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslations } from 'next-intl';
 import { ApiError } from '@/lib/apiClient';
-import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
+import { getApiErrorMessageKey, apiErrorText } from '@/lib/apiErrorMessages';
 import { Dialog, DialogHeader, DialogTitle, DialogBody, Button } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
 
@@ -142,7 +142,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
         throw new Error(t('missingRedirectUrl'));
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t('onlinePaymentError'));
+      setError(apiErrorText(err, tToast, t('onlinePaymentError')));
       setIsLoading(false);
     }
   };
@@ -172,7 +172,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || t('mobilePaymentError'));
+        throw new ApiError(errorData.message || t('mobilePaymentError'), response.status, errorData.code);
       }
 
       const result = await response.json().catch(() => ({}));
@@ -186,7 +186,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
       setStep('SUCCESS');
 
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : t('mobilePaymentError');
+      const errorMessage = apiErrorText(err, tToast, t('mobilePaymentError'));
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
