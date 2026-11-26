@@ -1454,18 +1454,29 @@
     },
     "layout": {
       "verifyingPermissions": "Inathibitisha ruhusa...",
-      "panelTitle": "Paneli ya Msimamizi",
+      "panelTitle": "Usimamizi",
       "brand": "BudaxDrive",
       "administrator": "Msimamizi",
       "nav": {
         "dashboard": "Dashibodi",
-        "users": "Usimamizi wa Watumiaji",
-        "vehicles": "Usimamizi wa Magari",
-        "promotions": "Usimamizi wa Matangazo",
-        "reviews": "Usimamizi wa Maoni",
-        "incidents": "Usimamizi wa Matukio",
+        "users": "Watumiaji",
+        "vehicles": "Magari",
+        "promotions": "Matangazo",
+        "reviews": "Maoni",
+        "incidents": "Matukio",
         "payments": "Malipo"
-      }
+      },
+      "sections": {
+        "today": "Leo",
+        "operations": "Shughuli",
+        "moderation": "Udhibiti",
+        "marketing": "Masoko"
+      },
+      "viewSite": "Tazama tovuti",
+      "collapse": "Kunja menyu",
+      "expand": "Panua menyu",
+      "pendingCount": "{count} za kushughulikia",
+      "overdueHint": "baadhi zimechelewa au zimeshindwa"
     },
     "dashboard": {
       "pageTitle": "Dashibodi ya Msimamizi",

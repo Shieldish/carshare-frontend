@@ -1452,18 +1452,29 @@
     },
     "layout": {
       "verifyingPermissions": "Vérification des permissions...",
-      "panelTitle": "Admin Panel",
+      "panelTitle": "Administration",
       "brand": "BudaxDrive",
       "administrator": "Administrateur",
       "nav": {
-        "dashboard": "Dashboard",
-        "users": "Gestion Utilisateurs",
-        "vehicles": "Gestion Véhicules",
-        "promotions": "Gestion Promotions",
-        "reviews": "Gestion Avis",
-        "incidents": "Gestion Incidents",
+        "dashboard": "Tableau de bord",
+        "users": "Utilisateurs",
+        "vehicles": "Véhicules",
+        "promotions": "Promotions",
+        "reviews": "Avis",
+        "incidents": "Incidents",
         "payments": "Paiements"
-      }
+      },
+      "sections": {
+        "today": "Aujourd'hui",
+        "operations": "Opérations",
+        "moderation": "Modération",
+        "marketing": "Marketing"
+      },
+      "viewSite": "Voir le site",
+      "collapse": "Réduire le menu",
+      "expand": "Agrandir le menu",
+      "pendingCount": "{count} à traiter",
+      "overdueHint": "dont en retard ou en échec"
     },
     "dashboard": {
       "pageTitle": "Dashboard Administrateur",

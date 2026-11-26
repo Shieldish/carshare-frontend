@@ -1454,18 +1454,29 @@
     },
     "layout": {
       "verifyingPermissions": "Birimwo kugenzura uruhusha...",
-      "panelTitle": "Urubuga rw'Ubuyobozi",
+      "panelTitle": "Ubuyobozi",
       "brand": "BudaxDrive",
       "administrator": "Umuyobozi",
       "nav": {
         "dashboard": "Dashibodi",
-        "users": "Ugucungera Abakoresha",
-        "vehicles": "Ugucungera Ibinyabiziga",
-        "promotions": "Ugucungera Amatangazo",
-        "reviews": "Ugucungera Ivyiyumviro",
-        "incidents": "Ugucungera Ibibazo",
+        "users": "Abakoresha",
+        "vehicles": "Ibinyabiziga",
+        "promotions": "Amatangazo",
+        "reviews": "Ivyiyumviro",
+        "incidents": "Ibibazo",
         "payments": "Ukwishura"
-      }
+      },
+      "sections": {
+        "today": "Uyu musi",
+        "operations": "Ibikorwa",
+        "moderation": "Igenzura",
+        "marketing": "Ukwamamaza"
+      },
+      "viewSite": "Raba urubuga",
+      "collapse": "Gabanya urutonde",
+      "expand": "Agura urutonde",
+      "pendingCount": "{count} vyo gukorwa",
+      "overdueHint": "bimwe vyaratevye canke vyanse"
     },
     "dashboard": {
       "pageTitle": "Dashibodi y'Umuyobozi",

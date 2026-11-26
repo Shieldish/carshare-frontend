@@ -18,37 +18,19 @@ import {
   User,
   Calendar,
   BarChart3,
-  Bell,
   DollarSign,
   UserCog,
   Menu,
   X,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  MessageSquare,
-  Rocket,
-  ShieldCheck,
-  ShieldAlert,
-  FileWarning,
-  FileText,
-  ClipboardCheck,
-  Crown,
-  ImagePlus,
-  Star,
   Heart,
   Wallet,
-  Receipt,
-  Undo2,
-  Clock,
-  MessageSquareWarning
+  Receipt
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useNotifications } from '@/context/NotificationContext';
-import { useChat } from '@/context/ChatContext';
 import { useTheme } from 'next-themes';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import LanguageSwitcher from './LanguageSwitcher';
+import NotificationBell from './NotificationBell';
 
 type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 
@@ -60,139 +42,10 @@ interface ProfileMenuItem {
   divider?: boolean;
 }
 
-// ✅ i18n : icône par type de notification (remplace les emojis pour un rendu plus soigné)
-const NOTIFICATION_ICONS: Record<string, IconComponent> = {
-  NEW_BOOKING_REQUEST: Calendar,
-  BOOKING_STATUS_CHANGED: CheckCircle,
-  INCIDENT_REPORTED: AlertTriangle,
-  INCIDENT_STATUS_UPDATED: AlertTriangle,
-  INCIDENT_RESOLVED_OWNER: ShieldCheck,
-  INCIDENT_RESOLVED_RENTER: ShieldCheck,
-  CHECKOUT_VALIDATED: ClipboardCheck,
-  NEW_CHAT_MESSAGE: MessageSquare,
-  PAYMENT_SUCCESS_BOOKING: CheckCircle,
-  PAYMENT_SUCCESS_BOOST: Rocket,
-  PAYMENT_VALIDATED_RENTER: CheckCircle,
-  PAYMENT_VALIDATED_OWNER: CheckCircle,
-  BOOST_ACTIVATED: Rocket,
-  PAYMENT_REJECTED_BOOKING: XCircle,
-  PAYMENT_REJECTED_BOOST: XCircle,
-  SUBSCRIPTION_EXPIRED: Crown,
-  SUBSCRIPTION_EXPIRING_SOON: Crown,
-  NEW_VERIFICATION_DOCS_SUBMITTED: FileText,
-  ACCOUNT_VERIFIED: ShieldCheck,
-  VERIFICATION_REJECTED: ShieldAlert,
-  DOCUMENT_EXPIRED_SUSPENDED: FileWarning,
-  DOCUMENT_EXPIRING_SOON: FileWarning,
-  VEHICLE_APPROVED: Car,
-  VEHICLE_DOCS_UPDATED: FileText,
-  NEW_BOOST_PAYMENT: Rocket,
-  BOOST_AD_IMAGE_ADDED: ImagePlus,
-  NEW_REVIEW_RECEIVED: Star,
-  LISTING_INACTIVITY_WARNING: FileWarning,
-  LISTING_UNPUBLISHED_INACTIVITY: FileWarning,
-  // V21 : système de paiement
-  PAYMENT_DECLARED_ADMIN: Clock,
-  PAYMENT_UNDER_REVIEW: Clock,
-  FUNDS_RELEASED: Wallet,
-  PAYOUT_ACCOUNT_REQUIRED: Wallet,
-  PAYOUT_SENT: Receipt,
-  PAYOUT_FAILED: AlertTriangle,
-  REFUND_ISSUED: Undo2,
-  REFUND_SENT: Receipt,
-  PAYMENT_COMPLAINT_RECEIVED: MessageSquareWarning,
-  PAYMENT_COMPLAINT_ANSWERED: MessageSquareWarning,
-  PAYMENT_OPS_ALERT: Wallet,
-};
-
-type NotifTranslator = {
-  (key: string, values?: Record<string, string | number>): string;
-  has: (key: string) => boolean;
-};
-
-// ✅ i18n : résout le texte traduit d'une notification à partir de son `type`/`params`.
-// Retourne `null` si `type` est absent (historique) ou si la clé n'existe pas encore
-// pour cette langue — dans ce cas l'appelant se replie sur `notif.message` brut.
-function resolveNotificationText(
-  notif: { type?: string; params?: Record<string, unknown> },
-  t: NotifTranslator,
-  tIncidentStatus: (key: string) => string
-): string | null {
-  const type = notif.type;
-  if (!type) return null;
-  const params = notif.params ?? {};
-
-  if (type === 'BOOKING_STATUS_CHANGED') {
-    const key = params.status === 'CONFIRMED' ? 'BOOKING_STATUS_CHANGED_CONFIRMED' : 'BOOKING_STATUS_CHANGED_CANCELLED';
-    return t.has(key) ? t(key, { vehicleModel: String(params.vehicleModel ?? '') }) : null;
-  }
-
-  if (type === 'INCIDENT_REPORTED') {
-    if (!t.has('INCIDENT_REPORTED')) return null;
-    const roleKey = `reporterRoles.${params.reporterRole}`;
-    return t('INCIDENT_REPORTED', {
-      reporterRole: t.has(roleKey) ? t(roleKey) : String(params.reporterRole ?? ''),
-      bookingId: Number(params.bookingId ?? 0),
-      vehicleName: String(params.vehicleName ?? ''),
-    });
-  }
-
-  if (type === 'INCIDENT_STATUS_UPDATED') {
-    if (!t.has('INCIDENT_STATUS_UPDATED')) return null;
-    return t('INCIDENT_STATUS_UPDATED', {
-      reportId: Number(params.reportId ?? 0),
-      bookingId: Number(params.bookingId ?? 0),
-      vehicleName: String(params.vehicleName ?? ''),
-      oldStatus: tIncidentStatus(String(params.oldStatus ?? '')),
-      newStatus: tIncidentStatus(String(params.newStatus ?? '')),
-    });
-  }
-
-  if (type === 'DOCUMENT_EXPIRED_SUSPENDED') {
-    if (!t.has('DOCUMENT_EXPIRED_SUSPENDED')) return null;
-    const docKey = `documentTypes.${params.documentName}`;
-    return t('DOCUMENT_EXPIRED_SUSPENDED', {
-      documentName: t.has(docKey) ? t(docKey) : String(params.documentName ?? ''),
-      vehicleMake: String(params.vehicleMake ?? ''),
-      vehicleModel: String(params.vehicleModel ?? ''),
-    });
-  }
-
-  if (type === 'DOCUMENT_EXPIRING_SOON') {
-    const daysLeft = Number(params.daysLeft ?? 0);
-    const urgencyKey = daysLeft <= 3
-      ? 'DOCUMENT_EXPIRING_SOON_URGENT'
-      : daysLeft <= 7
-      ? 'DOCUMENT_EXPIRING_SOON_REMINDER'
-      : 'DOCUMENT_EXPIRING_SOON_INFO';
-    if (!t.has(urgencyKey)) return null;
-    const docKey = `documentTypes.${params.documentName}`;
-    return t(urgencyKey, {
-      documentName: t.has(docKey) ? t(docKey) : String(params.documentName ?? ''),
-      vehicleMake: String(params.vehicleMake ?? ''),
-      vehicleModel: String(params.vehicleModel ?? ''),
-      daysLeft,
-    });
-  }
-
-  // Cas générique : toutes les autres notifications interpolent directement leurs `params`.
-  if (!t.has(type)) return null;
-  const stringParams: Record<string, string | number> = {};
-  for (const [key, value] of Object.entries(params)) {
-    stringParams[key] = typeof value === 'number' ? value : String(value);
-  }
-  return t(type, stringParams);
-}
-
 const TopAppBar = () => {
   const router = useRouter();
   const { user, logout, isLoading } = useAuth();
-  const { notifications, unreadCount, markAllAsRead, markAsRead } = useNotifications();
-  const { openChat } = useChat();
-  const locale = useLocale();
   const t = useTranslations('nav');
-  const tNotif = useTranslations('notifications');
-  const tIncidentStatus = useTranslations('incident.details.status');
 
   // ✅ CORRECTION : On a retiré "theme" car on utilise uniquement "resolvedTheme"
   const { setTheme, resolvedTheme } = useTheme();
@@ -200,21 +53,12 @@ const TopAppBar = () => {
   const mounted = useIsClient();
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [isNotificationMenuOpen, setIsNotificationMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  // ✅ NOUVEAU : État pour gérer l'affichage des notifications (nouvelles ou historique)
-  const [showAllNotifications, setShowAllNotifications] = useState(false);
-
-  // ✅ NOUVEAU : État pour gérer le loading du bouton "Tout marquer comme lu"
-  const [isLoadingMarkAll, setIsLoadingMarkAll] = useState(false);
 
   const [isScrolled, setIsScrolled] = useState(false);
   
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
-  const notificationMenuRef = useRef<HTMLDivElement>(null);
-  const notificationButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -237,14 +81,6 @@ const TopAppBar = () => {
         setIsProfileMenuOpen(false);
       }
 
-      if (
-        notificationMenuRef.current && 
-        notificationButtonRef.current &&
-        !notificationMenuRef.current.contains(target) &&
-        !notificationButtonRef.current.contains(target)
-      ) {
-        setIsNotificationMenuOpen(false);
-      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
@@ -265,85 +101,9 @@ const TopAppBar = () => {
     setIsProfileMenuOpen(false);
   };
 
-  // ✅ NOUVEAU : Fonction pour marquer TOUTES les notifications comme lues
-  const handleMarkAllAsReadClick = async (e: React.MouseEvent) => {
-    e.stopPropagation(); // Empêche la fermeture du menu
-    setIsLoadingMarkAll(true);
-    try {
-      await markAllAsRead();
-    } catch (error) {
-      console.error('❌ Erreur lors du marquage de toutes les notifications:', error);
-    } finally {
-      setIsLoadingMarkAll(false);
-    }
-  };
-
   const handleProfileButtonClick = () => {
     setIsProfileMenuOpen(prev => !prev);
-    setIsNotificationMenuOpen(false);
   };
-
-  const handleNotificationButtonClick = () => {
-    // ✅ CRITIQUE FIX : Marquer comme lues à la FERMETURE, pas à l'ouverture
-    // Si le menu est actuellement OUVERT et on clique pour le FERMER
-    if (isNotificationMenuOpen) {
-      markAllAsRead();
-      setShowAllNotifications(false); // Réinitialiser pour la prochaine ouverture
-    }
-    
-    setIsNotificationMenuOpen(prev => !prev);
-    setIsProfileMenuOpen(false);
-    setIsMobileMenuOpen(false);
-  };
-
-  const handleNotificationClick = async (notif: { id: number; link: string; read?: boolean; isRead?: boolean }) => {
-    setIsNotificationMenuOpen(false);
-
-    if (!notif.read && !notif.isRead) {
-      await markAsRead(notif.id);
-    }
-
-    if (notif.link === '#refresh') {
-      window.location.reload();
-      return;
-    }
-
-    // ✅ Les anciennes notifications "nouvelle réservation" pointaient vers /vehicles/:id
-    // On intercepte ce pattern pour rediriger le propriétaire vers son tableau de bord
-    // Les nouvelles notifications ont déjà /dashboard/owner?highlight=<id> directement en base
-    if (/^\/vehicles\/\d+$/.test(notif.link)) {
-      window.location.assign('/dashboard/owner');
-      return;
-    }
-
-    try {
-      const url = new URL(notif.link, window.location.origin);
-      const chatBookingId = url.searchParams.get('open_chat_booking_id');
-
-      if (chatBookingId) {
-        const bookingIdNum = parseInt(chatBookingId, 10);
-        if (!isNaN(bookingIdNum)) {
-          openChat(bookingIdNum);
-        }
-      } else {
-        // ✅ Navigation "dure" (pas router.push) : si l'utilisateur est déjà sur la page
-        // cible (ex: déjà sur "Mes Véhicules" quand la notification arrive), une navigation
-        // Next.js en douceur ne redéclenche pas le chargement des données — la page resterait
-        // affichée avec les anciennes infos. Un rechargement complet garantit des données
-        // fraîches à chaque clic, quelle que soit la page où se trouve l'utilisateur.
-        window.location.assign(notif.link);
-      }
-    } catch (error) {
-      console.log("Lien de notification standard, navigation...", error);
-      window.location.assign(notif.link);
-    }
-  };
-
-  // ✅ CRITICAL FIX : Créer la liste filtrée des notifications à afficher
-  // On cherche les notifications NON LUES : read === false OU isRead === false
-  const displayedNotifications = showAllNotifications 
-    ? notifications // Si on veut tout voir, on prend toute la liste
-    : notifications.filter(notif => notif.read === false || notif.isRead === false); // Sinon, on ne prend que celles non lues
 
   // ✅ CORRECTION : Ajout du fragment <> et du spacer h-16 pour éviter que la page "saute"
   // quand le composant passe de l'état de chargement à l'état chargé.
@@ -444,108 +204,7 @@ const TopAppBar = () => {
 
               {/* Notifications (Visible partout) */}
               {user && (
-                <div className="relative">
-                  <button
-                    ref={notificationButtonRef}
-                    onClick={handleNotificationButtonClick}
-                    className="p-2 rounded-full hover:bg-muted transition-colors relative"
-                  >
-                    <Bell className="h-6 w-6 text-muted-foreground" />
-                    {unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium">
-                        {unreadCount > 9 ? '9+' : unreadCount}
-                      </span>
-                    )}
-                  </button>
-                  
-                  {isNotificationMenuOpen && (
-                    <div ref={notificationMenuRef} className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-80 max-w-sm sm:max-w-none bg-card rounded-lg shadow-lg border border-border z-50">
-                      {/* ✅ NOUVEAU : En-tête avec bouton "Tout marquer comme lu" */}
-                      <div className="flex justify-between items-center p-3 border-b border-border">
-                        <div className="font-semibold text-foreground">
-                          {t('notifications')}
-                        </div>
-                        {/* Bouton visible seulement s'il y a des notifications non lues */}
-                        {unreadCount > 0 && (
-                          <button
-                            onClick={handleMarkAllAsReadClick}
-                            disabled={isLoadingMarkAll}
-                            className={`text-xs font-medium px-2 py-1 rounded transition-colors ${
-                              isLoadingMarkAll
-                                ? 'text-muted-foreground cursor-not-allowed'
-                                : 'text-primary hover:text-primary/80 hover:bg-primary/10'
-                            }`}
-                          >
-                            {isLoadingMarkAll ? '⏳' : '✓'} {t('markAllAsRead')}
-                          </button>
-                        )}
-                      </div>
-                      <div className="max-h-80 overflow-y-auto">
-                        {displayedNotifications.length > 0 ? (
-                          displayedNotifications.map(notif => {
-                            // ✅ i18n : préfère le rendu traduit via type/params, repli sur `message` brut
-                            // (historique pré-migration, ou clé pas encore disponible dans cette langue)
-                            const translatedText = resolveNotificationText(notif, tNotif, tIncidentStatus);
-                            const NotifIcon = notif.type ? NOTIFICATION_ICONS[notif.type] : undefined;
-
-                            return (
-                              <div
-                                key={notif.id}
-                                onClick={() => handleNotificationClick(notif)}
-                                className="block cursor-pointer"
-                              >
-                                <div className="p-3 hover:bg-muted border-b border-border flex items-start gap-2">
-                                  {NotifIcon && translatedText && (
-                                    <NotifIcon className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
-                                  )}
-                                  <div>
-                                    {/* ✅ SÉCURITÉ : On s'assure d'afficher uniquement des strings */}
-                                    <p className="text-sm text-foreground">
-                                      {translatedText ?? (typeof notif.message === 'string' ? notif.message : JSON.stringify(notif.message))}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                      {notif.createdAt
-                                        ? new Date(notif.createdAt).toLocaleString(locale)
-                                        : ''}
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })
-                        ) : (
-                          <p className="text-sm text-muted-foreground p-4 text-center">
-                            {t('noNotifications')}
-                          </p>
-                        )}
-                      </div>
-                      
-                      {/* ✅ NOUVEAU : Bouton "Voir l'historique" qui s'affiche seulement si on ne voit pas déjà tout */}
-                      {!showAllNotifications && notifications.length > 0 && (
-                        <div className="border-t border-border p-2">
-                          <button
-                            onClick={() => setShowAllNotifications(true)}
-                            className="w-full text-center text-sm text-primary hover:text-primary/80 font-medium py-2 rounded transition-colors hover:bg-primary/10"
-                          >
-                            {t('viewHistory')}
-                          </button>
-                        </div>
-                      )}
-                      
-                      {/* ✅ NOUVEAU : Bouton "Voir seulement les nouvelles" qui s'affiche si on regarde l'historique */}
-                      {showAllNotifications && (
-                        <div className="border-t border-border p-2">
-                          <button
-                            onClick={() => setShowAllNotifications(false)}
-                            className="w-full text-center text-sm text-primary hover:text-primary/80 font-medium py-2 rounded transition-colors hover:bg-primary/10"
-                          >
-                            {t('viewNewOnly')}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
+                <NotificationBell onOpen={() => { setIsProfileMenuOpen(false); setIsMobileMenuOpen(false); }} />
               )}
 
               {/* Sélecteur de langue (Caché sur Mobile, Visible Desktop) */}
@@ -632,7 +291,6 @@ const TopAppBar = () => {
                 <button
                   onClick={() => {
                     setIsMobileMenuOpen(!isMobileMenuOpen);
-                    setIsNotificationMenuOpen(false);
                   }}
                   className="p-2 rounded-md text-muted-foreground hover:bg-muted transition-colors"
                 >
