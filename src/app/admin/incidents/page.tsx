@@ -7,6 +7,8 @@ import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
+import { useFieldErrors } from '@/lib/formErrors';
 import {
   AlertTriangle, 
   Loader2, 
@@ -30,6 +32,8 @@ import {
   DialogHeader,
   DialogBody,
   DialogFooter,
+  FieldError,
+  FormAlert,
   type BadgeVariant,
 } from '@/app/components/ui';
 
@@ -65,6 +69,10 @@ const STATUS_BADGE: Record<IncidentReport['status'], BadgeVariant> = {
 export default function AdminIncidentsPage() {
   const t = useTranslations('admin.incidents');
   const tStatus = useTranslations('admin.incidents.statusLabels');
+  const tf = useTranslations('forms.errors');
+  const tToast = useTranslations('toast.errors');
+  const { errors: modalErrors, formError: modalFormError, showErrors: showModalErrors, showFormError: showModalFormError,
+    clearError: clearModalError, resetErrors: resetModalErrors, fieldProps: modalFieldProps } = useFieldErrors<'penaltyAmount'>();
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
   const [incidents, setIncidents] = useState<IncidentReport[]>([]);
@@ -153,6 +161,7 @@ export default function AdminIncidentsPage() {
   // Fonction classique de mise à jour du statut
   const handleUpdateStatus = async () => {
     if (!selectedIncident) return;
+    resetModalErrors();
 
     setIsUpdating(true);
     try {
@@ -168,11 +177,8 @@ export default function AdminIncidentsPage() {
       });
       closeModal();
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        alert(err.message);
-      } else {
-        alert(t('modal.updateStatusError'));
-      }
+      // Dans la fenêtre, près du bouton (avant : boîte d'alerte du navigateur).
+      showModalFormError(apiErrorText(err, tToast, t('modal.updateStatusError')));
     } finally {
       setIsUpdating(false);
     }
@@ -181,8 +187,10 @@ export default function AdminIncidentsPage() {
   // Fonction d'arbitrage financier
   const handleFinancialResolution = async () => {
     if (!selectedIncident) return;
+    resetModalErrors();
+    // Avant : bouton grisé tant que le montant était vide, puis boîte d'alerte du navigateur.
     if (penaltyAmount === '' || penaltyAmount < 0) {
-      alert(t('modal.invalidPenaltyAlert'));
+      showModalErrors({ penaltyAmount: penaltyAmount === '' ? tf('required') : tf('notNegative') });
       return;
     }
 
@@ -204,11 +212,7 @@ export default function AdminIncidentsPage() {
       });
       closeModal();
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        alert(err.message);
-      } else {
-        alert(t('modal.financialResolutionError'));
-      }
+      showModalFormError(apiErrorText(err, tToast, t('modal.financialResolutionError')));
     } finally {
       setIsUpdating(false);
     }
@@ -220,6 +224,7 @@ export default function AdminIncidentsPage() {
     setAdminNotes('');
     setPenaltyAmount('');
     setIsFinancialMode(false);
+    resetModalErrors();
     setIsModalOpen(true);
   };
 
@@ -425,13 +430,13 @@ export default function AdminIncidentsPage() {
                 <div className="flex p-1 bg-muted rounded-lg">
                   <button
                     className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${!isFinancialMode ? 'bg-card shadow text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                    onClick={() => setIsFinancialMode(false)}
+                    onClick={() => { setIsFinancialMode(false); resetModalErrors(); }}
                   >
                     {t('modal.simpleTrackingTab')}
                   </button>
                   <button
                     className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors flex items-center justify-center space-x-2 ${isFinancialMode ? 'bg-destructive text-destructive-foreground shadow' : 'text-muted-foreground hover:text-foreground'}`}
-                    onClick={() => setIsFinancialMode(true)}
+                    onClick={() => { setIsFinancialMode(true); resetModalErrors(); }}
                   >
                     <Banknote className="w-4 h-4" />
                     <span>{t('modal.financialArbitrationTab')}</span>
@@ -487,16 +492,22 @@ export default function AdminIncidentsPage() {
                     </p>
 
                     <div className="mb-4">
-                      <label className="text-sm font-bold text-foreground block mb-2">{t('modal.amountLabel')}</label>
+                      <label htmlFor="incident-penalty" className="text-sm font-bold text-foreground block mb-2">{t('modal.amountLabel')}</label>
+                      {/* `invalid` n'est plus mis en permanence : il annonçait « champ invalide » aux
+                          lecteurs d'écran avant même toute saisie. Vider le champ le remet bien à vide
+                          (avant : Number('') donnait 0). */}
                       <Input
+                        id="incident-penalty"
                         type="number"
                         min="0"
                         max="150000"
                         value={penaltyAmount}
-                        onChange={(e) => setPenaltyAmount(Number(e.target.value))}
+                        onChange={(e) => { setPenaltyAmount(e.target.value === '' ? '' : Number(e.target.value)); clearModalError('penaltyAmount'); }}
                         placeholder={t('modal.amountPlaceholder')}
-                        invalid
+                        invalid={!!modalErrors.penaltyAmount}
+                        {...modalFieldProps('penaltyAmount', 'incident-penalty')}
                       />
+                      <FieldError fieldId="incident-penalty" message={modalErrors.penaltyAmount} />
                     </div>
                   </div>
                 ) : (
@@ -537,6 +548,7 @@ export default function AdminIncidentsPage() {
                   </div>
                 )}
               </div>
+              <FormAlert message={modalFormError} className="mt-4" />
             </DialogBody>
 
             <DialogFooter className="border-t border-border bg-muted/50">
@@ -547,7 +559,7 @@ export default function AdminIncidentsPage() {
               {selectedIncident.status !== 'RESOLVED' && (
                 <Button
                   onClick={isFinancialMode ? handleFinancialResolution : handleUpdateStatus}
-                  disabled={isUpdating || (isFinancialMode && penaltyAmount === '')}
+                  disabled={isUpdating}
                   variant={isFinancialMode ? 'destructive' : 'primary'}
                 >
                   {isUpdating && <Loader2 className="w-4 h-4 animate-spin" />}

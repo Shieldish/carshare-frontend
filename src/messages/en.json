@@ -319,7 +319,8 @@
       "complaintResponseRequired": "The response cannot be empty.",
       "payoutAlreadyPaid": "This payout has already been made.",
       "refundAlreadyCompleted": "This refund has already been made.",
-      "settlementAlreadyClosed": "The money for this booking has already been paid out or refunded."
+      "settlementAlreadyClosed": "The money for this booking has already been paid out or refunded.",
+      "invalidValidationCode": "Wrong code: ask the renter for the 4 digits shown in their booking."
     }
   },
   "dashboardOwner": {
@@ -524,7 +525,8 @@
       "deleting": "Deleting...",
       "genericError": "Error deleting the account.",
       "point4": "Your receipts and payment history are kept for 10 years, as the law requires; your payout accounts are erased.",
-      "moneyPending": "Your account cannot be deleted yet: money is still being handled for you (payout, refund, paid booking or payment under review). You will be able to delete it once these operations are complete."
+      "moneyPending": "Your account cannot be deleted yet: money is still being handled for you (payout, refund, paid booking or payment under review). You will be able to delete it once these operations are complete.",
+      "emailMismatch": "The address you typed doesn't match {email}."
     },
     "roleLabel": "Role",
     "takePhotoTitle": "Take a photo",
@@ -2637,6 +2639,31 @@
       "protection": "BudaxDrive holds your money until the end of the rental and only then pays the owner. If you cancel, you are refunded according to our terms, to the method that paid.",
       "exchangeNote": "Payments in foreign currency are converted at the official rate. A question?",
       "contact": "Contact us"
+    }
+  },
+  "forms": {
+    "errors": {
+      "required": "This field is required.",
+      "email": "Invalid email address.",
+      "minLength": "At least {min} characters.",
+      "maxLength": "{max} characters at most.",
+      "lengthRange": "Between {min} and {max} characters.",
+      "passwordMismatch": "The two passwords do not match.",
+      "phone": "Invalid phone number (8 to 15 digits).",
+      "positiveNumber": "Enter a number greater than 0.",
+      "notNegative": "This number cannot be negative.",
+      "numberRange": "Enter a number between {min} and {max}.",
+      "datePast": "This date has already passed.",
+      "dateFuture": "This date cannot be in the future.",
+      "endAfterStart": "The end must be after the start.",
+      "invalid": "This value is not valid.",
+      "fileRequired": "Add this document.",
+      "photoRequired": "Add at least one photo.",
+      "choiceRequired": "Make a choice.",
+      "mustAccept": "Tick this box to continue.",
+      "pinLength": "Enter the {length}-digit code.",
+      "gpsRequired": "GPS position required: allow location access and try again.",
+      "ratingRequired": "Choose a rating from 1 to 5 stars."
     }
   }
 }

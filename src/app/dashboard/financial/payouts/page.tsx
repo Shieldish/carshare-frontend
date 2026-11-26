@@ -9,8 +9,13 @@ import { apiClient } from '@/lib/apiClient';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 import { useAuth } from '@/context/AuthContext';
 import { formatNumber } from '@/lib/formatNumber';
-import { Badge, Button, Card, Input, Label, StatCard, type BadgeVariant } from '@/app/components/ui';
+import { Badge, Button, Card, Input, Label, StatCard, FieldError, FormAlert, type BadgeVariant } from '@/app/components/ui';
+import { useFieldErrors, serverErrorField, isBlank, type FieldErrors } from '@/lib/formErrors';
+import { cn } from '@/lib/cn';
 import type { Payout, PayoutAccount, PayoutMethod, Settlement } from '@/lib/payments';
+
+const ACCOUNT_FIELDS = ['method', 'accountNumber', 'holderName', 'bankName'] as const;
+type AccountField = (typeof ACCOUNT_FIELDS)[number];
 
 const PAYOUT_BADGE: Record<Payout['status'], BadgeVariant> = {
   AWAITING_ACCOUNT: 'warning',
@@ -34,6 +39,11 @@ function formatDate(value: string | null | undefined) {
 function PayoutsContent() {
   const t = useTranslations('money.payouts');
   const tl = useTranslations('money.labels');
+  const tf = useTranslations('forms.errors');
+  const {
+    errors: accountErrors, formError: accountFormError, showErrors: showAccountErrors, showFormError: showAccountFormError,
+    clearError: clearAccountError, resetErrors: resetAccountErrors, formRef: accountFormRef, fieldProps: accountFieldProps,
+  } = useFieldErrors<AccountField>();
   const tToast = useTranslations('toast.errors');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -88,8 +98,28 @@ function PayoutsContent() {
 
   const waitingForAccount = payouts.some((p) => p.status === 'AWAITING_ACCOUNT');
 
+  // Mêmes règles que le serveur (PayoutAccountService) : numéro Lumicash/EcoCash à 8 chiffres
+  // (+257 permis), compte bancaire de 6 à 34 caractères, titulaire de 3 lettres au moins, banque.
+  const validateAccount = (): FieldErrors<AccountField> => {
+    const found: FieldErrors<AccountField> = {};
+    const number = accountNumber.replace(/[\s.-]/g, '');
+    if (isBlank(number)) found.accountNumber = tf('required');
+    else if (method === 'BANK_TRANSFER' ? number.length < 6 || number.length > 34 : !/^(\+?257)?[0-9]{8}$/.test(number)) {
+      found.accountNumber = method === 'BANK_TRANSFER' ? tToast('payoutAccountInvalid') : tToast('payoutPhoneInvalid');
+    }
+    if (holderName.trim().length < 3) found.holderName = isBlank(holderName) ? tf('required') : tf('minLength', { min: 3 });
+    if (method === 'BANK_TRANSFER' && isBlank(bankName)) found.bankName = tf('required');
+    return found;
+  };
+
   const saveAccount = async (e: React.FormEvent) => {
     e.preventDefault();
+    resetAccountErrors();
+    const found = validateAccount();
+    if (Object.keys(found).length > 0) {
+      showAccountErrors(found);
+      return;
+    }
     setIsSaving(true);
     try {
       await apiClient.post('/api/users/me/payout-accounts', {
@@ -106,7 +136,13 @@ function PayoutsContent() {
       setBankName('');
       reload();
     } catch (error) {
-      toast.error(apiErrorText(error, tToast, t('saveError')));
+      const field = serverErrorField(error, ACCOUNT_FIELDS, {
+        PAYOUT_METHOD_REQUIRED: 'method', PAYOUT_PHONE_INVALID: 'accountNumber', PAYOUT_ACCOUNT_INVALID: 'accountNumber',
+        PAYOUT_HOLDER_REQUIRED: 'holderName', PAYOUT_BANK_REQUIRED: 'bankName',
+      });
+      const message = apiErrorText(error, tToast, t('saveError'));
+      if (field) showAccountErrors({ [field]: message });
+      else showAccountFormError(message);
     } finally {
       setIsSaving(false);
     }
@@ -210,19 +246,21 @@ function PayoutsContent() {
         )}
 
         {showForm && (
-          <form onSubmit={saveAccount} className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg bg-muted p-4">
+          <form ref={accountFormRef} onSubmit={saveAccount} noValidate className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg bg-muted p-4">
             <div className="sm:col-span-2">
               <Label htmlFor="payout-method">{t('method')}</Label>
               <select
                 id="payout-method"
                 value={method}
-                onChange={(e) => setMethod(e.target.value as PayoutMethod)}
-                className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm"
+                onChange={(e) => { setMethod(e.target.value as PayoutMethod); resetAccountErrors(); }}
+                {...accountFieldProps('method', 'payout-method')}
+                className={cn('w-full h-10 rounded-md border border-border bg-background px-3 text-sm', accountErrors.method && 'border-destructive')}
               >
                 <option value="LUMICASH">{tl('methods.LUMICASH')}</option>
                 <option value="ECOCASH">{tl('methods.ECOCASH')}</option>
                 <option value="BANK_TRANSFER">{tl('methods.BANK_TRANSFER')}</option>
               </select>
+              <FieldError fieldId="payout-method" message={accountErrors.method} />
             </div>
             <div>
               <Label htmlFor="payout-number">{method === 'BANK_TRANSFER' ? t('bankAccountNumber') : t('phoneNumber')}</Label>
@@ -231,23 +269,31 @@ function PayoutsContent() {
                 required
                 inputMode={method === 'BANK_TRANSFER' ? 'text' : 'tel'}
                 value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value)}
+                onChange={(e) => { setAccountNumber(e.target.value); clearAccountError('accountNumber'); }}
                 placeholder={method === 'BANK_TRANSFER' ? '' : '79 123 456'}
+                invalid={!!accountErrors.accountNumber}
+                {...accountFieldProps('accountNumber', 'payout-number')}
               />
+              <FieldError fieldId="payout-number" message={accountErrors.accountNumber} />
             </div>
             <div>
               <Label htmlFor="payout-holder">{t('holderName')}</Label>
-              <Input id="payout-holder" required value={holderName} onChange={(e) => setHolderName(e.target.value)} />
+              <Input id="payout-holder" required value={holderName} onChange={(e) => { setHolderName(e.target.value); clearAccountError('holderName'); }}
+                invalid={!!accountErrors.holderName} {...accountFieldProps('holderName', 'payout-holder')} />
+              <FieldError fieldId="payout-holder" message={accountErrors.holderName} />
             </div>
             {method === 'BANK_TRANSFER' && (
               <div className="sm:col-span-2">
                 <Label htmlFor="payout-bank">{t('bankName')}</Label>
-                <Input id="payout-bank" required value={bankName} onChange={(e) => setBankName(e.target.value)} />
+                <Input id="payout-bank" required value={bankName} onChange={(e) => { setBankName(e.target.value); clearAccountError('bankName'); }}
+                  invalid={!!accountErrors.bankName} {...accountFieldProps('bankName', 'payout-bank')} />
+                <FieldError fieldId="payout-bank" message={accountErrors.bankName} />
               </div>
             )}
             <p className="sm:col-span-2 text-xs text-muted-foreground">{t('holderHint')}</p>
+            <FormAlert message={accountFormError} className="sm:col-span-2" />
             <div className="sm:col-span-2 flex flex-wrap justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>{t('cancel')}</Button>
+              <Button type="button" variant="outline" onClick={() => { setShowForm(false); resetAccountErrors(); }}>{t('cancel')}</Button>
               <Button type="submit" disabled={isSaving}>
                 {isSaving && <Loader2 className="w-4 h-4 animate-spin" />} {t('save')}
               </Button>

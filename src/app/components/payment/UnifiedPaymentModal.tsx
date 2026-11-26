@@ -1,11 +1,14 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { X, Loader2, Smartphone, CreditCard, AlertTriangle, Landmark, ShieldCheck, Clock, Globe } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { formatNumber } from '@/lib/formatNumber';
-import { getPaymentConfig, type DeclaredProvider, type PaymentConfig } from '@/lib/payments';
+import { getPaymentConfig, type DeclaredProvider, type PaymentConfig, type PaymentErrorField } from '@/lib/payments';
+import { useFieldErrors, focusFirstError, isBlank, isPhone, type FieldErrors } from '@/lib/formErrors';
+import { FieldError, FormAlert } from '@/app/components/ui';
+import { cn } from '@/lib/cn';
 import ShareLinkPanel from '@/app/components/payment/ShareLinkPanel';
 
 // Valeurs historiques conservées pour les appelants existants.
@@ -20,6 +23,8 @@ interface UnifiedPaymentModalProps {
   // Erreur à afficher dans la modale elle-même : la modale recouvre tout l'écran (z-[60]),
   // donc une erreur affichée seulement dans la page hôte reste invisible tant qu'elle est ouverte.
   errorMessage?: string | null;
+  /** Champ concerné par `errorMessage` (numéro ou code) : l'erreur s'affiche alors sous ce champ. */
+  errorField?: PaymentErrorField | null;
   /** Paiement Mobile Money / virement déclaré par le client (numéro + code reçu par SMS). */
   onLocalPaymentSubmit: (provider: string, phoneNumber: string, paymentCode: string) => void;
   /** Paiement par carte (Stripe). */
@@ -43,6 +48,7 @@ export default function UnifiedPaymentModal({
   currency = 'FBu',
   isLoading = false,
   errorMessage = null,
+  errorField = null,
   onLocalPaymentSubmit,
   onStripePaymentSubmit,
   paymentId = null,
@@ -57,6 +63,16 @@ export default function UnifiedPaymentModal({
   const [phoneNumber, setPhoneNumber] = useState('');
   const [paymentCode, setPaymentCode] = useState('');
   const [cardChosen, setCardChosen] = useState(false);
+  const tf = useTranslations('forms.errors');
+  const { errors: localErrors, showErrors, clearError, resetErrors, formRef } = useFieldErrors<PaymentErrorField>();
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  // Erreur du serveur : sous le champ concerné, sinon près du bouton utilisé (paiement déclaré ou carte).
+  const phoneError = localErrors.phone ?? (errorField === 'phone' ? errorMessage : null);
+  const codeError = localErrors.code ?? (errorField === 'code' ? errorMessage : null);
+  const generalError = errorMessage && !errorField ? errorMessage : null;
+  useEffect(() => {
+    if (errorMessage) focusFirstError(contentRef.current);
+  }, [errorMessage, errorField]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -93,6 +109,7 @@ export default function UnifiedPaymentModal({
     setCardChosen(false);
     setPhoneNumber('');
     setPaymentCode('');
+    resetErrors();
   };
 
   const handleCard = () => {
@@ -103,7 +120,17 @@ export default function UnifiedPaymentModal({
 
   const handleSubmitLocal = (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedProvider && phoneNumber && paymentCode) {
+    // Mêmes règles que le serveur : numéro de 8 à 15 chiffres, code présent (64 caractères au plus).
+    const found: FieldErrors<PaymentErrorField> = {};
+    if (isBlank(phoneNumber)) found.phone = tf('required');
+    else if (!isPhone(phoneNumber)) found.phone = tf('phone');
+    if (isBlank(paymentCode)) found.code = tf('required');
+    else if (paymentCode.trim().length > 64) found.code = tf('maxLength', { max: 64 });
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
+      return;
+    }
+    if (selectedProvider) {
       onLocalPaymentSubmit(selectedProvider, phoneNumber.trim(), paymentCode.trim());
     }
   };
@@ -132,11 +159,11 @@ export default function UnifiedPaymentModal({
           </button>
         </div>
 
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-6">
-          {errorMessage && (
+        <div ref={contentRef} className="p-4 sm:p-6 overflow-y-auto space-y-6">
+          {generalError && !selected && !cardChosen && (
             <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 text-red-700 dark:text-red-400 p-4 rounded-r-lg flex items-start gap-3" role="alert">
               <AlertTriangle size={18} className="flex-shrink-0 mt-0.5" />
-              <p className="text-sm">{errorMessage}</p>
+              <p className="text-sm">{generalError}</p>
             </div>
           )}
 
@@ -200,7 +227,7 @@ export default function UnifiedPaymentModal({
             )}
 
             {selected && (
-              <form onSubmit={handleSubmitLocal} className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg mt-4 border border-gray-200 dark:border-gray-600 space-y-4">
+              <form ref={formRef} noValidate onSubmit={handleSubmitLocal} className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg mt-4 border border-gray-200 dark:border-gray-600 space-y-4">
                 <ol className="list-decimal pl-5 space-y-2 text-sm text-foreground">
                   <li>
                     {selected.merchantNumber
@@ -223,10 +250,13 @@ export default function UnifiedPaymentModal({
                     autoComplete="tel"
                     required
                     value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    onChange={(e) => { setPhoneNumber(e.target.value); clearError('phone'); }}
                     placeholder={t('phoneNumberPlaceholder')}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"
+                    aria-invalid={phoneError ? true : undefined}
+                    aria-describedby={phoneError ? 'payment-phone-error' : undefined}
+                    className={cn('w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none', phoneError && 'border-destructive dark:border-destructive focus:ring-destructive')}
                   />
+                  <FieldError fieldId="payment-phone" message={phoneError} />
                 </div>
                 <div>
                   <label htmlFor="payment-code" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -237,14 +267,18 @@ export default function UnifiedPaymentModal({
                     type="text"
                     required
                     value={paymentCode}
-                    onChange={(e) => setPaymentCode(e.target.value)}
+                    onChange={(e) => { setPaymentCode(e.target.value); clearError('code'); }}
                     placeholder={tm('transactionCodePlaceholder')}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none"
+                    aria-invalid={codeError ? true : undefined}
+                    aria-describedby={codeError ? 'payment-code-error' : undefined}
+                    className={cn('w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:outline-none', codeError && 'border-destructive dark:border-destructive focus:ring-destructive')}
                   />
+                  <FieldError fieldId="payment-code" message={codeError} />
                 </div>
+                <FormAlert message={generalError} />
                 <button
                   type="submit"
-                  disabled={isLoading || !phoneNumber || !paymentCode}
+                  disabled={isLoading}
                   className="w-full py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-bold transition-colors disabled:opacity-50 flex justify-center items-center"
                 >
                   {isLoading && selectedProvider && <Loader2 className="animate-spin mr-2" size={20} />}
@@ -262,6 +296,7 @@ export default function UnifiedPaymentModal({
                 {t('bankCards')}
               </h3>
               <p className="text-xs text-muted-foreground mb-3">{tm('cardHint')}</p>
+              {cardChosen && <FormAlert message={generalError} className="mb-3" />}
               <button
                 type="button"
                 onClick={handleCard}

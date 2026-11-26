@@ -5,9 +5,11 @@ import React, { useState, useEffect } from 'react';
 import { useOnChange } from '@/hooks/useOnChange';
 import { apiClient } from '@/lib/apiClient';
 import type { CreateExpenseData, UpdateExpenseData, Expense, ExpenseCategory } from '@/types/financial';
-import { DollarSign, Calendar, Tag, FileText, Paperclip, Loader2, Send, Car, AlertCircle } from 'lucide-react';
+import { DollarSign, Calendar, Tag, FileText, Paperclip, Loader2, Send, Car } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Button, Input, Label } from '@/app/components/ui';
+import { Button, Input, Label, FieldError, FormAlert } from '@/app/components/ui';
+import { useFieldErrors, type FieldErrors } from '@/lib/formErrors';
+import { cn } from '@/lib/cn';
 
 interface Vehicle {
   id: number;
@@ -45,7 +47,9 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
   const [userVehicles, setUserVehicles] = useState<Vehicle[]>([]);
   const [isLoadingVehicles, setIsLoadingVehicles] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const tf = useTranslations('forms.errors');
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } =
+    useFieldErrors<'amount' | 'expenseDate' | 'category' | 'receipt'>();
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
 
@@ -94,18 +98,25 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
       return result.secure_url;
     } catch (err: unknown) {
       console.error("Erreur upload reçu:", err);
-      setError(tForm('receiptUploadError'));
+      showErrors({ receipt: tForm('receiptUploadError') });
       setIsUploadingReceipt(false);
-      throw err;
+      throw new Error('__receipt__');
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    resetErrors();
 
-    if (!formData.amount || !formData.expenseDate || !formData.category) {
-      setError(tForm('requiredFieldsError'));
+    // Mêmes règles que le serveur (CreateExpenseDto) : montant positif, date passée ou du jour, catégorie.
+    const found: FieldErrors<'amount' | 'expenseDate' | 'category'> = {};
+    if (!formData.amount) found.amount = tf('required');
+    else if (Number(formData.amount) <= 0) found.amount = tf('positiveNumber');
+    if (!formData.expenseDate) found.expenseDate = tf('required');
+    else if (String(formData.expenseDate).split('T')[0] > new Date().toISOString().split('T')[0]) found.expenseDate = tf('dateFuture');
+    if (!formData.category) found.category = tf('choiceRequired');
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
       return;
     }
 
@@ -123,8 +134,9 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
       }
       onSuccess(result);
     } catch (err: unknown) {
-      if (!error) {
-        setError(err instanceof Error ? err.message : (isEditMode ? tForm('updateError') : tForm('addError')));
+      // L'échec de l'envoi du justificatif est déjà affiché sous son champ.
+      if (!(err instanceof Error && err.message === '__receipt__')) {
+        showFormError(err instanceof Error ? err.message : (isEditMode ? tForm('updateError') : tForm('addError')));
       }
     } finally {
       setIsLoading(false);
@@ -137,13 +149,8 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {error && (
-        <div className="rounded-md border border-destructive/20 bg-destructive/10 px-4 py-2 text-small text-destructive flex items-start" role="alert">
-          <AlertCircle className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4"
+      onChange={(e) => { const name = (e.target as HTMLInputElement).name; if (name === 'amount' || name === 'expenseDate' || name === 'category') clearError(name); }}>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -159,7 +166,10 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
             required
             value={formData.amount || ''}
             onChange={handleChange}
+            invalid={!!errors.amount}
+            {...fieldProps('amount')}
           />
+          <FieldError fieldId="amount" message={errors.amount} />
         </div>
 
         <div>
@@ -174,7 +184,10 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
             value={formatDateForInput(formData.expenseDate)}
             max={new Date().toISOString().split('T')[0]}
             onChange={handleChange}
+            invalid={!!errors.expenseDate}
+            {...fieldProps('expenseDate')}
           />
+          <FieldError fieldId="expenseDate" message={errors.expenseDate} />
         </div>
       </div>
 
@@ -189,13 +202,15 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
             required
             value={formData.category || ''}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-border bg-background rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary appearance-none"
+            {...fieldProps('category')}
+            className={cn('w-full px-3 py-2 border border-border bg-background rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary appearance-none', errors.category && 'border-destructive focus:ring-destructive')}
           >
             <option value="" disabled>{tForm('categoryPlaceholder')}</option>
             {categories.map(cat => (
               <option key={cat} value={cat}>{t(`categories.${cat}`)}</option>
             ))}
           </select>
+          <FieldError fieldId="category" message={errors.category} />
         </div>
 
         <div>
@@ -241,14 +256,18 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
           id="receipt"
           type="file"
           accept="image/*,.pdf"
-          onChange={handleReceiptChange}
+          onChange={(e) => { handleReceiptChange(e); clearError('receipt'); }}
+          {...fieldProps('receipt')}
           className="w-full text-sm text-muted-foreground file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
         />
         {isUploadingReceipt && <Loader2 size={16} className="animate-spin text-primary inline-block ml-2"/>}
         {formData.receiptUrl && !receiptFile && (
           <a href={formData.receiptUrl as string} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline ml-2">{tForm('viewCurrentReceipt')}</a>
         )}
+        <FieldError fieldId="receipt" message={errors.receipt} />
       </div>
+
+      <FormAlert message={formError} />
 
       <div className={`flex gap-4 pt-4 ${isEditMode ? 'justify-between' : 'justify-end'}`}>
         {isEditMode && (

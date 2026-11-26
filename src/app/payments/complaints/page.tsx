@@ -8,7 +8,9 @@ import toast from 'react-hot-toast';
 import { apiClient } from '@/lib/apiClient';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 import { useAuth } from '@/context/AuthContext';
-import { Badge, Button, Card, Label, type BadgeVariant } from '@/app/components/ui';
+import { Badge, Button, Card, Label, FieldError, FormAlert, type BadgeVariant } from '@/app/components/ui';
+import { useFieldErrors, serverErrorField } from '@/lib/formErrors';
+import { cn } from '@/lib/cn';
 import type { Complaint, ComplaintCategory } from '@/lib/payments';
 
 const CATEGORIES: ComplaintCategory[] = ['PAYMENT_NOT_RECOGNIZED', 'REFUND_MISSING', 'PAYOUT_MISSING', 'WRONG_AMOUNT', 'OTHER'];
@@ -25,6 +27,9 @@ type BookingOption = { id: number; label: string };
 function ComplaintsContent() {
   const t = useTranslations('money.complaints');
   const tl = useTranslations('money.labels');
+  const tf = useTranslations('forms.errors');
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } =
+    useFieldErrors<'category' | 'message'>();
   const tToast = useTranslations('toast.errors');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -54,6 +59,12 @@ function ComplaintsContent() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    resetErrors();
+    // Même règle que le serveur : 10 caractères au moins (avant : bouton grisé sans explication).
+    if (message.trim().length < 10) {
+      showErrors({ message: message.trim() ? tToast('complaintMessageTooShort') : tf('required') });
+      return;
+    }
     setIsSending(true);
     try {
       await apiClient.post('/api/payment-complaints', {
@@ -65,7 +76,12 @@ function ComplaintsContent() {
       setMessage('');
       reload();
     } catch (error) {
-      toast.error(apiErrorText(error, tToast, t('sendError')));
+      const field = serverErrorField(error, ['category', 'message'] as const, {
+        COMPLAINT_CATEGORY_REQUIRED: 'category', COMPLAINT_MESSAGE_TOO_SHORT: 'message',
+      });
+      const text = apiErrorText(error, tToast, t('sendError'));
+      if (field) showErrors({ [field]: text });
+      else showFormError(text);
     } finally {
       setIsSending(false);
     }
@@ -83,7 +99,7 @@ function ComplaintsContent() {
       </div>
 
       <Card className="p-4 sm:p-6">
-        <form onSubmit={submit} className="space-y-4">
+        <form ref={formRef} onSubmit={submit} noValidate className="space-y-4">
           <div>
             <Label htmlFor="complaint-booking">{t('booking')}</Label>
             <select
@@ -103,13 +119,15 @@ function ComplaintsContent() {
             <select
               id="complaint-category"
               value={category}
-              onChange={(e) => setCategory(e.target.value as ComplaintCategory)}
-              className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm"
+              onChange={(e) => { setCategory(e.target.value as ComplaintCategory); clearError('category'); }}
+              {...fieldProps('category', 'complaint-category')}
+              className={cn('w-full h-10 rounded-md border border-border bg-background px-3 text-sm', errors.category && 'border-destructive')}
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>{tl(`complaintCategories.${c}`)}</option>
               ))}
             </select>
+            <FieldError fieldId="complaint-category" message={errors.category} />
           </div>
           <div>
             <Label htmlFor="complaint-message">{t('message')}</Label>
@@ -120,14 +138,17 @@ function ComplaintsContent() {
               maxLength={2000}
               rows={5}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => { setMessage(e.target.value); clearError('message'); }}
               placeholder={t('messagePlaceholder')}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              {...fieldProps('message', 'complaint-message')}
+              className={cn('w-full rounded-md border border-border bg-background px-3 py-2 text-sm', errors.message && 'border-destructive')}
             />
+            <FieldError fieldId="complaint-message" message={errors.message} />
           </div>
           <p className="text-xs text-muted-foreground">{t('slaHint')}</p>
+          <FormAlert message={formError} />
           <div className="flex justify-end">
-            <Button type="submit" disabled={isSending || message.trim().length < 10}>
+            <Button type="submit" disabled={isSending}>
               {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               {t('send')}
             </Button>

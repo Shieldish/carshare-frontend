@@ -4,12 +4,16 @@
 // Voir la logique d'affichage conditionnel dans la page parente (inspection/page.tsx).
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useGeolocationSupported } from '@/hooks/useIsClient';
 import { useTranslations } from 'next-intl';
-import { Fuel, Gauge, Image as ImageIcon, FileText, Send, Loader2, AlertCircle, MapPin, Lock } from 'lucide-react';
+import { Fuel, Gauge, Image as ImageIcon, FileText, Send, Loader2, MapPin, Lock } from 'lucide-react';
 import ImageUploader from './ImageUploader';
-import Toast from '@/app/components/common/Toast';
+import { useFieldErrors, serverErrorField, type FieldErrors } from '@/lib/formErrors';
+import { apiErrorText } from '@/lib/apiErrorMessages';
+import { FieldError, FormAlert } from '@/app/components/ui';
+import { cn } from '@/lib/cn';
+
 import { apiClient } from '@/lib/apiClient';
 import type { CheckInData, FuelLevel } from '@/types/inspection';
 
@@ -37,17 +41,16 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
   const [validationCode, setValidationCode] = useState('');
 
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // ✅ NOUVEAU : Toast d'erreur qui disparaît automatiquement après 5 secondes
-  useEffect(() => {
-    if (error) {
-      const timer = setTimeout(() => {
-        setError(null);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [error]);
+  const tf = useTranslations('forms.errors');
+  const tToast = useTranslations('toast.errors');
+  type Field = 'gps' | 'mileageStart' | 'fuelLevelStart' | 'photos' | 'validationCode';
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } = useFieldErrors<Field>();
+  // Fonction stable : ImageUploader la rappelle dans un useEffect qui en dépend ; une
+  // fonction recréée à chaque rendu relançait l'effet sans fin (boucle de rendus).
+  const handlePhotosChange = useCallback((urls: string[]) => {
+    setPhotoUrlsStart(urls);
+    if (urls.length > 0) clearError('photos');
+  }, [clearError]);
 
   useEffect(() => {
     if ('geolocation' in navigator) {
@@ -67,21 +70,21 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
     }
   }, [t]);
 
-  const isFormValid =
-    mileageStart !== null && mileageStart >= 0 &&
-    fuelLevelStart !== "" &&
-    photoUrlsStart.length > 0 &&
-    latitudeStart !== null &&
-    longitudeStart !== null &&
-    validationCode.trim().length === 4;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormValid) {
-      setError(t('formIncomplete'));
+    resetErrors();
+    // Chaque élément manquant est signalé sous lui-même (avant : bouton grisé sans explication).
+    const found: FieldErrors<Field> = {};
+    if (latitudeStart === null || longitudeStart === null) found.gps = locationError ?? tf('gpsRequired');
+    if (mileageStart === null) found.mileageStart = tf('required');
+    else if (mileageStart < 0) found.mileageStart = tf('notNegative');
+    if (fuelLevelStart === '') found.fuelLevelStart = tf('choiceRequired');
+    if (photoUrlsStart.length === 0) found.photos = tf('photoRequired');
+    if (validationCode.trim().length !== 4) found.validationCode = tf('pinLength', { length: 4 });
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
       return;
     }
-    setError(null);
     setIsLoading(true);
 
     const checkInData: CheckInData = {
@@ -101,8 +104,12 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
       onCheckInSuccess(result);
     } catch (err: unknown) {
       console.error("Check-in error:", err);
-      const message = err instanceof Error ? err.message : t('genericError');
-      setError(message);
+      // Code de remise faux : sous le champ du code ; autre refus : près du bouton.
+      if (serverErrorField(err, ['validationCode'] as const, { INVALID_VALIDATION_CODE: 'validationCode' })) {
+        showErrors({ validationCode: apiErrorText(err, tToast, t('genericError')) });
+      } else {
+        showFormError(err instanceof Error ? err.message : t('genericError'));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -110,15 +117,7 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* ✅ ANCIEN AFFICHAGE D'ERREUR (Inline) — Gardé pour contextualité immédiate */}
-        {error && (
-          <div className="bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded-md flex items-start" role="alert">
-            <AlertCircle className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* Indicateur GPS */}
         <div className={`p-4 rounded-lg border flex items-start ${latitudeStart ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
           <MapPin className={`w-5 h-5 mr-3 mt-0.5 flex-shrink-0 ${latitudeStart ? 'text-green-600' : 'text-amber-600'}`} />
@@ -133,6 +132,7 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
             )}
           </div>
         </div>
+        <FieldError fieldId="checkin-gps" message={errors.gps} />
 
         {/* Kilométrage */}
         <div>
@@ -144,12 +144,14 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
             id="mileageStart"
             type="number"
             value={mileageStart ?? ''}
-            onChange={(e) => setMileageStart(e.target.value === '' ? null : parseInt(e.target.value, 10))}
+            onChange={(e) => { setMileageStart(e.target.value === '' ? null : parseInt(e.target.value, 10)); clearError('mileageStart'); }}
             placeholder={t('mileagePlaceholder')}
             min="0"
             required
-            className="w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            {...fieldProps('mileageStart')}
+            className={cn('w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary', errors.mileageStart && 'border-destructive focus:ring-destructive')}
           />
+          <FieldError fieldId="mileageStart" message={errors.mileageStart} />
         </div>
 
         {/* Niveau Carburant */}
@@ -161,15 +163,17 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
           <select
             id="fuelLevelStart"
             value={fuelLevelStart}
-            onChange={(e) => setFuelLevelStart(e.target.value as FuelLevel)}
+            onChange={(e) => { setFuelLevelStart(e.target.value as FuelLevel); clearError('fuelLevelStart'); }}
             required
-            className="w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary appearance-none"
+            {...fieldProps('fuelLevelStart')}
+            className={cn('w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary appearance-none', errors.fuelLevelStart && 'border-destructive focus:ring-destructive')}
           >
             <option value="" disabled>{t('fuelPlaceholder')}</option>
             {fuelLevels.map(level => (
               <option key={level} value={level}>{level}</option>
             ))}
           </select>
+          <FieldError fieldId="fuelLevelStart" message={errors.fuelLevelStart} />
         </div>
 
         {/* Photos */}
@@ -180,9 +184,11 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
           </label>
           <ImageUploader
             maxImages={6}
-            onImageUrlsChange={setPhotoUrlsStart}
+            onImageUrlsChange={handlePhotosChange}
           />
-          {photoUrlsStart.length === 0 && <p className="text-xs text-red-500 mt-1">{t('photosRequired')}</p>}
+          {errors.photos
+            ? <FieldError fieldId="checkin-photos" message={errors.photos} />
+            : photoUrlsStart.length === 0 && <p className="text-xs text-red-500 mt-1">{t('photosRequired')}</p>}
         </div>
 
         {/* Notes */}
@@ -216,17 +222,21 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
             inputMode="numeric"
             maxLength={4}
             value={validationCode}
-            onChange={(e) => setValidationCode(e.target.value.replace(/[^0-9]/g, ''))}
+            onChange={(e) => { setValidationCode(e.target.value.replace(/[^0-9]/g, '')); clearError('validationCode'); }}
             placeholder="1234"
             required
-            className="w-full text-center tracking-widest text-2xl font-mono px-4 py-3 border border-primary/30 bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            {...fieldProps('validationCode')}
+            className={cn('w-full text-center tracking-widest text-2xl font-mono px-4 py-3 border border-primary/30 bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary', errors.validationCode && 'border-destructive focus:ring-destructive')}
           />
+          <FieldError fieldId="validationCode" message={errors.validationCode} />
         </div>
+
+        <FormAlert message={formError} />
 
         {/* Soumission */}
         <button
           type="submit"
-          disabled={isLoading || !isFormValid}
+          disabled={isLoading}
           className="w-full flex items-center justify-center py-4 px-4 bg-primary text-primary-foreground rounded-lg font-bold text-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isLoading ? (
@@ -238,17 +248,6 @@ const CheckInForm: React.FC<CheckInFormProps> = ({ bookingId, onCheckInSuccess }
         </button>
       </form>
 
-      {/* ✅ NOUVEAU : Toast d'erreur flottant en bas à droite */}
-      {error && (
-        <Toast
-          type="error"
-          title={t('validationErrorTitle')}
-          message={error}
-          duration={5000}
-          onClose={() => setError(null)}
-          position="bottom-right"
-        />
-      )}
     </>
   );
 };

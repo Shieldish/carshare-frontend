@@ -7,7 +7,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { jwtDecode } from 'jwt-decode';
-import { Input, Label, Button } from '@/app/components/ui';
+import { Input, Label, Button, FieldError, FormAlert } from '@/app/components/ui';
+import { useFieldErrors, isBlank, isEmail, type FieldErrors } from '@/lib/formErrors';
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -20,28 +21,41 @@ interface DecodedToken {
 export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
   const t = useTranslations('auth.login');
   const tToast = useTranslations('toast.errors');
+  const tf = useTranslations('forms.errors');
   const router = useRouter();
   const { login } = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
-  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } =
+    useFieldErrors<'email' | 'password'>();
 
   const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    clearError(e.target.name as 'email' | 'password');
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    resetErrors();
+    // Mêmes règles que le serveur (LoginRequest) : email valide, mot de passe de 6 caractères au moins.
+    const found: FieldErrors<'email' | 'password'> = {};
+    if (isBlank(formData.email)) found.email = tf('required');
+    else if (!isEmail(formData.email)) found.email = tf('email');
+    if (!formData.password) found.password = tf('required');
+    else if (formData.password.length < 6) found.password = tf('minLength', { min: 6 });
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
+      return;
+    }
     setIsLoading(true);
-    setError(null);
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ email: formData.email.trim(), password: formData.password }),
       });
 
       if (!response.ok) {
@@ -70,10 +84,14 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
       router.refresh();
 
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
+      // Identifiants refusés : l'erreur concerne le couple email / mot de passe, affichée près du
+      // bouton. Serveur injoignable (fetch rejeté) : message réseau traduit.
+      if (err instanceof TypeError) {
+        showFormError(tToast('network'));
+      } else if (err instanceof Error) {
+        showFormError(err.message);
       } else {
-        setError(tToast('unexpected'));
+        showFormError(tToast('unexpected'));
       }
     } finally {
       setIsLoading(false);
@@ -81,13 +99,7 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <div className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-small" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
-
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
       <div>
         <Label htmlFor="email">{t('emailLabel')}</Label>
         <Input
@@ -97,7 +109,10 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
           required
           value={formData.email}
           onChange={handleChange}
+          invalid={!!errors.email}
+          {...fieldProps('email')}
         />
+        <FieldError fieldId="email" message={errors.email} />
       </div>
 
       <div>
@@ -118,6 +133,8 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
             className="pr-10 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden"
             value={formData.password}
             onChange={handleChange}
+            invalid={!!errors.password}
+            {...fieldProps('password')}
           />
           <button
             type="button"
@@ -133,7 +150,10 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
             )}
           </button>
         </div>
+        <FieldError fieldId="password" message={errors.password} />
       </div>
+
+      <FormAlert message={formError} />
 
       <Button type="submit" disabled={isLoading} size="lg" className="w-full">
         {isLoading ? t('submitting') : t('submitButton')}

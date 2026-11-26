@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useOnChange } from '@/hooks/useOnChange';
 import { useTranslations } from 'next-intl';
 import { Star, Loader2 } from 'lucide-react';
-import { Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter, Button } from '@/app/components/ui';
+import { Dialog, DialogHeader, DialogTitle, DialogBody, DialogFooter, Button, FieldError } from '@/app/components/ui';
+import { useFieldErrors } from '@/lib/formErrors';
 
 interface LeaveReviewModalProps {
   isOpen: boolean;
@@ -28,6 +29,8 @@ const LeaveReviewModal: React.FC<LeaveReviewModalProps> = ({
   const [rating, setRating] = useState(initialRating);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState(initialComment);
+  const tf = useTranslations('forms.errors');
+  const { errors, showErrors, clearError, resetErrors } = useFieldErrors<'rating'>();
   const isEditMode = initialRating > 0;
 
   // Réinitialise les valeurs pré-remplies à chaque ouverture (au cas où une autre
@@ -40,7 +43,12 @@ const LeaveReviewModal: React.FC<LeaveReviewModalProps> = ({
   });
 
   const handleSubmit = async () => {
-    if (rating === 0) return;
+    resetErrors();
+    // Avant : bouton grisé tant qu'aucune étoile n'était choisie, sans explication.
+    if (rating === 0) {
+      showErrors({ rating: tf('ratingRequired') });
+      return;
+    }
     await onSubmit(rating, comment.trim());
   };
 
@@ -56,7 +64,7 @@ const LeaveReviewModal: React.FC<LeaveReviewModalProps> = ({
             <button
               key={star}
               type="button"
-              onClick={() => setRating(star)}
+              onClick={() => { setRating(star); clearError('rating'); }}
               onMouseEnter={() => setHoverRating(star)}
               onMouseLeave={() => setHoverRating(0)}
               disabled={isLoading}
@@ -74,6 +82,7 @@ const LeaveReviewModal: React.FC<LeaveReviewModalProps> = ({
             </button>
           ))}
         </div>
+        <FieldError fieldId="review-rating" message={errors.rating} className="-mt-3 mb-4 justify-center" />
 
         <textarea
           value={comment}
@@ -89,7 +98,7 @@ const LeaveReviewModal: React.FC<LeaveReviewModalProps> = ({
         <Button type="button" variant="outline" onClick={onClose} disabled={isLoading} className="flex-1">
           {t('cancel')}
         </Button>
-        <Button onClick={handleSubmit} disabled={isLoading || rating === 0} className="flex-1">
+        <Button onClick={handleSubmit} disabled={isLoading} className="flex-1">
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t(isEditMode ? 'saveChanges' : 'submit')}
         </Button>
       </DialogFooter>

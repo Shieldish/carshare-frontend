@@ -8,8 +8,10 @@ import { apiClient } from '@/lib/apiClient';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 import { formatNumber } from '@/lib/formatNumber';
 import {
-  Badge, Button, Card, Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitle, Input, Label, StatCard, type BadgeVariant,
+  Badge, Button, Card, Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitle, Input, Label, StatCard, FieldError, FormAlert,
+  type BadgeVariant,
 } from '@/app/components/ui';
+import { useFieldErrors } from '@/lib/formErrors';
 import type { Complaint, Payout, Refund, Settlement } from '@/lib/payments';
 
 type Summary = {
@@ -79,6 +81,9 @@ export default function AdminPaymentsPage() {
   const [action, setAction] = useState<PendingAction | null>(null);
   const [actionValue, setActionValue] = useState('');
   const [isRunning, setIsRunning] = useState(false);
+  const tf = useTranslations('forms.errors');
+  const { errors: actionErrors, formError: actionFormError, showErrors: showActionErrors, showFormError: showActionFormError,
+    clearError: clearActionError, resetErrors: resetActionErrors, fieldProps: actionFieldProps } = useFieldErrors<'value'>();
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -111,12 +116,18 @@ export default function AdminPaymentsPage() {
 
   const ask = (next: PendingAction) => {
     setActionValue('');
+    resetActionErrors();
     setAction(next);
   };
 
   const runAction = async () => {
     if (!action) return;
-    if (action.required && !actionValue.trim()) return;
+    resetActionErrors();
+    // Avant : bouton grisé tant que le champ obligatoire était vide, sans explication.
+    if (action.required && !actionValue.trim()) {
+      showActionErrors({ value: tf('required') });
+      return;
+    }
     setIsRunning(true);
     try {
       await action.run(actionValue.trim());
@@ -124,7 +135,8 @@ export default function AdminPaymentsPage() {
       setAction(null);
       await load();
     } catch (error) {
-      toast.error(apiErrorText(error, tToast, t('actionError')));
+      // Dans la fenêtre, juste au-dessus des boutons (avant : notification en haut de l'écran).
+      showActionFormError(apiErrorText(error, tToast, t('actionError')));
     } finally {
       setIsRunning(false);
     }
@@ -397,14 +409,17 @@ export default function AdminPaymentsPage() {
         </DialogHeader>
         <DialogBody>
           <Label htmlFor="admin-action-value">{action?.label}</Label>
-          <Input id="admin-action-value" value={actionValue} onChange={(e) => setActionValue(e.target.value)} autoFocus />
+          <Input id="admin-action-value" value={actionValue} onChange={(e) => { setActionValue(e.target.value); clearActionError('value'); }} autoFocus
+            invalid={!!actionErrors.value} {...actionFieldProps('value', 'admin-action-value')} />
+          <FieldError fieldId="admin-action-value" message={actionErrors.value} />
+          <FormAlert message={actionFormError} className="mt-3" />
         </DialogBody>
         <DialogFooter>
           <Button variant="outline" onClick={() => setAction(null)} disabled={isRunning}>{t('cancel')}</Button>
           <Button
             variant={action?.tone === 'destructive' ? 'destructive' : 'primary'}
             onClick={runAction}
-            disabled={isRunning || (action?.required === true && !actionValue.trim())}
+            disabled={isRunning}
           >
             {isRunning && <Loader2 className="w-4 h-4 animate-spin" />} {action?.confirmLabel}
           </Button>

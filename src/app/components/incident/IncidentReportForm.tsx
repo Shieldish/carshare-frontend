@@ -1,7 +1,10 @@
 // src/app/components/incident/IncidentReportForm.tsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
+import { useFieldErrors, type FieldErrors } from '@/lib/formErrors';
+import { FieldError, FormAlert } from '@/app/components/ui';
+import { cn } from '@/lib/cn';
 import { useTranslations } from 'next-intl';
 import { Calendar, FileText, MapPin, Image as ImageIcon, Send, Loader2 } from 'lucide-react';
 import ImageUploader from '@/app/components/inspection/ImageUploader';
@@ -20,29 +23,30 @@ const IncidentReportForm: React.FC<IncidentReportFormProps> = ({ bookingId, onRe
   const [location, setLocation] = useState('');
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Auto-masquage des messages d'erreur après 5 secondes
-  useEffect(() => {
-    if (error) {
-      const timer = setTimeout(() => setError(null), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [error]);
+  const tf = useTranslations('forms.errors');
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } =
+    useFieldErrors<'incidentTimestamp' | 'location' | 'description' | 'photos'>();
+  // Fonction stable : ImageUploader la rappelle dans un useEffect qui en dépend ; une
+  // fonction recréée à chaque rendu relançait l'effet sans fin (boucle de rendus).
+  const handlePhotosChange = useCallback((urls: string[]) => {
+    setPhotoUrls(urls);
+    if (urls.length > 0) clearError('photos');
+  }, [clearError]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    resetErrors();
 
-    // 1. Détecter précisément ce qui manque
-    const missingFields = [];
-    if (!incidentTimestamp) missingFields.push(t('fieldDate'));
-    if (!location.trim()) missingFields.push(t('fieldLocation'));
-    if (!description.trim()) missingFields.push(t('fieldDescription'));
-    if (photoUrls.length === 0) missingFields.push(t('fieldPhotos'));
-
-    if (missingFields.length > 0) {
-      setError(`${t('missingFieldsPrefix')}${missingFields.join(", ")}`);
+    // Chaque champ manquant est signalé sous lui-même (avant : une phrase dans un message flottant
+    // qui disparaissait au bout de 5 secondes).
+    const found: FieldErrors<'incidentTimestamp' | 'location' | 'description' | 'photos'> = {};
+    if (!incidentTimestamp) found.incidentTimestamp = tf('required');
+    else if (new Date(incidentTimestamp) > new Date()) found.incidentTimestamp = tf('dateFuture');
+    if (!location.trim()) found.location = tf('required');
+    if (!description.trim()) found.description = tf('required');
+    if (photoUrls.length === 0) found.photos = tf('photoRequired');
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
       return;
     }
 
@@ -60,7 +64,7 @@ const IncidentReportForm: React.FC<IncidentReportFormProps> = ({ bookingId, onRe
       onReportSuccess(result);
     } catch (err: unknown) {
       console.error("Incident report error:", err);
-      setError(err instanceof Error ? err.message : t('genericError'));
+      showFormError(err instanceof Error ? err.message : t('genericError'));
     } finally {
       setIsLoading(false);
     }
@@ -68,7 +72,7 @@ const IncidentReportForm: React.FC<IncidentReportFormProps> = ({ bookingId, onRe
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
         <div>
           <label htmlFor="incidentTimestamp" className="block text-sm font-medium text-foreground mb-1">
             <Calendar className="inline-block w-4 h-4 mr-1 mb-0.5" />
@@ -78,11 +82,13 @@ const IncidentReportForm: React.FC<IncidentReportFormProps> = ({ bookingId, onRe
             id="incidentTimestamp"
             type="datetime-local"
             value={incidentTimestamp}
-            onChange={(e) => setIncidentTimestamp(e.target.value)}
+            onChange={(e) => { setIncidentTimestamp(e.target.value); clearError('incidentTimestamp'); }}
             required
             max={new Date().toISOString().slice(0, 16)}
-            className="w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            {...fieldProps('incidentTimestamp')}
+            className={cn('w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary', errors.incidentTimestamp && 'border-destructive focus:ring-destructive')}
           />
+          <FieldError fieldId="incidentTimestamp" message={errors.incidentTimestamp} />
         </div>
 
         <div>
@@ -94,11 +100,13 @@ const IncidentReportForm: React.FC<IncidentReportFormProps> = ({ bookingId, onRe
             id="location"
             type="text"
             value={location}
-            onChange={(e) => setLocation(e.target.value)}
+            onChange={(e) => { setLocation(e.target.value); clearError('location'); }}
             placeholder={t('locationPlaceholder')}
             required
-            className="w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            {...fieldProps('location')}
+            className={cn('w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary', errors.location && 'border-destructive focus:ring-destructive')}
           />
+          <FieldError fieldId="location" message={errors.location} />
         </div>
 
         <div>
@@ -110,11 +118,13 @@ const IncidentReportForm: React.FC<IncidentReportFormProps> = ({ bookingId, onRe
             id="description"
             rows={4}
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(e) => { setDescription(e.target.value); clearError('description'); }}
             placeholder={t('descriptionPlaceholder')}
             required
-            className="w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+            {...fieldProps('description')}
+            className={cn('w-full px-4 py-2 border border-border bg-background rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none', errors.description && 'border-destructive focus:ring-destructive')}
           />
+          <FieldError fieldId="description" message={errors.description} />
         </div>
 
         <div>
@@ -124,10 +134,14 @@ const IncidentReportForm: React.FC<IncidentReportFormProps> = ({ bookingId, onRe
           </label>
           <ImageUploader
             maxImages={10}
-            onImageUrlsChange={setPhotoUrls}
+            onImageUrlsChange={handlePhotosChange}
           />
-          {photoUrls.length === 0 && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t('photosRequired')}</p>}
+          {errors.photos
+            ? <FieldError fieldId="incident-photos" message={errors.photos} />
+            : photoUrls.length === 0 && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t('photosRequired')}</p>}
         </div>
+
+        <FormAlert message={formError} />
 
         {/* Le bouton n'est plus bloqué par isFormValid, il affiche les erreurs en Toast */}
         <button
@@ -149,20 +163,6 @@ const IncidentReportForm: React.FC<IncidentReportFormProps> = ({ bookingId, onRe
         </button>
       </form>
 
-      {/* Toast d'erreur flottant en bas à droite */}
-      {error && (
-        <div className="fixed bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 flex items-start gap-3 bg-red-600 text-white px-5 py-4 rounded-xl shadow-2xl animate-in slide-in-from-bottom-4 duration-300 max-w-sm">
-          <div className="flex-shrink-0 mt-0.5">
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-            </svg>
-          </div>
-          <div>
-            <p className="font-semibold text-sm">{t('incompleteFormTitle')}</p>
-            <p className="text-xs text-red-100 mt-1">{error}</p>
-          </div>
-        </div>
-      )}
     </>
   );
 };

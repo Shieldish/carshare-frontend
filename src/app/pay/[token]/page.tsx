@@ -9,7 +9,7 @@ import { apiErrorText } from '@/lib/apiErrorMessages';
 import { formatNumber } from '@/lib/formatNumber';
 import { Button, Card } from '@/app/components/ui';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
-import { currencyLabel, publicFetch, type PublicPaymentView } from '@/lib/payments';
+import { currencyLabel, publicFetch, paymentErrorField, type PublicPaymentView, type PaymentErrorField } from '@/lib/payments';
 
 /**
  * « Payer pour un proche » : page ouverte depuis un lien envoyé par WhatsApp/SMS. Aucun compte
@@ -29,6 +29,7 @@ function PayContent() {
   const [showModal, setShowModal] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [payErrorField, setPayErrorField] = useState<PaymentErrorField | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -60,7 +61,7 @@ function PayContent() {
 
   const declare = async (provider: string, phoneNumber: string, transactionReference: string) => {
     setIsPaying(true);
-    setPayError(null);
+    setPayError(null); setPayErrorField(null);
     try {
       const data = await publicFetch<PublicPaymentView>(`/api/public/pay/${encodeURIComponent(token)}/mobile-money`, {
         method: 'POST',
@@ -69,7 +70,7 @@ function PayContent() {
       setView(data);
       setShowModal(false);
     } catch (e) {
-      setPayError(apiErrorText(e, tToast, t('genericError')));
+      setPayError(apiErrorText(e, tToast, t('genericError'))); setPayErrorField(paymentErrorField(e));
     } finally {
       setIsPaying(false);
     }
@@ -77,12 +78,12 @@ function PayContent() {
 
   const payByCard = async () => {
     setIsPaying(true);
-    setPayError(null);
+    setPayError(null); setPayErrorField(null);
     try {
       const data = await publicFetch<{ redirectUrl: string }>(`/api/public/pay/${encodeURIComponent(token)}/card`, { method: 'POST', body: '{}' });
       window.location.href = data.redirectUrl;
     } catch (e) {
-      setPayError(apiErrorText(e, tToast, t('genericError')));
+      setPayError(apiErrorText(e, tToast, t('genericError'))); setPayErrorField(paymentErrorField(e));
       setIsPaying(false);
     }
   };
@@ -188,6 +189,7 @@ function PayContent() {
         currency={currencyLabel(view.currency)}
         isLoading={isPaying}
         errorMessage={payError}
+        errorField={payErrorField}
         onLocalPaymentSubmit={declare}
         onStripePaymentSubmit={payByCard}
       />

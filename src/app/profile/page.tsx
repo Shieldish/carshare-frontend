@@ -7,13 +7,14 @@ import { useAuth } from '@/context/AuthContext';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 import toast from 'react-hot-toast';
-import { declareMobileMoney, type DeclaredProvider } from '@/lib/payments';
+import { declareMobileMoney, paymentErrorField, type DeclaredProvider, type PaymentErrorField } from '@/lib/payments';
 import { BadgeCheck, BadgeAlert, User, Mail, Phone, Building2, Shield, AlertTriangle, CheckCircle, XCircle, Edit2, Save, X, Camera, Upload, Lock, Crown, Loader2, Trash2, Download } from 'lucide-react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
 import ConfirmDeleteAccountModal from './ConfirmDeleteAccountModal';
-import { Dialog, DialogHeader, DialogTitle, DialogBody, Button, Badge, type BadgeVariant } from '@/app/components/ui';
+import { Dialog, DialogHeader, DialogTitle, DialogBody, Button, Badge, FieldError, FormAlert, type BadgeVariant } from '@/app/components/ui';
+import { useFieldErrors, serverErrorField, focusFirstError, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { cn } from '@/lib/cn';
 
 type VerificationStatus = 'verified' | 'pending' | 'none';
@@ -88,6 +89,8 @@ type UserFormData = {
 
 // ✅ Bio publique (page hôte /hosts/{id}) — limite alignée sur la contrainte backend (max 500).
 const MAX_BIO_LENGTH = 500;
+const PROFILE_FIELDS = ['firstName', 'lastName', 'email', 'phoneNumber', 'bio'] as const;
+type ProfileField = (typeof PROFILE_FIELDS)[number];
 
 // ✅ COMPOSANT : La fenêtre de la Webcam
 function WebcamModal({ onCapture, onClose, isProfilePicture = false }: { onCapture: (file: File) => void, onClose: () => void, isProfilePicture?: boolean }) {
@@ -200,6 +203,14 @@ export default function ProfilePage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const [isEditing, setIsEditing] = useState(false);
+  const [premiumErrorField, setPremiumErrorField] = useState<PaymentErrorField | null>(null);
+  const tf = useTranslations('forms.errors');
+  const {
+    errors: profileErrors, formError: profileFormError, showErrors: showProfileErrors,
+    showFormError: showProfileFormError, clearError: clearProfileError, resetErrors: resetProfileErrors,
+    formRef: profileFormRef, fieldProps: profileFieldProps,
+  } = useFieldErrors<ProfileField>();
+  const pageErrorRef = useRef<HTMLDivElement | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   
@@ -247,6 +258,7 @@ export default function ProfilePage() {
       ...prev,
       [name]: value
     }));
+    clearProfileError(name as ProfileField);
   };
 
   const handleEditClick = () => {
@@ -256,6 +268,7 @@ export default function ProfilePage() {
   };
 
   const handleCancelEdit = () => {
+    resetProfileErrors();
     setIsEditing(false);
     setError(null);
     setSuccessMessage(null);
@@ -270,10 +283,31 @@ export default function ProfilePage() {
     }
   };
 
+  // Mêmes règles que le serveur (UpdateUserProfileRequest), signalées sous chaque champ.
+  const validateProfile = (): FieldErrors<ProfileField> => {
+    const found: FieldErrors<ProfileField> = {};
+    if (isBlank(editFormData.firstName)) found.firstName = tf('required');
+    else if (editFormData.firstName.trim().length > 100) found.firstName = tf('maxLength', { max: 100 });
+    if (isBlank(editFormData.lastName)) found.lastName = tf('required');
+    else if (editFormData.lastName.trim().length > 100) found.lastName = tf('maxLength', { max: 100 });
+    if (isBlank(editFormData.email)) found.email = tf('required');
+    else if (!isEmail(editFormData.email)) found.email = tf('email');
+    if (isBlank(editFormData.phoneNumber)) found.phoneNumber = tf('required');
+    else if (!isPhone(editFormData.phoneNumber || '') || (editFormData.phoneNumber || '').trim().length > 20) found.phoneNumber = tf('phone');
+    if ((editFormData.bio || '').length > MAX_BIO_LENGTH) found.bio = tf('maxLength', { max: MAX_BIO_LENGTH });
+    return found;
+  };
+
   const handleSaveChanges = async () => {
-    setIsSaving(true);
     setError(null);
     setSuccessMessage(null);
+    resetProfileErrors();
+    const found = validateProfile();
+    if (Object.keys(found).length > 0) {
+      showProfileErrors(found);
+      return;
+    }
+    setIsSaving(true);
 
     try {
       await apiClient.put('/api/users/me', editFormData);
@@ -283,12 +317,22 @@ export default function ProfilePage() {
       setSuccessMessage(t('toasts.profileUpdated'));
       setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : t('toasts.updateError');
-      setError(errorMessage);
+      const field = serverErrorField(err, PROFILE_FIELDS, { EMAIL_ALREADY_EXISTS: 'email' });
+      if (field) {
+        showProfileErrors({ [field]: err instanceof ApiError && err.code === 'EMAIL_ALREADY_EXISTS' ? tToast('emailAlreadyExists') : tf('invalid') });
+      } else {
+        showProfileFormError(apiErrorText(err, tToast, t('toasts.updateError')));
+      }
     } finally {
       setIsSaving(false);
     }
   };
+
+  // Bandeau d'erreur de la page (photo, documents, export, Premium…) : ramené à l'écran quand il
+  // apparaît, sinon il restait en haut, hors de vue de l'action qui l'a provoqué.
+  useEffect(() => {
+    if (error) focusFirstError(pageErrorRef.current?.parentElement ?? null);
+  }, [error]);
 
   const processProfilePictureUpload = async (file: File) => {
     setIsUploadingImage(true);
@@ -426,6 +470,7 @@ export default function ProfilePage() {
     if (!premiumPaymentData) return;
     setIsPremiumLoading(true);
     setError(null);
+    setPremiumErrorField(null);
     try {
       const result = await declareMobileMoney({
         paymentId: premiumPaymentData.paymentId,
@@ -446,6 +491,7 @@ export default function ProfilePage() {
       setPremiumStep('SUCCESS');
     } catch (err: unknown) {
       setError(apiErrorText(err, tToast, t('toasts.mobilePaymentError')));
+      setPremiumErrorField(paymentErrorField(err));
     } finally {
       setIsPremiumLoading(false);
     }
@@ -557,7 +603,7 @@ export default function ProfilePage() {
         </div>
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 text-red-700 dark:text-red-400 p-4 mb-6 rounded-r-lg shadow-md" role="alert">
+          <div ref={pageErrorRef} data-form-alert="" className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 text-red-700 dark:text-red-400 p-4 mb-6 rounded-r-lg shadow-md" role="alert">
             <div className="flex items-center gap-3">
               <XCircle className="w-5 h-5 flex-shrink-0" />
               <div>
@@ -1008,7 +1054,7 @@ export default function ProfilePage() {
 
                 </div>
               ) : (
-                <form className="space-y-6 mt-10" onSubmit={(e) => { e.preventDefault(); handleSaveChanges(); }}>
+                <form ref={profileFormRef} noValidate className="space-y-6 mt-10" onSubmit={(e) => { e.preventDefault(); handleSaveChanges(); }}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                       <label htmlFor="firstName" className="block text-sm font-medium text-foreground mb-2">
@@ -1021,9 +1067,11 @@ export default function ProfilePage() {
                         required
                         value={editFormData.firstName}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                        {...profileFieldProps('firstName')}
+                      className={cn("w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all", profileErrors.firstName && "border-destructive focus:ring-destructive")}
                         placeholder={t('form.firstNamePlaceholder')}
                       />
+                    <FieldError fieldId="firstName" message={profileErrors.firstName} />
                     </div>
 
                     <div>
@@ -1037,9 +1085,11 @@ export default function ProfilePage() {
                         required
                         value={editFormData.lastName}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                        {...profileFieldProps('lastName')}
+                      className={cn("w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all", profileErrors.lastName && "border-destructive focus:ring-destructive")}
                         placeholder={t('form.lastNamePlaceholder')}
                       />
+                    <FieldError fieldId="lastName" message={profileErrors.lastName} />
                     </div>
                   </div>
 
@@ -1054,9 +1104,11 @@ export default function ProfilePage() {
                       required
                       value={editFormData.email}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                      {...profileFieldProps('email')}
+                      className={cn("w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all", profileErrors.email && "border-destructive focus:ring-destructive")}
                       placeholder={t('form.emailPlaceholder')}
                     />
+                    <FieldError fieldId="email" message={profileErrors.email} />
                   </div>
 
                   <div>
@@ -1071,8 +1123,10 @@ export default function ProfilePage() {
                       placeholder="Ex: +257 79 12 34 56"
                       value={editFormData.phoneNumber}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                      {...profileFieldProps('phoneNumber')}
+                      className={cn("w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all", profileErrors.phoneNumber && "border-destructive focus:ring-destructive")}
                     />
+                    <FieldError fieldId="phoneNumber" message={profileErrors.phoneNumber} />
                     <p className="mt-2 text-xs text-muted-foreground">
                       {t('form.phoneHelp')}
                     </p>
@@ -1089,9 +1143,11 @@ export default function ProfilePage() {
                       maxLength={MAX_BIO_LENGTH}
                       value={editFormData.bio}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
+                      {...profileFieldProps('bio')}
+                      className={cn("w-full px-4 py-3 border border-border rounded-lg shadow-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none", profileErrors.bio && "border-destructive focus:ring-destructive")}
                       placeholder={t('form.bioPlaceholder')}
                     />
+                    <FieldError fieldId="bio" message={profileErrors.bio} />
                     <div className="mt-2 flex items-center justify-between">
                       <p className="text-xs text-muted-foreground">
                         {t('bioHelp')}
@@ -1101,6 +1157,8 @@ export default function ProfilePage() {
                       </p>
                     </div>
                   </div>
+
+                  <FormAlert message={profileFormError} />
 
                   <div className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-border">
                     <Button type="submit" disabled={isSaving} className="flex-1">
@@ -1238,6 +1296,7 @@ export default function ProfilePage() {
           currency={premiumPaymentData.currency}
           isLoading={isPremiumLoading}
           errorMessage={error}
+          errorField={premiumErrorField}
           onLocalPaymentSubmit={handlePremiumLocalPayment}
           onStripePaymentSubmit={handlePremiumStripePayment}
           paymentId={premiumPaymentData.paymentId}

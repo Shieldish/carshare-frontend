@@ -10,6 +10,9 @@ import { Booking } from '@/types/booking';
 import { Loader2, AlertCircle, ArrowLeft, CalendarPlus, Trash2, CheckCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslations } from 'next-intl';
+import { FieldError, FormAlert } from '@/app/components/ui';
+import { useFieldErrors } from '@/lib/formErrors';
+import { cn } from '@/lib/cn';
 
 // Internal component using client hooks
 function AvailabilityPageContent() {
@@ -30,7 +33,8 @@ function AvailabilityPageContent() {
     const [selectedDates, setSelectedDates] = useState<Date | [Date, Date] | null>(null);
     const [reason, setReason] = useState('');
     const [isAddingBlock, setIsAddingBlock] = useState(false);
-    const [addBlockError, setAddBlockError] = useState<string | null>(null);
+    const { errors: blockErrors, formError: blockFormError, showErrors: showBlockErrors, showFormError: showBlockFormError,
+        clearError: clearBlockError, resetErrors: resetBlockErrors, formRef: blockFormRef } = useFieldErrors<'period'>();
 
     // react-calendar reports a same-day re-click as a zero-length [A, A] range
     // (not null) — treat that as "cancel selection" instead of a 1-day range.
@@ -47,6 +51,7 @@ function AvailabilityPageContent() {
             return;
         }
         setSelectedDates(value as Date | [Date, Date] | null);
+        if (Array.isArray(value)) clearBlockError('period');
     };
 
     // Helper function to convert Date range to LocalDateTime strings
@@ -104,19 +109,21 @@ function AvailabilityPageContent() {
         }
     }, [vehicleIdNum, isAuthLoading, user, reloadKey, router, vehicleId, t]);
 
-    const handleAddBlockedPeriod = async () => {
+    const handleAddBlockedPeriod = async (e: React.FormEvent) => {
+        e.preventDefault();
+        resetBlockErrors();
+        // Avant : bouton grisé tant qu'aucune période n'était choisie, sans dire pourquoi.
         if (!selectedDates || !Array.isArray(selectedDates)) {
-            setAddBlockError(t('errors.selectPeriod'));
+            showBlockErrors({ period: t('errors.selectPeriod') });
             return;
         }
 
         const formattedDates = formatRangeToISO(selectedDates);
         if (!formattedDates) {
-            setAddBlockError(t('errors.invalidDates'));
+            showBlockErrors({ period: t('errors.invalidDates') });
             return;
         }
 
-        setAddBlockError(null);
         setIsAddingBlock(true);
 
         const blockData: CreateBlockedPeriodData = {
@@ -132,7 +139,10 @@ function AvailabilityPageContent() {
             setReason('');
         } catch (err: unknown) {
             console.error("Error adding blocked period:", err);
-            setAddBlockError(err instanceof Error ? err.message : t('errors.addError'));
+            // 400 = dates refusées (fin avant début, période passée) : erreur sous la période.
+            const message = err instanceof Error ? err.message : t('errors.addError');
+            if (err instanceof ApiError && err.status === 400) showBlockErrors({ period: message });
+            else showBlockFormError(message);
         } finally {
             setIsAddingBlock(false);
         }
@@ -252,26 +262,21 @@ function AvailabilityPageContent() {
                     {/* Add/List Blocked Periods */}
                     <div className="space-y-6">
                         {/* Add Block Form */}
-                        <div className="bg-card p-6 rounded-lg shadow-md border border-border">
+                        <form ref={blockFormRef} onSubmit={handleAddBlockedPeriod} noValidate className="bg-card p-6 rounded-lg shadow-md border border-border">
                             <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center">
                                 <CalendarPlus className="w-5 h-5 mr-2 text-primary" />
                                 {t('blockFormTitle')}
                             </h2>
-                            {addBlockError && (
-                                <div className="bg-red-100 text-red-700 px-3 py-2 rounded text-sm mb-3 flex items-start" role="alert">
-                                    <AlertCircle className="w-4 h-4 mr-1.5 mt-0.5 flex-shrink-0" />
-                                    <span>{addBlockError}</span>
-                                </div>
-                            )}
                             <div className="mb-3">
                                 <label className="block text-sm font-medium text-muted-foreground mb-1">
                                     {t('selectedPeriodLabel')}
                                 </label>
                                 {/* Un simple bloc plutôt qu'un champ en lecture seule : le texte d'un
                                     input ne passe jamais à la ligne et se faisait couper sur mobile. */}
-                                <p className="w-full px-3 py-1.5 border border-border bg-muted rounded-md text-sm text-foreground">
+                                <p className={cn('w-full px-3 py-1.5 border border-border bg-muted rounded-md text-sm text-foreground', blockErrors.period && 'border-destructive')}>
                                     {selectedRangeText}
                                 </p>
+                                <FieldError fieldId="blocked-period" message={blockErrors.period} />
                             </div>
                             <div className="mb-4">
                                 <label htmlFor="reason" className="block text-sm font-medium text-muted-foreground mb-1">
@@ -286,15 +291,16 @@ function AvailabilityPageContent() {
                                     className="w-full px-3 py-1.5 border border-border bg-background rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                                 />
                             </div>
+                            <FormAlert message={blockFormError} className="mb-3" />
                             <button
-                                onClick={handleAddBlockedPeriod}
-                                disabled={isAddingBlock || !selectedDates || !Array.isArray(selectedDates)}
+                                type="submit"
+                                disabled={isAddingBlock}
                                 className="w-full flex items-center justify-center py-2 px-4 bg-primary text-primary-foreground rounded-md font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 {isAddingBlock ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle className="w-4 h-4 mr-2" />}
                                 {isAddingBlock ? t('blocking') : t('blockButton')}
                             </button>
-                        </div>
+                        </form>
 
                         {/* List Blocked Periods */}
                         <div className="bg-card p-6 rounded-lg shadow-md border border-border">

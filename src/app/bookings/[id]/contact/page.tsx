@@ -6,8 +6,10 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
+import { declareMobileMoney, paymentErrorField, type DeclaredProvider, type PaymentErrorField } from '@/lib/payments';
 import type { BookingStatus } from '@/types/booking';
-import PhoneInputModal from '@/app/bookings/my-bookings/PhoneInputModal';
+import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
 import { MessageCircle, Phone, ArrowLeft, Clock, CheckCircle, AlertCircle, Building2, Shield, Circle, Info, CreditCard, Smartphone } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/app/components/ui';
@@ -58,6 +60,9 @@ export default function BookingContactPage({ params }: ContactPageProps) {
 
   // Nouveaux états pour le Mobile Money
   const [showMobileModal, setShowMobileModal] = useState(false);
+  const tToast = useTranslations('toast.errors');
+  const [mobileError, setMobileError] = useState<string | null>(null);
+  const [mobileErrorField, setMobileErrorField] = useState<PaymentErrorField | null>(null);
   const [isProcessingMobile, setIsProcessingMobile] = useState(false);
 
   // État pour gérer l'erreur d'image
@@ -125,22 +130,30 @@ export default function BookingContactPage({ params }: ContactPageProps) {
     }
   };
 
-  const handleMobilePayment = async (phoneNumber: string, transactionRef: string) => {
+  // Même déclaration que « Mes réservations » : moyen choisi (Lumicash, EcoCash, virement), numéro
+  // qui a payé et code reçu par SMS ; le paiement passe ensuite « en vérification ».
+  const handleMobilePayment = async (provider: string, phoneNumber: string, transactionRef: string) => {
     if (!booking) return;
     setIsProcessingMobile(true);
+    setMobileError(null);
+    setMobileErrorField(null);
     try {
-      await apiClient.performMobileMoneyPayment(booking.id, phoneNumber, transactionRef);
+      await declareMobileMoney({
+        bookingId: booking.id,
+        provider: provider as DeclaredProvider,
+        phoneNumber,
+        transactionReference: transactionRef,
+      });
       setShowMobileModal(false);
 
       // Rafraîchir les données pour voir le nouveau statut
-      // ✅ UTILISATION DE bookingId
       const refreshedData = await apiClient.get(`/api/bookings/${bookingId}`);
       setBooking(refreshedData);
 
       toast.success(t('errors.mobilePaymentSuccessAlert'));
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : t('errors.mobilePaymentDeclareError');
-      toast.error(errorMessage);
+      setMobileError(apiErrorText(err, tToast, t('errors.mobilePaymentDeclareError')));
+      setMobileErrorField(paymentErrorField(err));
     } finally {
       setIsProcessingMobile(false);
     }
@@ -555,12 +568,17 @@ export default function BookingContactPage({ params }: ContactPageProps) {
       </div>
       
       {/* MODALE MOBILE MONEY INTÉGRÉE */}
-      <PhoneInputModal 
+      <UnifiedPaymentModal
         isOpen={showMobileModal}
-        onClose={() => setShowMobileModal(false)}
-        onSubmit={handleMobilePayment}
-        isLoading={isProcessingMobile}
+        onClose={() => { setShowMobileModal(false); setMobileError(null); setMobileErrorField(null); }}
         amount={booking.totalPrice}
+        currency="FBu"
+        isLoading={isProcessingMobile || isPaymentLoading}
+        errorMessage={mobileError}
+        errorField={mobileErrorField}
+        onLocalPaymentSubmit={handleMobilePayment}
+        onStripePaymentSubmit={handleOnlinePayment}
+        paymentId={booking.payment?.id}
       />
     </div>
   );

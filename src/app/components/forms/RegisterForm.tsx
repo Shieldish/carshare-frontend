@@ -7,19 +7,24 @@ import { apiClient } from '@/lib/apiClient';
 import { Eye, EyeOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
-import { Input, Label, Button } from '@/app/components/ui';
+import { useFieldErrors, serverErrorField, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
+import { Input, Label, Button, FieldError, FormAlert } from '@/app/components/ui';
 
 interface RegisterFormProps {
   redirectTo?: string;
 }
 
+const FIELDS = ['firstName', 'lastName', 'email', 'password', 'confirmPassword', 'phoneNumber'] as const;
+type Field = (typeof FIELDS)[number];
+
 export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
   const t = useTranslations('auth.register');
   const tToast = useTranslations('toast.errors');
+  const tf = useTranslations('forms.errors');
   const router = useRouter();
 
   // --- ÉTATS DU COMPOSANT ---
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<Field, string>>({
     firstName: '',
     lastName: '',
     email: '',
@@ -28,39 +33,53 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
     phoneNumber: '',
   });
 
-  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } = useFieldErrors<Field>();
+
   // Un seul état pour l'œil du mot de passe principal
   const [showPassword, setShowPassword] = useState(false);
 
   // --- GESTION DES CHANGEMENTS ---
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    clearError(e.target.name as Field);
+  };
+
+  // Mêmes règles que le serveur (RegisterRequest), toutes signalées d'un coup.
+  const validate = (): FieldErrors<Field> => {
+    const found: FieldErrors<Field> = {};
+    if (isBlank(formData.firstName)) found.firstName = tf('required');
+    if (isBlank(formData.lastName)) found.lastName = tf('required');
+    if (isBlank(formData.email)) found.email = tf('required');
+    else if (!isEmail(formData.email)) found.email = tf('email');
+    if (!formData.password) found.password = tf('required');
+    else if (formData.password.length < 6) found.password = tf('minLength', { min: 6 });
+    if (!formData.confirmPassword) found.confirmPassword = tf('required');
+    else if (formData.password !== formData.confirmPassword) found.confirmPassword = t('passwordMismatch');
+    if (isBlank(formData.phoneNumber)) found.phoneNumber = tf('required');
+    else if (!isPhone(formData.phoneNumber)) found.phoneNumber = tf('phone');
+    return found;
   };
 
   // --- SOUMISSION DU FORMULAIRE ---
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null);
-
-    // Vérification de la correspondance des mots de passe
-    if (formData.password !== formData.confirmPassword) {
-      setError(t('passwordMismatch'));
+    resetErrors();
+    const found = validate();
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
       return;
     }
 
     setIsLoading(true);
 
     try {
-      // ✅ CORRECTION : Création explicite de l'objet à envoyer, 
-      // ce qui évite de créer une variable "confirmPassword" ou "_" non utilisée.
       const dataToSend = {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim(),
         password: formData.password,
-        phoneNumber: formData.phoneNumber,
+        phoneNumber: formData.phoneNumber.trim(),
       };
 
       await apiClient.post('/api/auth/register', dataToSend);
@@ -69,20 +88,20 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
       router.push(`/login${loginRedirect}`);
 
     } catch (err: unknown) {
-      setError(tToast(getApiErrorMessageKey(err)));
+      const field = serverErrorField(err, FIELDS, { EMAIL_ALREADY_EXISTS: 'email' });
+      const key = getApiErrorMessageKey(err);
+      if (field) {
+        showErrors({ [field]: key === 'generic' || key === 'validationError' ? tf('invalid') : tToast(key) });
+      } else {
+        showFormError(tToast(key));
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      {error && (
-        <div className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-small" role="alert">
-          <span>{error}</span>
-        </div>
-      )}
-
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Champs Prénom, Nom */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -96,7 +115,10 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
             required
             value={formData.firstName}
             onChange={handleChange}
+            invalid={!!errors.firstName}
+            {...fieldProps('firstName')}
           />
+          <FieldError fieldId="firstName" message={errors.firstName} />
         </div>
         <div>
           <Label htmlFor="lastName">
@@ -109,7 +131,10 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
             required
             value={formData.lastName}
             onChange={handleChange}
+            invalid={!!errors.lastName}
+            {...fieldProps('lastName')}
           />
+          <FieldError fieldId="lastName" message={errors.lastName} />
         </div>
       </div>
 
@@ -124,7 +149,10 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
           required
           value={formData.email}
           onChange={handleChange}
+          invalid={!!errors.email}
+          {...fieldProps('email')}
         />
+        <FieldError fieldId="email" message={errors.email} />
       </div>
 
       {/* Champ Mot de passe avec notre propre œil */}
@@ -142,6 +170,8 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
             className="pr-10 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden"
             value={formData.password}
             onChange={handleChange}
+            invalid={!!errors.password}
+            {...fieldProps('password')}
           />
           <button
             type="button"
@@ -157,6 +187,7 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
             )}
           </button>
         </div>
+        <FieldError fieldId="password" message={errors.password} />
       </div>
 
       {/* Champ Confirmation Mot de passe (SANS ŒIL) */}
@@ -173,7 +204,10 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
           className="[&::-ms-reveal]:hidden [&::-ms-clear]:hidden"
           value={formData.confirmPassword}
           onChange={handleChange}
+          invalid={!!errors.confirmPassword}
+          {...fieldProps('confirmPassword')}
         />
+        <FieldError fieldId="confirmPassword" message={errors.confirmPassword} />
       </div>
 
       <div>
@@ -188,7 +222,10 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
           placeholder="Ex: +257 79 12 34 56"
           value={formData.phoneNumber}
           onChange={handleChange}
+          invalid={!!errors.phoneNumber}
+          {...fieldProps('phoneNumber')}
         />
+        <FieldError fieldId="phoneNumber" message={errors.phoneNumber} />
         <p className="mt-1.5 text-micro text-muted-foreground">
           {t('phoneHelp')}
         </p>
@@ -199,6 +236,8 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
           {t('companyLink')}
         </Link>
       </div>
+
+      <FormAlert message={formError} />
 
       <Button type="submit" disabled={isLoading} size="lg" className="w-full">
         {isLoading ? t('submitting') : t('submitButton')}

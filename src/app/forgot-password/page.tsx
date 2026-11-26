@@ -5,7 +5,8 @@ import { apiClient } from '@/lib/apiClient';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
-import { Input, Label, Button, Card } from '@/app/components/ui';
+import { Input, Label, Button, Card, FieldError, FormAlert } from '@/app/components/ui';
+import { useFieldErrors, isBlank, isEmail } from '@/lib/formErrors';
 
 export default function ForgotPasswordPage() {
   const t = useTranslations('auth.forgotPassword');
@@ -13,21 +14,26 @@ export default function ForgotPasswordPage() {
   const locale = useLocale();
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const tf = useTranslations('forms.errors');
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } = useFieldErrors<'email'>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setMessage('');
-    setError('');
+    resetErrors();
+    if (isBlank(email) || !isEmail(email)) {
+      showErrors({ email: isBlank(email) ? tf('required') : tf('email') });
+      return;
+    }
+    setIsLoading(true);
 
     try {
-      await apiClient.forgotPassword(email, locale);
+      await apiClient.forgotPassword(email.trim(), locale);
       setMessage(t('successMessage'));
       setEmail(''); // On vide le champ
     } catch (err: unknown) {
-      setError(tToast(getApiErrorMessageKey(err)));
+      showFormError(tToast(getApiErrorMessageKey(err)));
     } finally {
       setIsLoading(false);
     }
@@ -45,18 +51,12 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
 
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+        <form ref={formRef} className="mt-8 space-y-6" onSubmit={handleSubmit} noValidate>
           {message && (
             <div className="p-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800 rounded-md text-small">
               {message}
             </div>
           )}
-          {error && (
-            <div className="p-4 bg-destructive/10 text-destructive border border-destructive/30 rounded-md text-small">
-              {error}
-            </div>
-          )}
-
           <div>
             <Label htmlFor="email" className="sr-only">{t('emailLabel')}</Label>
             <Input
@@ -66,9 +66,14 @@ export default function ForgotPasswordPage() {
               required
               placeholder={t('emailPlaceholder')}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); clearError('email'); }}
+              invalid={!!errors.email}
+              {...fieldProps('email')}
             />
+            <FieldError fieldId="email" message={errors.email} />
           </div>
+
+          <FormAlert message={formError} />
 
           <Button type="submit" disabled={isLoading} size="lg" className="w-full">
             {isLoading ? t('submitting') : t('submitButton')}

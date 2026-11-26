@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
-import PhoneInputModal from '@/app/bookings/my-bookings/PhoneInputModal';
 import ConfirmDeleteModal from '@/app/bookings/my-bookings/ConfirmDeleteModal';
 import LeaveReviewModal from '@/app/bookings/my-bookings/LeaveReviewModal';
 import { StarRating } from '@/app/components/reviews/VehicleReviews';
@@ -81,10 +80,8 @@ function BookingCard({
 
   const imageUrl = getPrimaryImageUrl(vehicle);
 
-  // Plus de paiement direct ici (voir BookingMoneyPanel) : l'ancienne modale reste inactive.
-  const isLoading = false;
+  // Paiement : voir BookingMoneyPanel (l'ancienne fenêtre au numéro écrit en dur a été retirée).
   const [error, setError] = useState('');
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -430,13 +427,7 @@ function BookingCard({
         </div>
       </div>
 
-      <PhoneInputModal
-        isOpen={showPaymentModal}
-        onClose={() => setShowPaymentModal(false)}
-        onSubmit={() => {}}
-        isLoading={isLoading}
-        amount={totalPrice}
-      />
+
 
       <ConfirmDeleteModal
         isOpen={showDeleteModal}

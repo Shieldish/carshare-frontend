@@ -321,7 +321,8 @@
       "complaintResponseRequired": "Jibu haliwezi kuwa tupu.",
       "payoutAlreadyPaid": "Malipo haya kwa mmiliki yameshafanywa.",
       "refundAlreadyCompleted": "Marejesho haya yameshafanywa.",
-      "settlementAlreadyClosed": "Pesa ya uhifadhi huu imeshagawanywa au kurejeshwa."
+      "settlementAlreadyClosed": "Pesa ya uhifadhi huu imeshagawanywa au kurejeshwa.",
+      "invalidValidationCode": "Msimbo si sahihi: muulize mpangaji tarakimu 4 zinazoonyeshwa kwenye uhifadhi wake."
     }
   },
   "dashboardOwner": {
@@ -526,7 +527,8 @@
       "deleting": "Inafuta...",
       "genericError": "Hitilafu wakati wa kufuta akaunti.",
       "point4": "Risiti zako na historia ya malipo yako zinahifadhiwa kwa miaka 10, kama sheria inavyotaka; akaunti zako za kupokea malipo zinafutwa.",
-      "moneyPending": "Akaunti yako bado haiwezi kufutwa: kuna pesa inayoshughulikiwa kwa ajili yako (malipo kwa mmiliki, kurejeshewa pesa, uhifadhi uliolipiwa au malipo yanayokaguliwa). Utaweza kuifuta shughuli hizi zikikamilika."
+      "moneyPending": "Akaunti yako bado haiwezi kufutwa: kuna pesa inayoshughulikiwa kwa ajili yako (malipo kwa mmiliki, kurejeshewa pesa, uhifadhi uliolipiwa au malipo yanayokaguliwa). Utaweza kuifuta shughuli hizi zikikamilika.",
+      "emailMismatch": "Anwani uliyoandika hailingani na {email}."
     },
     "roleLabel": "Wadhifa",
     "takePhotoTitle": "Piga picha",
@@ -2639,6 +2641,31 @@
       "protection": "BudaxDrive inashikilia pesa zako hadi mwisho wa ukodishaji na hapo ndipo humlipa mwenye gari. Ukighairi, unarejeshewa kulingana na masharti yetu, kupitia njia iliyolipa.",
       "exchangeNote": "Malipo kwa fedha za kigeni yanabadilishwa kwa kiwango rasmi. Una swali?",
       "contact": "Wasiliana nasi"
+    }
+  },
+  "forms": {
+    "errors": {
+      "required": "Sehemu hii inahitajika.",
+      "email": "Barua pepe si sahihi.",
+      "minLength": "Angalau herufi {min}.",
+      "maxLength": "Zisizidi herufi {max}.",
+      "lengthRange": "Kati ya herufi {min} na {max}.",
+      "passwordMismatch": "Nywila mbili hazilingani.",
+      "phone": "Namba ya simu si sahihi (tarakimu 8 hadi 15).",
+      "positiveNumber": "Weka namba kubwa kuliko 0.",
+      "notNegative": "Namba hii haiwezi kuwa hasi.",
+      "numberRange": "Weka namba kati ya {min} na {max}.",
+      "datePast": "Tarehe hii imeshapita.",
+      "dateFuture": "Tarehe hii haiwezi kuwa ya baadaye.",
+      "endAfterStart": "Mwisho lazima uwe baada ya mwanzo.",
+      "invalid": "Thamani hii si sahihi.",
+      "fileRequired": "Ongeza hati hii.",
+      "photoRequired": "Ongeza angalau picha moja.",
+      "choiceRequired": "Fanya chaguo.",
+      "mustAccept": "Weka alama kwenye kisanduku hiki ili kuendelea.",
+      "pinLength": "Weka tarakimu {length} za msimbo.",
+      "gpsRequired": "Mahali pa GPS panahitajika: ruhusu eneo kisha ujaribu tena.",
+      "ratingRequired": "Chagua alama kutoka nyota 1 hadi 5."
     }
   }
 }

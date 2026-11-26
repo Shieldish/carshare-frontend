@@ -6,7 +6,8 @@ import { apiClient } from '@/lib/apiClient';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
-import { Input, Label, Button, Card } from '@/app/components/ui';
+import { Input, Label, Button, Card, FieldError, FormAlert } from '@/app/components/ui';
+import { useFieldErrors, serverErrorField, type FieldErrors } from '@/lib/formErrors';
 
 function ResetPasswordForm() {
   const t = useTranslations('auth.resetPassword');
@@ -18,26 +19,32 @@ function ResetPasswordForm() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const tf = useTranslations('forms.errors');
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } =
+    useFieldErrors<'newPassword' | 'confirmPassword'>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setMessage('');
-    setError('');
+    resetErrors();
 
-    if (newPassword !== confirmPassword) {
-      setError(t('passwordMismatch'));
-      setIsLoading(false);
+    // 6 caractères au moins, comme à l'inscription : sinon la connexion refuserait ce mot de passe.
+    const found: FieldErrors<'newPassword' | 'confirmPassword'> = {};
+    if (!newPassword) found.newPassword = tf('required');
+    else if (newPassword.length < 6) found.newPassword = tf('minLength', { min: 6 });
+    if (!confirmPassword) found.confirmPassword = tf('required');
+    else if (newPassword !== confirmPassword) found.confirmPassword = t('passwordMismatch');
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
       return;
     }
 
     if (!token) {
-      setError(t('missingToken'));
-      setIsLoading(false);
+      showFormError(t('missingToken'));
       return;
     }
+    setIsLoading(true);
 
     try {
       await apiClient.resetPassword(token, newPassword);
@@ -47,8 +54,12 @@ function ResetPasswordForm() {
         router.push('/login');
       }, 3000);
     } catch (err: unknown) {
+      if (serverErrorField(err, ['newPassword'] as const, { PASSWORD_TOO_SHORT: 'newPassword' })) {
+        showErrors({ newPassword: tf('minLength', { min: 6 }) });
+        return;
+      }
       const key = getApiErrorMessageKey(err);
-      setError(key === 'generic' ? tToast('expiredOrError') : tToast(key));
+      showFormError(key === 'generic' ? tToast('expiredOrError') : tToast(key));
     } finally {
       setIsLoading(false);
     }
@@ -62,18 +73,12 @@ function ResetPasswordForm() {
         </h2>
       </div>
 
-      <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+      <form ref={formRef} className="mt-8 space-y-6" onSubmit={handleSubmit} noValidate>
         {message && (
           <div className="p-4 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800 rounded-md text-small">
             {message}
           </div>
         )}
-        {error && (
-          <div className="p-4 bg-destructive/10 text-destructive border border-destructive/30 rounded-md text-small">
-            {error}
-          </div>
-        )}
-
         <div className="space-y-4">
           <div>
             <Label htmlFor="new-password" className="sr-only">{t('newPasswordLabel')}</Label>
@@ -84,8 +89,11 @@ function ResetPasswordForm() {
               required
               placeholder={t('newPasswordPlaceholder')}
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={(e) => { setNewPassword(e.target.value); clearError('newPassword'); }}
+              invalid={!!errors.newPassword}
+              {...fieldProps('newPassword', 'new-password')}
             />
+            <FieldError fieldId="new-password" message={errors.newPassword} />
           </div>
           <div>
             <Label htmlFor="confirm-password" className="sr-only">{t('confirmPasswordLabel')}</Label>
@@ -96,10 +104,15 @@ function ResetPasswordForm() {
               required
               placeholder={t('confirmPasswordPlaceholder')}
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => { setConfirmPassword(e.target.value); clearError('confirmPassword'); }}
+              invalid={!!errors.confirmPassword}
+              {...fieldProps('confirmPassword', 'confirm-password')}
             />
+            <FieldError fieldId="confirm-password" message={errors.confirmPassword} />
           </div>
         </div>
+
+        <FormAlert message={formError} />
 
         <Button type="submit" disabled={isLoading || !token} size="lg" className="w-full">
           {isLoading ? t('submitting') : t('submitButton')}

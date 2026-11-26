@@ -17,6 +17,8 @@ import {
   type DeclaredProvider,
   type PaymentDetails,
   type Refund,
+  type PaymentErrorField,
+  paymentErrorField,
 } from '@/lib/payments';
 
 type Props = {
@@ -40,6 +42,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
   const [details, setDetails] = useState<PaymentDetails | null>(null);
   const [isPaying, setIsPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [payErrorField, setPayErrorField] = useState<PaymentErrorField | null>(null);
   const [preview, setPreview] = useState<CancellationQuote | null>(null);
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -52,6 +55,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
 
   const openPayment = async () => {
     setPayError(null);
+    setPayErrorField(null);
     setShowPay(true);
     if (payment) {
       // Motif d'un éventuel refus précédent, pour que le client corrige son code.
@@ -62,13 +66,14 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
   const handleDeclare = async (provider: string, phoneNumber: string, code: string) => {
     setIsPaying(true);
     setPayError(null);
+    setPayErrorField(null);
     try {
       const result = await declareMobileMoney({ bookingId, provider: provider as DeclaredProvider, phoneNumber, transactionReference: code });
       setShowPay(false);
       toast.success(result.status === 'PROCESSING' ? t('declaredUnderReview') : t('paymentValidated'), { duration: 6000 });
       onChanged();
     } catch (error) {
-      setPayError(apiErrorText(error, tToast, t('genericError')));
+      setPayError(apiErrorText(error, tToast, t('genericError'))); setPayErrorField(paymentErrorField(error));
     } finally {
       setIsPaying(false);
     }
@@ -77,6 +82,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
   const handleCard = async () => {
     setIsPaying(true);
     setPayError(null);
+    setPayErrorField(null);
     try {
       const response = await apiClient.post(`/api/payments/booking/${bookingId}/initiate-online-payment`, {});
       if (response?.redirectUrl) {
@@ -86,7 +92,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
       }
       throw new Error(t('genericError'));
     } catch (error) {
-      setPayError(apiErrorText(error, tToast, t('genericError')));
+      setPayError(apiErrorText(error, tToast, t('genericError'))); setPayErrorField(paymentErrorField(error));
       setIsPaying(false);
     }
   };
@@ -189,6 +195,7 @@ export default function BookingMoneyPanel({ bookingId, bookingStatus, payment, t
         currency="FBu"
         isLoading={isPaying}
         errorMessage={payError}
+        errorField={payErrorField}
         onLocalPaymentSubmit={handleDeclare}
         onStripePaymentSubmit={handleCard}
         paymentId={payment?.id ?? null}

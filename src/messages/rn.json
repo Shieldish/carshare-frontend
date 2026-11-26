@@ -321,7 +321,8 @@
       "complaintResponseRequired": "Inyishu ntishobora kuba ubusa.",
       "payoutAlreadyPaid": "Uku kwishurwa kwamaze gukorwa.",
       "refundAlreadyCompleted": "Uku gusubizwa kwamaze gukorwa.",
-      "settlementAlreadyClosed": "Amafaranga y'iri pangwa yamaze kugaburwa canke gusubizwa."
+      "settlementAlreadyClosed": "Amafaranga y'iri pangwa yamaze kugaburwa canke gusubizwa.",
+      "invalidValidationCode": "Kode si yo: saba ukodesha ibiharuro 4 vyerekanwa mw'ipangwa ryiwe."
     }
   },
   "dashboardOwner": {
@@ -526,7 +527,8 @@
       "deleting": "Birimwo gusibwa...",
       "genericError": "Ikosa mu gusiba konti.",
       "point4": "Inyemezamwishu zawe n'akahise k'ukwishura kwawe bibikwa imyaka 10, nk'uko itegeko ribisaba; konti zawe zo kwakirirako amafaranga zirasibwa.",
-      "moneyPending": "Konti yawe ntirashobora gusibwa: hari amafaranga ariko arakorerwa ku bwawe (ukwishurwa kw'umutunzi, ugusubizwa, ipangwa ryishuwe canke ukwishura kuriko gusuzumwa). Uzoshobora kuyisiba ivyo bikorwa birangiye."
+      "moneyPending": "Konti yawe ntirashobora gusibwa: hari amafaranga ariko arakorerwa ku bwawe (ukwishurwa kw'umutunzi, ugusubizwa, ipangwa ryishuwe canke ukwishura kuriko gusuzumwa). Uzoshobora kuyisiba ivyo bikorwa birangiye.",
+      "emailMismatch": "Aderesi wanditse ntihuye na {email}."
     },
     "roleLabel": "Uruhara",
     "takePhotoTitle": "Fata ifoto",
@@ -2639,6 +2641,31 @@
       "protection": "BudaxDrive ibika amafaranga yawe gushika ikodeshwa rirangiye, hanyuma ikabona kwishura nyen'imodoka. Uhagaritse, urasubizwa nk'uko amategeko yacu abivuga, biciye ku buryo bwishuye.",
       "exchangeNote": "Ukwishura mu mafaranga y'amahanga guhindurwa ku giciro c'ileta. Hari ico wibaza?",
       "contact": "Twandikire"
+    }
+  },
+  "forms": {
+    "errors": {
+      "required": "Iki kibanza kirakenewe.",
+      "email": "Imeyili ntiyemewe.",
+      "minLength": "Nibura indome {min}.",
+      "maxLength": "Ntirenze indome {max}.",
+      "lengthRange": "Hagati y'indome {min} na {max}.",
+      "passwordMismatch": "Amajambo y'ibanga abiri ntahuye.",
+      "phone": "Inomero ya terefone ntiyemewe (ibiharuro 8 gushika 15).",
+      "positiveNumber": "Andika igiharuro kiruta 0.",
+      "notNegative": "Iki giharuro ntigishobora kuba munsi ya 0.",
+      "numberRange": "Andika igiharuro kiri hagati ya {min} na {max}.",
+      "datePast": "Iyi tarike yararenganye.",
+      "dateFuture": "Iyi tarike ntishobora kuba iy'ejo hazoza.",
+      "endAfterStart": "Iherezo ritegerezwa kuba inyuma y'intango.",
+      "invalid": "Iki ntikemewe.",
+      "fileRequired": "Shiramwo iki cemezo.",
+      "photoRequired": "Shiramwo nibura ifoto imwe.",
+      "choiceRequired": "Hitamwo.",
+      "mustAccept": "Shira akamenyetso muri aka gasanduku kugira ubandanye.",
+      "pinLength": "Andika ibiharuro {length} vya kode.",
+      "gpsRequired": "Ikibanza ca GPS kirakenewe: emera ukumenya aho uri hanyuma usubire ugerageze.",
+      "ratingRequired": "Hitamwo amanota kuva ku nyenyeri 1 gushika 5."
     }
   }
 }

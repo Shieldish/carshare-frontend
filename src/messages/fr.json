@@ -319,7 +319,8 @@
       "complaintResponseRequired": "La réponse ne peut pas être vide.",
       "payoutAlreadyPaid": "Ce versement a déjà été effectué.",
       "refundAlreadyCompleted": "Ce remboursement a déjà été effectué.",
-      "settlementAlreadyClosed": "L'argent de cette réservation a déjà été réparti ou remboursé."
+      "settlementAlreadyClosed": "L'argent de cette réservation a déjà été réparti ou remboursé.",
+      "invalidValidationCode": "Code incorrect : demandez au locataire les 4 chiffres affichés dans sa réservation."
     }
   },
   "dashboardOwner": {
@@ -524,7 +525,8 @@
       "deleting": "Suppression...",
       "genericError": "Erreur lors de la suppression du compte.",
       "point4": "Vos reçus et l'historique de vos paiements sont conservés 10 ans, comme l'exige la loi ; vos comptes de versement sont effacés.",
-      "moneyPending": "Votre compte ne peut pas encore être supprimé : de l'argent est en cours pour vous (versement, remboursement, réservation payée ou paiement en vérification). Vous pourrez le supprimer une fois ces opérations terminées."
+      "moneyPending": "Votre compte ne peut pas encore être supprimé : de l'argent est en cours pour vous (versement, remboursement, réservation payée ou paiement en vérification). Vous pourrez le supprimer une fois ces opérations terminées.",
+      "emailMismatch": "L'adresse saisie ne correspond pas à {email}."
     },
     "roleLabel": "Rôle",
     "takePhotoTitle": "Prendre une photo",
@@ -2637,6 +2639,31 @@
       "protection": "BudaxDrive conserve votre argent jusqu'à la fin de la location et ne paie le propriétaire qu'ensuite. En cas d'annulation, vous êtes remboursé selon nos conditions, sur le moyen qui a payé.",
       "exchangeNote": "Les paiements en devises sont convertis au taux officiel. Une question ?",
       "contact": "Contactez-nous"
+    }
+  },
+  "forms": {
+    "errors": {
+      "required": "Ce champ est obligatoire.",
+      "email": "Adresse email invalide.",
+      "minLength": "Au moins {min} caractères.",
+      "maxLength": "{max} caractères au maximum.",
+      "lengthRange": "Entre {min} et {max} caractères.",
+      "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
+      "phone": "Numéro de téléphone invalide (8 à 15 chiffres).",
+      "positiveNumber": "Indiquez un nombre supérieur à 0.",
+      "notNegative": "Ce nombre ne peut pas être négatif.",
+      "numberRange": "Indiquez un nombre entre {min} et {max}.",
+      "datePast": "Cette date est déjà passée.",
+      "dateFuture": "Cette date ne peut pas être dans le futur.",
+      "endAfterStart": "La fin doit être après le début.",
+      "invalid": "Cette valeur n'est pas valide.",
+      "fileRequired": "Ajoutez ce document.",
+      "photoRequired": "Ajoutez au moins une photo.",
+      "choiceRequired": "Faites un choix.",
+      "mustAccept": "Cochez cette case pour continuer.",
+      "pinLength": "Saisissez les {length} chiffres du code.",
+      "gpsRequired": "Position GPS requise : autorisez la localisation puis réessayez.",
+      "ratingRequired": "Choisissez une note de 1 à 5 étoiles."
     }
   }
 }

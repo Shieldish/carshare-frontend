@@ -11,12 +11,15 @@ import type { Page } from '@/types/page';
 export class ApiError extends Error {
   status: number;
   code?: string;
+  /** Champ refusé par la validation du serveur (ex. "email"), quand il est connu. */
+  field?: string;
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, field?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.field = field;
   }
 }
 
@@ -97,7 +100,8 @@ const authenticatedFetch = async (path: string, options: RequestInit = {}) => {
     throw new ApiError(
       errorData.message || errorData.error || `Erreur API avec le statut ${response.status}`,
       response.status,
-      errorData.code
+      errorData.code,
+      errorData.field
     );
   }
 

@@ -8,15 +8,20 @@ import { useAuth } from '@/context/AuthContext';
 import { Loader2, ArrowLeft, Building2, Eye, EyeOff, Calendar } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
-import { Input, Label, Button } from '@/app/components/ui';
+import { useFieldErrors, serverErrorField, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
+import { Input, Label, Button, FieldError, FormAlert } from '@/app/components/ui';
+
+const FIELDS = ['companyName', 'firstName', 'lastName', 'email', 'password', 'confirmPassword', 'phoneNumber'] as const;
+type Field = (typeof FIELDS)[number];
 
 export default function RegisterCompanyPage() {
   const t = useTranslations('auth.registerCompany');
   const tToast = useTranslations('toast.errors');
+  const tf = useTranslations('forms.errors');
   const router = useRouter();
   const { login } = useAuth(); // ✅ Connexion automatique après inscription
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<Record<Field, string>>({
     companyName: '',
     firstName: '',
     lastName: '',
@@ -26,23 +31,43 @@ export default function RegisterCompanyPage() {
     phoneNumber: '',
   });
 
-  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } = useFieldErrors<Field>();
+
   // ✅ NOUVEAU : État pour la durée d'abonnement initial
   const [duration, setDuration] = useState<1 | 12>(1);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    clearError(e.target.name as Field);
+  };
+
+  // Mêmes règles que le serveur (CompanyRegisterRequest) : on signale tout d'un coup, champ par champ.
+  const validate = (): FieldErrors<Field> => {
+    const found: FieldErrors<Field> = {};
+    const name = formData.companyName.trim();
+    if (isBlank(name)) found.companyName = tf('required');
+    else if (name.length < 2 || name.length > 100) found.companyName = tf('lengthRange', { min: 2, max: 100 });
+    if (isBlank(formData.firstName)) found.firstName = tf('required');
+    if (isBlank(formData.lastName)) found.lastName = tf('required');
+    if (isBlank(formData.email)) found.email = tf('required');
+    else if (!isEmail(formData.email)) found.email = tf('email');
+    if (!formData.password) found.password = tf('required');
+    else if (formData.password.length < 6) found.password = tf('minLength', { min: 6 });
+    if (!formData.confirmPassword) found.confirmPassword = tf('required');
+    else if (formData.password !== formData.confirmPassword) found.confirmPassword = t('passwordMismatch');
+    if (isBlank(formData.phoneNumber)) found.phoneNumber = tf('required');
+    else if (!isPhone(formData.phoneNumber)) found.phoneNumber = tf('phone');
+    return found;
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null);
-
-    if (formData.password !== formData.confirmPassword) {
-      setError(t('passwordMismatch'));
+    resetErrors();
+    const found = validate();
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
       return;
     }
 
@@ -50,12 +75,12 @@ export default function RegisterCompanyPage() {
 
     try {
       const dataToSend = {
-        companyName: formData.companyName,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
+        companyName: formData.companyName.trim(),
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim(),
         password: formData.password,
-        phoneNumber: formData.phoneNumber,
+        phoneNumber: formData.phoneNumber.trim(),
         durationInMonths: duration // ✅ On envoie la durée au backend
       };
 
@@ -72,17 +97,24 @@ export default function RegisterCompanyPage() {
     } catch (err: unknown) {
       console.error("Erreur lors de la création de l'entreprise:", err);
 
-      // Détection du conflit de nom d'entreprise à partir du message brut renvoyé
-      // par le backend (pas de code dédié pour ce cas précis) — la comparaison
-      // reste sur le texte source (toujours en français), seul l'affichage est traduit.
+      // Nom d'entreprise déjà pris : code dédié (COMPANY_NAME_TAKEN) ; repli sur l'ancien texte
+      // pour un serveur pas encore mis à jour.
       const rawMessage = err instanceof ApiError ? err.message : '';
       const isCompanyNameConflict =
-        rawMessage.includes('existe déjà') ||
-        rawMessage.includes('409 CONFLICT') ||
-        rawMessage.includes('companies_name_key') ||
-        rawMessage.includes('duplicate key');
-
-      setError(isCompanyNameConflict ? t('companyNameTaken') : tToast(getApiErrorMessageKey(err)));
+        (err instanceof ApiError && err.code === 'COMPANY_NAME_TAKEN') ||
+        (rawMessage.includes('existe déjà') && rawMessage.toLowerCase().includes('entreprise')) ||
+        rawMessage.includes('companies_name_key');
+      if (isCompanyNameConflict) {
+        showErrors({ companyName: t('companyNameTaken') });
+        return;
+      }
+      const field = serverErrorField(err, FIELDS, { EMAIL_ALREADY_EXISTS: 'email' });
+      const key = getApiErrorMessageKey(err);
+      if (field) {
+        showErrors({ [field]: key === 'generic' || key === 'validationError' ? tf('invalid') : tToast(key) });
+      } else {
+        showFormError(tToast(key));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -106,56 +138,64 @@ export default function RegisterCompanyPage() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-lg">
         <div className="bg-card py-8 px-4 shadow-xl sm:rounded-2xl sm:px-10 border border-border">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {error && (
-              <div className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg flex items-start">
-                <span className="text-small font-medium">{error}</span>
-              </div>
-            )}
-
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
             <div>
               <Label htmlFor="companyName">
                 {t('companyNameLabel')} <span className="text-destructive">*</span>
               </Label>
-              <Input type="text" name="companyName" id="companyName" required value={formData.companyName} onChange={handleChange} disabled={isLoading} />
+              <Input type="text" name="companyName" id="companyName" required value={formData.companyName} onChange={handleChange} disabled={isLoading}
+                invalid={!!errors.companyName} {...fieldProps('companyName')} />
+              <FieldError fieldId="companyName" message={errors.companyName} />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="firstName">{t('firstNameLabel')} <span className="text-destructive">*</span></Label>
-                <Input type="text" name="firstName" id="firstName" required value={formData.firstName} onChange={handleChange} disabled={isLoading} />
+                <Input type="text" name="firstName" id="firstName" required value={formData.firstName} onChange={handleChange} disabled={isLoading}
+                  invalid={!!errors.firstName} {...fieldProps('firstName')} />
+                <FieldError fieldId="firstName" message={errors.firstName} />
               </div>
               <div>
                 <Label htmlFor="lastName">{t('lastNameLabel')} <span className="text-destructive">*</span></Label>
-                <Input type="text" name="lastName" id="lastName" required value={formData.lastName} onChange={handleChange} disabled={isLoading} />
+                <Input type="text" name="lastName" id="lastName" required value={formData.lastName} onChange={handleChange} disabled={isLoading}
+                  invalid={!!errors.lastName} {...fieldProps('lastName')} />
+                <FieldError fieldId="lastName" message={errors.lastName} />
               </div>
             </div>
 
             <div>
               <Label htmlFor="email">{t('emailLabel')} <span className="text-destructive">*</span></Label>
-              <Input type="email" name="email" id="email" required value={formData.email} onChange={handleChange} disabled={isLoading} />
+              <Input type="email" name="email" id="email" required value={formData.email} onChange={handleChange} disabled={isLoading}
+                invalid={!!errors.email} {...fieldProps('email')} />
+              <FieldError fieldId="email" message={errors.email} />
             </div>
 
             <div>
               <Label htmlFor="password">{t('passwordLabel')} <span className="text-destructive">*</span></Label>
               <div className="relative">
-                <Input type={showPassword ? 'text' : 'password'} name="password" id="password" required minLength={6} className="pr-10" value={formData.password} onChange={handleChange} disabled={isLoading} />
+                <Input type={showPassword ? 'text' : 'password'} name="password" id="password" required minLength={6} className="pr-10" value={formData.password} onChange={handleChange} disabled={isLoading}
+                  invalid={!!errors.password} {...fieldProps('password')} />
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
                   <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
                 </div>
               </div>
+              <FieldError fieldId="password" message={errors.password} />
             </div>
 
             <div>
               <Label htmlFor="confirmPassword">{t('confirmPasswordLabel')} <span className="text-destructive">*</span></Label>
-              <Input type="password" name="confirmPassword" id="confirmPassword" required minLength={6} value={formData.confirmPassword} onChange={handleChange} disabled={isLoading} />
+              <Input type="password" name="confirmPassword" id="confirmPassword" required minLength={6} value={formData.confirmPassword} onChange={handleChange} disabled={isLoading}
+                invalid={!!errors.confirmPassword} {...fieldProps('confirmPassword')} />
+              <FieldError fieldId="confirmPassword" message={errors.confirmPassword} />
             </div>
 
             <div>
               <Label htmlFor="phoneNumber">{t('phoneLabel')} <span className="text-destructive">*</span></Label>
-              <Input type="tel" name="phoneNumber" id="phoneNumber" required placeholder="Ex: +257 79 12 34 56" value={formData.phoneNumber} onChange={handleChange} disabled={isLoading} />
+              <Input type="tel" name="phoneNumber" id="phoneNumber" required placeholder="Ex: +257 79 12 34 56" value={formData.phoneNumber} onChange={handleChange} disabled={isLoading}
+                invalid={!!errors.phoneNumber} {...fieldProps('phoneNumber')} />
+              <FieldError fieldId="phoneNumber" message={errors.phoneNumber} />
             </div>
 
             {/* ✅ NOUVEAU : Choix de la formule (1 mois / 1 an) */}
@@ -192,6 +232,8 @@ export default function RegisterCompanyPage() {
                 </button>
               </div>
             </div>
+
+            <FormAlert message={formError} />
 
             <Button type="submit" disabled={isLoading} size="lg" className="w-full text-body font-bold">
               {isLoading ? <Loader2 className="animate-spin mr-3" size={20} /> : t('submitButton')}

@@ -19,6 +19,7 @@ type ToastErrorKey =
   | 'bookingRateLimitExceeded'
   | 'tooManyPendingBoostPayments'
   | 'boostRateLimitExceeded'
+  | 'invalidValidationCode'
   | 'transactionReferenceRequired'
   | 'transactionReferenceInvalid'
   | 'transactionReferenceAlreadyUsed'
@@ -70,6 +71,7 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   BOOKING_RATE_LIMIT_EXCEEDED: 'bookingRateLimitExceeded',
   TOO_MANY_PENDING_BOOST_PAYMENTS: 'tooManyPendingBoostPayments',
   BOOST_RATE_LIMIT_EXCEEDED: 'boostRateLimitExceeded',
+  INVALID_VALIDATION_CODE: 'invalidValidationCode',
   // Paiements, versements, réclamations (codes de PaymentFlowException côté serveur)
   TRANSACTION_REFERENCE_REQUIRED: 'transactionReferenceRequired',
   TRANSACTION_REFERENCE_INVALID: 'transactionReferenceInvalid',

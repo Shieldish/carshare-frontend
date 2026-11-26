@@ -8,6 +8,7 @@ import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslations } from 'next-intl';
 import { ApiError } from '@/lib/apiClient';
+import { paymentErrorField, type PaymentErrorField } from '@/lib/payments';
 import { getApiErrorMessageKey, apiErrorText } from '@/lib/apiErrorMessages';
 import { Dialog, DialogHeader, DialogTitle, DialogBody, Button } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
@@ -35,6 +36,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
   const [step, setStep] = useState<Step>('SELECT_BOOST');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<PaymentErrorField | null>(null);
   const [paymentData, setPaymentData] = useState<PaymentData | null>(null);
   const [duration, setDuration] = useState<1 | 12>(1);
 
@@ -54,7 +56,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
 
   const handleInitiateBoost = async (boostType: 'STANDARD' | 'PREMIUM' | 'ULTRA') => {
     setIsLoading(true);
-    setError(null);
+    setError(null); setErrorField(null);
 
     const token = localStorage.getItem('jwt_token');
     if (!token) {
@@ -112,7 +114,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
   const handleOnlinePayment = async () => {
     if (!paymentData) return;
     setIsLoading(true);
-    setError(null);
+    setError(null); setErrorField(null);
 
     const token = localStorage.getItem('jwt_token');
     if (!token) return;
@@ -150,7 +152,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
   const handleLocalPaymentSubmit = async (provider: string, phoneNumber: string, paymentCode: string) => {
     if (!paymentData) return;
     setIsLoading(true);
-    setError(null);
+    setError(null); setErrorField(null);
 
     const token = localStorage.getItem('jwt_token');
     if (!token) return;
@@ -188,6 +190,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
     } catch (err: unknown) {
       const errorMessage = apiErrorText(err, tToast, t('mobilePaymentError'));
       setError(errorMessage);
+      setErrorField(paymentErrorField(err));
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -330,6 +333,7 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
           currency={paymentData.currency}
           isLoading={isLoading}
           errorMessage={error}
+          errorField={errorField}
           onLocalPaymentSubmit={handleLocalPaymentSubmit}
           onStripePaymentSubmit={handleOnlinePayment}
           paymentId={paymentData.paymentId}

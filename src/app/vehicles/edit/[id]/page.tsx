@@ -9,6 +9,13 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
+import { cn } from '@/lib/cn';
+import { useFieldErrors, type FieldErrors } from '@/lib/formErrors';
+import { FieldError, FormAlert } from '@/app/components/ui';
+
+type Field = 'make' | 'model' | 'manufacturingYear' | 'mileage' | 'seats' | 'ratePerDay' | 'ratePerWeek'
+  | 'address' | 'locationGps' | 'registrationFile' | 'insuranceFile' | 'insuranceExpiryDate'
+  | 'technicalControlFile' | 'technicalControlExpiryDate' | 'images';
 
 const LocationPickerMap = dynamic(() => import('@/app/components/LocationPickerMap'), {
   ssr: false,
@@ -64,6 +71,11 @@ const VEHICLE_TYPE_VALUES = [
 export default function VehicleEditPage() {
   const t = useTranslations('vehicles.form');
   const tEdit = useTranslations('vehicles.edit');
+  const tf = useTranslations('forms.errors');
+  // `error` ne sert plus qu'au chargement du véhicule ; les erreurs du formulaire sont sous les champs.
+  const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } = useFieldErrors<Field>();
+  const fieldClass = (field: Field, base = 'w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 shadow-sm focus:border-orange-500 focus:ring-orange-500 px-4 py-3') =>
+    cn(base, errors[field] && 'border-destructive dark:border-destructive focus:border-destructive focus:ring-destructive');
   const tFilters = useTranslations('filters.vehicleTypes');
   const router = useRouter();
   const params = useParams();
@@ -185,32 +197,32 @@ export default function VehicleEditPage() {
     const totalImages = safeExistingImages.length + safeImageFiles.length + filesArray.length;
 
     if (totalImages > MAX_IMAGES) {
-      setError(t('errors.tooManyImages', { max: MAX_IMAGES })); return;
+      showErrors({ ...errors, images: t('errors.tooManyImages', { max: MAX_IMAGES }) }, { focus: false }); return;
     }
     for (const file of filesArray) {
       const validationError = validateImageFile(file);
-      if (validationError) { setError(validationError); return; }
+      if (validationError) { showErrors({ ...errors, images: validationError }, { focus: false }); return; }
     }
 
     setImageFiles(prev => [...(prev || []), ...filesArray]);
     const newPreviews = filesArray.map(file => URL.createObjectURL(file));
     setImagePreviews(prev => [...(prev || []), ...newPreviews]);
-    e.target.value = ''; setError(null);
-  }, [existingImages, imageFiles, validateImageFile, t]);
+    e.target.value = ''; clearError('images');
+  }, [existingImages, imageFiles, validateImageFile, t, errors, showErrors, clearError]);
 
   // Le type est vérifié dès la sélection : l'attribut `accept` n'est qu'une indication, que
   // certains téléphones ne respectent pas.
-  const handleDocChange = (setFile: (file: File | null) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDocChange = (field: Field, setFile: (file: File | null) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
     if (file && !ACCEPTED_DOC_TYPES.includes(file.type)) {
       const message = t('errors.invalidDocType', { name: file.name });
       toast.error(message);
-      setError(message);
+      showErrors({ ...errors, [field]: message }, { focus: false });
       e.target.value = '';
       setFile(null);
       return;
     }
-    setError(null);
+    clearError(field);
     setFile(file);
   };
 
@@ -224,7 +236,7 @@ export default function VehicleEditPage() {
       }
     } catch (err: unknown) {
       console.error('Erreur lors de la suppression de l\'image:', err);
-      setError(err instanceof Error ? err.message : t('errors.genericSubmitError'));
+      showErrors({ ...errors, images: err instanceof Error ? err.message : t('errors.genericSubmitError') }, { focus: false });
     }
   };
 
@@ -263,30 +275,18 @@ export default function VehicleEditPage() {
       const data = await response.json();
       if (data && data.length > 0) {
         const lat = parseFloat(data[0].lat); const lon = parseFloat(data[0].lon);
-        setMapCenter([lat, lon]); setLocationGps(`${lat}, ${lon}`); setError(null);
+        setMapCenter([lat, lon]); setLocationGps(`${lat}, ${lon}`); clearError('address'); clearError('locationGps');
         setTimeout(() => { mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
       } else {
-        setError(tEdit('addressNotFoundManual'));
+        showErrors({ ...errors, address: tEdit('addressNotFoundManual') }, { focus: false });
       }
     } catch (err) { console.error("Erreur lors de la recherche sur la carte", err); } 
     finally { setIsSearchingMap(false); }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); setIsSubmitting(true); setError(null);
-
-    // ✅ Le formulaire est long et l'erreur classique en haut de page peut passer inaperçue si
-    // l'utilisateur est déjà scrollé près du bouton "Enregistrer" : le toast attire l'attention
-    // où qu'il se trouve, en plus du bandeau qui reste visible tant que ce n'est pas corrigé.
-    const fail = (message: string, scrollTop = false) => {
-      toast.error(message);
-      setError(message);
-      setIsSubmitting(false);
-      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    if (!vehicle) { fail(tEdit('notLoaded')); return; }
-    if (!locationGps) { fail(t('errors.mustIndicateLocation'), true); return; }
+    e.preventDefault(); resetErrors();
+    if (!vehicle) { showFormError(tEdit('notLoaded')); return; }
 
     const form = e.currentTarget;
     const formData = new FormData(form);
@@ -295,14 +295,25 @@ export default function VehicleEditPage() {
     const manufacturingYearValue = Number(formData.get('manufacturingYear'));
     const ratePerDayValue = Number(formData.get('ratePerDay'));
 
-    if (!makeValue) { fail(t('errors.missingMake')); return; }
-    if (!modelValue) { fail(t('errors.missingModel')); return; }
-    if (manufacturingYearValue < 1900 || manufacturingYearValue > new Date().getFullYear() + 1) {
-      fail(t('errors.invalidYear')); return;
+    // Le formulaire est long : toutes les erreurs sous leur champ, et la page ramène au premier
+    // champ à corriger (au lieu d'un seul message en haut de page, hors de vue du bouton).
+    const mileageRaw = formData.get('mileage') as string;
+    const seatsRaw = formData.get('seats') as string;
+    const ratePerWeekRaw = formData.get('ratePerWeek') as string;
+    const found: FieldErrors<Field> = {};
+    if (!makeValue) found.make = t('errors.missingMake');
+    if (!modelValue) found.model = t('errors.missingModel');
+    if (!manufacturingYearValue || manufacturingYearValue < 1900 || manufacturingYearValue > new Date().getFullYear() + 1) found.manufacturingYear = t('errors.invalidYear');
+    if (mileageRaw && Number(mileageRaw) < 0) found.mileage = tf('notNegative');
+    if (seatsRaw && (Number(seatsRaw) < 1 || Number(seatsRaw) > 50)) found.seats = tf('numberRange', { min: 1, max: 50 });
+    if (!ratePerDayValue || ratePerDayValue < 1) found.ratePerDay = t('errors.invalidPrice');
+    if (ratePerWeekRaw && Number(ratePerWeekRaw) < 1) found.ratePerWeek = tf('positiveNumber');
+    if (!locationGps) found.locationGps = t('errors.mustIndicateLocation');
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
+      return;
     }
-    if (ratePerDayValue < 1) {
-      fail(t('errors.invalidPrice')); return;
-    }
+    setIsSubmitting(true);
 
     const vehicleData: VehicleData = {
       make: makeValue, model: modelValue,
@@ -345,7 +356,7 @@ export default function VehicleEditPage() {
       console.error('Erreur lors de la modification du véhicule:', err);
       const message = err instanceof Error ? err.message : tEdit('updateError');
       toast.error(message);
-      setError(message);
+      showFormError(message);
     } finally { setIsSubmitting(false); }
   };
 
@@ -402,30 +413,28 @@ export default function VehicleEditPage() {
           </div>
 
           <div className="p-4 sm:p-6 md:p-8">
-            {error && (
-              <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 flex items-center">
-                <svg className="w-5 h-5 text-red-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                <span className="text-red-800 dark:text-red-400">{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} noValidate className="space-y-8">
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-8"
+              onChange={(e) => { const name = (e.target as HTMLInputElement).name; if (name) clearError(name as Field); }}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('makeLabel')}</label>
-                  <input type="text" name="make" defaultValue={vehicle.make || ''} required className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 shadow-sm focus:border-orange-500 focus:ring-orange-500 px-4 py-3" />
+                  <input type="text" id="edit-make" name="make" {...fieldProps('make', 'edit-make')} defaultValue={vehicle.make || ''} required className={fieldClass('make')} />
+                  <FieldError fieldId="edit-make" message={errors.make} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('modelLabel')}</label>
-                  <input type="text" name="model" defaultValue={vehicle.model || ''} required className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 shadow-sm focus:border-orange-500 focus:ring-orange-500 px-4 py-3" />
+                  <input type="text" id="edit-model" name="model" {...fieldProps('model', 'edit-model')} defaultValue={vehicle.model || ''} required className={fieldClass('model')} />
+                  <FieldError fieldId="edit-model" message={errors.model} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('yearLabel')}</label>
-                  <input type="number" name="manufacturingYear" defaultValue={vehicle.manufacturingYear || ''} required min="1900" max={new Date().getFullYear() + 1} className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 shadow-sm focus:border-orange-500 focus:ring-orange-500 px-4 py-3" />
+                  <input type="number" id="edit-manufacturingYear" name="manufacturingYear" {...fieldProps('manufacturingYear', 'edit-manufacturingYear')} defaultValue={vehicle.manufacturingYear || ''} required min="1900" max={new Date().getFullYear() + 1} className={fieldClass('manufacturingYear')} />
+                  <FieldError fieldId="edit-manufacturingYear" message={errors.manufacturingYear} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('mileageLabelShort')}</label>
-                  <input type="number" name="mileage" defaultValue={vehicle.mileage || ''} min="0" className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 shadow-sm focus:border-orange-500 focus:ring-orange-500 px-4 py-3" />
+                  <input type="number" id="edit-mileage" name="mileage" {...fieldProps('mileage', 'edit-mileage')} defaultValue={vehicle.mileage || ''} min="0" className={fieldClass('mileage')} />
+                  <FieldError fieldId="edit-mileage" message={errors.mileage} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('typeVehicleLabel')}</label>
@@ -450,7 +459,8 @@ export default function VehicleEditPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('seatsLabelFull')}</label>
-                  <input type="number" name="seats" defaultValue={vehicle.seats || ''} min="1" max="50" className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 shadow-sm focus:border-orange-500 focus:ring-orange-500 px-4 py-3" />
+                  <input type="number" id="edit-seats" name="seats" {...fieldProps('seats', 'edit-seats')} defaultValue={vehicle.seats || ''} min="1" max="50" className={fieldClass('seats')} />
+                  <FieldError fieldId="edit-seats" message={errors.seats} />
                 </div>
               </div>
 
@@ -459,11 +469,13 @@ export default function VehicleEditPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('ratePerDayLabel')}</label>
-                    <input type="number" name="ratePerDay" defaultValue={vehicle.ratePerDay || ''} required min="1" className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 shadow-sm focus:border-orange-500 focus:ring-orange-500 px-4 py-3" />
+                    <input type="number" id="edit-ratePerDay" name="ratePerDay" {...fieldProps('ratePerDay', 'edit-ratePerDay')} defaultValue={vehicle.ratePerDay || ''} required min="1" className={fieldClass('ratePerDay')} />
+                  <FieldError fieldId="edit-ratePerDay" message={errors.ratePerDay} />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('ratePerWeekLabel')}</label>
-                    <input type="number" name="ratePerWeek" defaultValue={vehicle.ratePerWeek || ''} min="1" className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 shadow-sm focus:border-orange-500 focus:ring-orange-500 px-4 py-3" />
+                    <input type="number" id="edit-ratePerWeek" name="ratePerWeek" {...fieldProps('ratePerWeek', 'edit-ratePerWeek')} defaultValue={vehicle.ratePerWeek || ''} min="1" className={fieldClass('ratePerWeek')} />
+                  <FieldError fieldId="edit-ratePerWeek" message={errors.ratePerWeek} />
                   </div>
                 </div>
 
@@ -506,18 +518,20 @@ export default function VehicleEditPage() {
                   </label>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{tEdit('addressHelp')}</p>
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <input type="text" name="address" id="address" value={addressText} onChange={(e) => setAddressText(e.target.value)} className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100" placeholder={tEdit('addressPlaceholder')} />
+                    <input type="text" name="address" id="address" value={addressText} onChange={(e) => setAddressText(e.target.value)} {...fieldProps('address')} className={fieldClass('address', 'flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100')} placeholder={tEdit('addressPlaceholder')} />
                     <button type="button" onClick={handleSearchLocationOnMap} disabled={isSearchingMap || (!selectedProvince && !addressText)} className="bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 px-4 py-2 rounded-md hover:bg-orange-200 dark:hover:bg-orange-800/60 disabled:opacity-50 transition-colors flex items-center justify-center text-sm font-semibold border border-orange-200 dark:border-orange-800 whitespace-nowrap">
                       {isSearchingMap ? t('centering') : tEdit('centerMapButton')}
                     </button>
                   </div>
+                  <FieldError fieldId="address" message={errors.address} />
                 </div>
 
                 <div className="mt-6" ref={mapRef}>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('mapLabelFull')}</label>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{tEdit('mapVerifyHelp')}</p>
+                  <FieldError fieldId="edit-location" message={errors.locationGps} className="mb-2" />
                   <LocationPickerMap
-                    onLocationSelect={(lat, lng) => setLocationGps(`${lat}, ${lng}`)}
+                    onLocationSelect={(lat, lng) => { setLocationGps(`${lat}, ${lng}`); clearError('locationGps'); }}
                     centerPosition={mapCenter}
                     forceMarkerPosition={locationGps ? [parseFloat(locationGps.split(',')[0]), parseFloat(locationGps.split(',')[1])] : null}
                   />
@@ -590,7 +604,8 @@ export default function VehicleEditPage() {
                         </div>
                       )}
 
-                      <input type="file" accept={ACCEPTED_DOC_TYPES.join(',')} onChange={handleDocChange(setRegistrationFile)} className="w-full text-xs text-gray-600 dark:text-gray-400" />
+                      <input type="file" accept={ACCEPTED_DOC_TYPES.join(',')} onChange={handleDocChange('registrationFile', setRegistrationFile)} id="edit-registration" {...fieldProps('registrationFile', 'edit-registration')} className="w-full text-xs text-gray-600 dark:text-gray-400" />
+                      <FieldError fieldId="edit-registration" message={errors.registrationFile} />
                       {registrationFile && <p className="text-xs text-green-600 dark:text-green-400 mt-2">✓ {tEdit('replacementLabel', { name: registrationFile.name })}</p>}
                     </div>
                   </div>
@@ -609,13 +624,15 @@ export default function VehicleEditPage() {
                         </div>
                       )}
 
-                      <input type="file" accept={ACCEPTED_DOC_TYPES.join(',')} onChange={handleDocChange(setInsuranceFile)} className="w-full text-xs text-gray-600 dark:text-gray-400 mb-3" />
+                      <input type="file" accept={ACCEPTED_DOC_TYPES.join(',')} onChange={handleDocChange('insuranceFile', setInsuranceFile)} id="edit-insurance" {...fieldProps('insuranceFile', 'edit-insurance')} className="w-full text-xs text-gray-600 dark:text-gray-400 mb-3" />
+                      <FieldError fieldId="edit-insurance" message={errors.insuranceFile} />
                       {insuranceFile && <p className="text-xs text-green-600 dark:text-green-400 mb-2">✓ {tEdit('replacementLabel', { name: insuranceFile.name })}</p>}
                     </div>
                     <div className="border-t dark:border-gray-700 pt-3 mt-auto">
                       <label className="block text-xs font-semibold text-primary mb-1">{t('expiryDateLabelShort')}</label>
                       {/* Affichage sécurisé de la date de la base de données */}
-                      <input type="date" name="insuranceExpiryDate" defaultValue={vehicle.insuranceExpiryDate ? new Date(vehicle.insuranceExpiryDate).toISOString().split('T')[0] : ''} min={todayDateStr} className="w-full px-2 py-1 text-sm border rounded-md dark:bg-gray-700 dark:border-gray-600" />
+                      <input type="date" id="edit-insuranceExpiryDate" name="insuranceExpiryDate" {...fieldProps('insuranceExpiryDate', 'edit-insuranceExpiryDate')} defaultValue={vehicle.insuranceExpiryDate ? new Date(vehicle.insuranceExpiryDate).toISOString().split('T')[0] : ''} min={todayDateStr} className={fieldClass('insuranceExpiryDate', 'w-full px-2 py-1 text-sm border rounded-md dark:bg-gray-700 dark:border-gray-600')} />
+                      <FieldError fieldId="edit-insuranceExpiryDate" message={errors.insuranceExpiryDate} />
                     </div>
                   </div>
 
@@ -633,13 +650,15 @@ export default function VehicleEditPage() {
                         </div>
                       )}
 
-                      <input type="file" accept={ACCEPTED_DOC_TYPES.join(',')} onChange={handleDocChange(setTechnicalControlFile)} className="w-full text-xs text-gray-600 dark:text-gray-400 mb-3" />
+                      <input type="file" accept={ACCEPTED_DOC_TYPES.join(',')} onChange={handleDocChange('technicalControlFile', setTechnicalControlFile)} id="edit-technical" {...fieldProps('technicalControlFile', 'edit-technical')} className="w-full text-xs text-gray-600 dark:text-gray-400 mb-3" />
+                      <FieldError fieldId="edit-technical" message={errors.technicalControlFile} />
                       {technicalControlFile && <p className="text-xs text-green-600 dark:text-green-400 mb-2">✓ {tEdit('replacementLabel', { name: technicalControlFile.name })}</p>}
                     </div>
                     <div className="border-t dark:border-gray-700 pt-3 mt-auto">
                       <label className="block text-xs font-semibold text-primary mb-1">{t('expiryDateLabelShort')}</label>
                       {/* Affichage sécurisé de la date de la base de données */}
-                      <input type="date" name="technicalControlExpiryDate" defaultValue={vehicle.technicalControlExpiryDate ? new Date(vehicle.technicalControlExpiryDate).toISOString().split('T')[0] : ''} min={todayDateStr} className="w-full px-2 py-1 text-sm border rounded-md dark:bg-gray-700 dark:border-gray-600" />
+                      <input type="date" id="edit-technicalControlExpiryDate" name="technicalControlExpiryDate" {...fieldProps('technicalControlExpiryDate', 'edit-technicalControlExpiryDate')} defaultValue={vehicle.technicalControlExpiryDate ? new Date(vehicle.technicalControlExpiryDate).toISOString().split('T')[0] : ''} min={todayDateStr} className={fieldClass('technicalControlExpiryDate', 'w-full px-2 py-1 text-sm border rounded-md dark:bg-gray-700 dark:border-gray-600')} />
+                      <FieldError fieldId="edit-technicalControlExpiryDate" message={errors.technicalControlExpiryDate} />
                     </div>
                   </div>
                 </div>
@@ -648,13 +667,14 @@ export default function VehicleEditPage() {
               <div className="border-t pt-6">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">{tEdit('imagesMaxLabel', { max: MAX_IMAGES })}</label>
                 <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-4 sm:p-8 text-center hover:border-orange-400 dark:hover:border-orange-500 transition-colors">
-                  <input type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} onChange={handleImageChange} className="hidden" id="image-upload" multiple disabled={existingImages.length + imageFiles.length >= MAX_IMAGES} />
+                  <input type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} onChange={handleImageChange} className="hidden" id="image-upload" {...fieldProps('images', 'image-upload')} multiple disabled={existingImages.length + imageFiles.length >= MAX_IMAGES} />
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-sm text-gray-500 dark:text-gray-400">{existingImages.length + imageFiles.length}/{MAX_IMAGES} images</span>
                     <label htmlFor="image-upload" className={`inline-flex items-center px-4 py-2 rounded-lg cursor-pointer transition-colors ${existingImages.length + imageFiles.length >= MAX_IMAGES ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-orange-600 text-white hover:bg-orange-700'}`}>
                       <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
                       {tEdit('addImagesButton')}
                     </label>
+                    <FieldError fieldId="image-upload" message={errors.images} />
                   </div>
                   {imagePreviews.length > 0 && (
                     <div className="mt-6">
@@ -690,6 +710,8 @@ export default function VehicleEditPage() {
                   )}
                 </div>
               </div>
+
+              <FormAlert message={formError} />
 
               <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <button type="submit" disabled={isSubmitting} className="flex-1 bg-gradient-to-r from-orange-600 to-orange-700 text-white py-4 px-6 rounded-lg hover:from-orange-700 hover:to-orange-800 disabled:from-orange-300 disabled:to-orange-400 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none disabled:hover:shadow-lg flex items-center justify-center">

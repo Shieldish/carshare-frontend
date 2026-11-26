@@ -6,13 +6,14 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { getApiErrorMessageKey, apiErrorText } from '@/lib/apiErrorMessages';
+import { useFieldErrors, serverErrorField, type FieldErrors } from '@/lib/formErrors';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
 import { Calendar, ArrowLeft, XCircle, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Button, Input, Label } from '@/app/components/ui';
+import { Button, Input, Label, FieldError, FormAlert } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
 import BookingQuoteSummary from '@/app/components/payment/BookingQuoteSummary';
-import { declareMobileMoney, getBookingQuote, type BookingQuote, type DeclaredProvider } from '@/lib/payments';
+import { declareMobileMoney, getBookingQuote, paymentErrorField, type BookingQuote, type DeclaredProvider, type PaymentErrorField } from '@/lib/payments';
 
 // ============================================================================
 // TYPES
@@ -59,6 +60,9 @@ function useDebounce<T>(value: T, delay: number): T {
 function BookingCreateContent() {
   const t = useTranslations('bookings.create');
   const tToast = useTranslations('toast.errors');
+  const tf = useTranslations('forms.errors');
+  const { errors: dateErrors, formError: bookingError, showErrors: showDateErrors, showFormError: showBookingError,
+    clearError: clearDateError, resetErrors: resetDateErrors } = useFieldErrors<'startDate' | 'endDate'>();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -84,6 +88,7 @@ function BookingCreateContent() {
   const [createdBooking, setCreatedBooking] = useState<CreatedBooking | null>(null);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentModalError, setPaymentModalError] = useState<string | null>(null);
+  const [paymentModalErrorField, setPaymentModalErrorField] = useState<PaymentErrorField | null>(null);
 
   const debouncedStartDate = useDebounce(startDate, 500);
   const debouncedEndDate = useDebounce(endDate, 500);
@@ -161,19 +166,20 @@ function BookingCreateContent() {
 
       } catch (error) {
         if (error instanceof ApiError) {
+          toast.dismiss('availability-check');
           if (error.status === 409) {
             setAvailabilityStatus('unavailable');
-            toast.error(error.message || t('notifications.unavailableMessage'), { id: 'availability-check' });
+            showDateErrors({ endDate: t('notifications.unavailableMessage') }, { focus: false });
           } else if (error.status === 400) {
             setAvailabilityStatus('error');
-            toast.error(error.message || t('notifications.invalidDatesMessage'), { id: 'availability-check' });
+            showDateErrors({ startDate: t('notifications.invalidDatesMessage') }, { focus: false });
           } else {
             setAvailabilityStatus('error');
-            toast.error(error.message || t('notifications.checkErrorMessage'), { id: 'availability-check' });
+            showBookingError(t('notifications.checkErrorMessage'), { focus: false });
           }
         } else {
           setAvailabilityStatus('error');
-          toast.error(t('notifications.unknownErrorMessage'), { id: 'availability-check' });
+          showBookingError(t('notifications.unknownErrorMessage'), { focus: false });
         }
       } finally {
         setIsCheckingAvailability(false);
@@ -199,13 +205,22 @@ function BookingCreateContent() {
   }
 
   const handleSubmitBooking = async () => {
-    if (!startDate || !endDate) {
-      toast.error(t('notifications.datesRequiredMessage'));
+    resetDateErrors();
+    const found: FieldErrors<'startDate' | 'endDate'> = {};
+    if (!startDate) found.startDate = tf('required');
+    else if (new Date(startDate) < new Date()) found.startDate = tf('datePast');
+    if (!endDate) found.endDate = tf('required');
+    else if (startDate && new Date(endDate) <= new Date(startDate)) found.endDate = tf('endAfterStart');
+    if (Object.keys(found).length > 0) {
+      showDateErrors(found);
       return;
     }
-
+    if (availabilityStatus === 'unavailable') {
+      showDateErrors({ endDate: t('notifications.unavailableMessage') });
+      return;
+    }
     if (availabilityStatus !== 'available') {
-      toast.error(t('notifications.verificationRequiredMessage'));
+      showBookingError(t('notifications.verificationRequiredMessage'));
       return;
     }
 
@@ -223,7 +238,7 @@ function BookingCreateContent() {
 
       toast.dismiss(loadingToast);
       setCreatedBooking(newBooking);
-      setPaymentModalError(null);
+      setPaymentModalError(null); setPaymentModalErrorField(null);
       setShowPaymentModal(true);
 
     } catch (err: unknown) {
@@ -237,7 +252,18 @@ function BookingCreateContent() {
       } else if (err instanceof Error) {
         errorMessage = err.message;
       }
-      toast.error(errorMessage, { id: loadingToast });
+      toast.dismiss(loadingToast);
+      // Erreur de date : sous la date concernée ; autre refus (véhicule, limites…) : près du bouton.
+      const field = serverErrorField(err, ['startDate', 'endDate'] as const, {
+        START_DATE_NOT_IN_FUTURE: 'startDate', MISSING_DATES: 'startDate',
+        END_DATE_NOT_IN_FUTURE: 'endDate', START_AFTER_END: 'endDate', BOOKING_TOO_SHORT: 'endDate',
+        INSURANCE_EXPIRES_DURING_BOOKING: 'endDate', TECHNICAL_CONTROL_EXPIRES_DURING_BOOKING: 'endDate',
+      });
+      if (field) {
+        showDateErrors({ [field]: errorMessage });
+      } else {
+        showBookingError(errorMessage);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -246,7 +272,7 @@ function BookingCreateContent() {
   const handleLocalPaymentSubmit = async (provider: string, phoneNumber: string, paymentCode: string) => {
     if (!createdBooking) return;
     setIsProcessingPayment(true);
-    setPaymentModalError(null);
+    setPaymentModalError(null); setPaymentModalErrorField(null);
 
     try {
       const result = await declareMobileMoney({
@@ -271,6 +297,7 @@ function BookingCreateContent() {
       const errorMessage = apiErrorText(err, tToast, t('notifications.mobilePaymentErrorMessage'));
       toast.error(errorMessage);
       setPaymentModalError(errorMessage);
+      setPaymentModalErrorField(paymentErrorField(err));
     } finally {
       setIsProcessingPayment(false);
     }
@@ -279,7 +306,7 @@ function BookingCreateContent() {
   const handleStripePaymentSubmit = async () => {
     if (!createdBooking) return;
     setIsProcessingPayment(true);
-    setPaymentModalError(null);
+    setPaymentModalError(null); setPaymentModalErrorField(null);
 
     const token = localStorage.getItem('jwt_token');
     if (!token) {
@@ -315,6 +342,7 @@ function BookingCreateContent() {
       const errorMessage = apiErrorText(err, tToast, t('notifications.onlinePaymentErrorMessage'));
       toast.error(errorMessage);
       setPaymentModalError(errorMessage);
+      setPaymentModalErrorField(paymentErrorField(err));
       setIsProcessingPayment(false);
     }
   };
@@ -465,23 +493,31 @@ function BookingCreateContent() {
 
             <div className="space-y-6 mb-8">
               <div>
-                <Label>{t('startDateLabel')}</Label>
+                <Label htmlFor="booking-start">{t('startDateLabel')}</Label>
                 <Input
+                  id="booking-start"
                   type="datetime-local"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(e) => { setStartDate(e.target.value); clearDateError('startDate'); clearDateError('endDate'); }}
                   min={getMinDateTime()}
+                  invalid={!!dateErrors.startDate}
+                  aria-describedby={dateErrors.startDate ? 'booking-start-error' : undefined}
                 />
+                <FieldError fieldId="booking-start" message={dateErrors.startDate} />
               </div>
 
               <div>
-                <Label>{t('endDateLabel')}</Label>
+                <Label htmlFor="booking-end">{t('endDateLabel')}</Label>
                 <Input
+                  id="booking-end"
                   type="datetime-local"
                   value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                  onChange={(e) => { setEndDate(e.target.value); clearDateError('endDate'); }}
                   min={startDate || getMinDateTime()}
+                  invalid={!!dateErrors.endDate}
+                  aria-describedby={dateErrors.endDate ? 'booking-end-error' : undefined}
                 />
+                <FieldError fieldId="booking-end" message={dateErrors.endDate} />
               </div>
             </div>
 
@@ -494,9 +530,11 @@ function BookingCreateContent() {
               )}
             </div>
 
+            <FormAlert message={bookingError} className="mb-4" />
+
             <Button
               onClick={handleSubmitBooking}
-              disabled={isSubmitting || availabilityStatus !== 'available' || !startDate || !endDate}
+              disabled={isSubmitting || isCheckingAvailability}
               size="lg"
               className="w-full"
             >
@@ -518,6 +556,7 @@ function BookingCreateContent() {
         currency="FBu"
         isLoading={isProcessingPayment}
         errorMessage={paymentModalError}
+        errorField={paymentModalErrorField}
         onLocalPaymentSubmit={handleLocalPaymentSubmit}
         onStripePaymentSubmit={handleStripePaymentSubmit}
         paymentId={createdBooking?.payment?.id ?? null}

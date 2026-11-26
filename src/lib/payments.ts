@@ -284,3 +284,13 @@ export function maskAccount(value: string | null | undefined): string {
   if (!value) return '';
   return value.length <= 3 ? value : `•••${value.slice(-3)}`;
 }
+
+/** Champ de la fenêtre de paiement concerné par une erreur du serveur (numéro ou code), sinon null. */
+export type PaymentErrorField = 'phone' | 'code';
+export function paymentErrorField(error: unknown): PaymentErrorField | null {
+  const code = error instanceof ApiError ? error.code : undefined;
+  if (code === 'PHONE_INVALID') return 'phone';
+  if (code === 'TRANSACTION_REFERENCE_REQUIRED' || code === 'TRANSACTION_REFERENCE_INVALID'
+      || code === 'TRANSACTION_REFERENCE_ALREADY_USED') return 'code';
+  return null;
+}
