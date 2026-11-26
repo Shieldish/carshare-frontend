@@ -338,7 +338,13 @@
       "invalidDuration": "Igihe ntikibereye: hagati y’ukwezi 1 n’amezi 12.",
       "featureDisabled": "Iki gikorwa ntikiboneka muri iki gihe.",
       "settingInvalidValue": "Agaciro kanswe: raba ingene kanditswe n’imbibe.",
-      "settingUnknown": "Ivyo ntibimenyekana."
+      "settingUnknown": "Ivyo ntibimenyekana.",
+      "staff2faRequired": "Andika kode yawe yo kwemeza.",
+      "staff2faSetupRequired": "Tangura kwemeza mu ntambwe zibiri.",
+      "staff2faInvalidCode": "Kode si yo.",
+      "staff2faLocked": "Kode nyinshi zitari zo: subira ugerageze haheze iminota 15.",
+      "staff2faAlreadyEnabled": "Vyari bisanzwe bitanguye.",
+      "staff2faNotStarted": "Banza ufotore kode QR."
     }
   },
   "dashboardOwner": {
@@ -1892,7 +1898,10 @@
         "sent": "Isaba ryarungitswe. Uwundi muntu acungera uburenganzira ategerezwa kuryemeza.",
         "incompatible": "Uburenganzira n’Amafaranga ntibishobora guhabwa umuntu umwe.",
         "readOnly": "Abacungera uburenganzira gusa ni bo bashobora gusaba ihinduka ry’ibikorwa.",
-        "loadError": "Ntivyakunze kwerekana abakozi."
+        "loadError": "Ntivyakunze kwerekana abakozi.",
+        "resetMfa": "Subiramwo kwemeza mu ntambwe zibiri",
+        "resetMfaConfirm": "{name} azotegerezwa gusubira gutangura kwemeza (yataye terefone). Bandanya?",
+        "resetMfaDone": "Vyasubiwemwo."
       },
       "approvals": {
         "title": "Ivyo kwemeza",
@@ -1988,7 +1997,12 @@
           "SETTING_CHANGE_REJECTED": "Ihinduka ryanswe",
           "SETTING_CHANGE_CANCELLED": "Isaba ryahagaritswe",
           "FEATURE_DISABLED_IMMEDIATELY": "Igikorwa cahagaritswe (ingorane)",
-          "BOOST_GIFTED": "Boost yatanzwe nk’impano"
+          "BOOST_GIFTED": "Boost yatanzwe nk’impano",
+          "MFA_ENABLED": "Kwemeza mu ntambwe zibiri vyatanguye",
+          "MFA_VERIFY": "Kode yo kwemeza",
+          "MFA_ENABLE": "Gutangura kwemeza",
+          "MFA_RECOVERY_CODE_USED": "Kode y’ingoboka yakoreshejwe",
+          "MFA_RESET": "Kwemeza vyasubiwemwo"
         }
       },
       "readOnlyPage": "Kuraba gusa: igikorwa cawe ntikikwemerera gukora kuri uru rupapuro."
@@ -2076,6 +2090,27 @@
       "applied": "Igikorwa cahagaritswe.",
       "loadError": "Ntivyakunze kwerekana ingene bitunganijwe.",
       "emergencyCutoff": "guhagarikwa ako kanya (ingorane)"
+    },
+    "mfa": {
+      "title": "Kwemeza mu ntambwe zibiri",
+      "setupIntro": "Ni itegeko ku bakozi: uretse ijambo ry’ibanga, kode y’ibiharuro 6 iva kuri terefone yawe.",
+      "verifyIntro": "Andika kode y’ibiharuro 6 yerekanwa n’aporogarama yawe.",
+      "step1": "Shiramwo aporogarama yo kwemeza (Google Authenticator, Microsoft Authenticator, FreeOTP…).",
+      "step2": "Fotora kode QR igiye kuboneka.",
+      "step3": "Andika kode ya mbere y’ibiharuro 6 kugira wemeze.",
+      "start": "Tangura kwemeza mu ntambwe zibiri",
+      "scan": "Fotora iyi kode QR n’aporogarama yawe.",
+      "qrAlt": "Kode QR yo kwemeza",
+      "manualKey": "Canke wandike iyi mfunguzo wewe nyene:",
+      "firstCode": "Kode y’ibiharuro 6",
+      "code": "Kode",
+      "activate": "Tangura",
+      "confirm": "Emeza",
+      "recoveryHint": "Wataye terefone? Andika imwe muri kode zawe z’ingoboka.",
+      "recoveryIntro": "Vyatanguye. Bika izi kode z’ingoboka ahantu hizigiwe: imwe imwe ikwinjiza rimwe utagira terefone.",
+      "recoveryWarning": "Ntizizosubira kwerekanwa. Utagira terefone canke kode y’ingoboka, uwucungera uburenganzira azotegerezwa kubisubiramwo.",
+      "recoverySaved": "Nanditse kode zanje, bandanya",
+      "error": "Ntivyakunze kugenzura."
     }
   },
   "about": {

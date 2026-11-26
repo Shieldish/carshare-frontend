@@ -7,6 +7,7 @@ import type { Booking } from '@/types/booking';
 import type { OwnerFinancialSummary, TransactionDetail, Expense, CreateExpenseData, UpdateExpenseData } from '@/types/financial';
 import type { UpdateVerificationStatusDto } from '@/types/admin';
 import type { Page } from '@/types/page';
+import { STAFF_MFA_EVENT, STAFF_SESSION_HEADER, clearStaffSession, getStaffSession } from './staffSession';
 
 export class ApiError extends Error {
   status: number;
@@ -60,6 +61,11 @@ const authenticatedFetch = async (path: string, options: RequestInit = {}) => {
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
+  // Session d'administration (double authentification de l'équipe) : ignorée pour les autres comptes.
+  const staffSession = getStaffSession();
+  if (staffSession) {
+    headers.set(STAFF_SESSION_HEADER, staffSession);
+  }
 
   // ✅ CORRECTION : Ajout de cache: 'no-store' pour empêcher Next.js de servir de vieilles données
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -96,6 +102,14 @@ const authenticatedFetch = async (path: string, options: RequestInit = {}) => {
       errorData = JSON.parse(errorText);
     } catch {
       errorData = { message: errorText || 'Erreur inconnue' };
+    }
+    // Session d'administration EXPIRÉE (on en avait une, le serveur la refuse) : l'espace admin
+    // redemande le code. Sans session, rien à signaler : la porte est déjà affichée, et relancer
+    // la lecture des droits à chaque refus ferait une boucle de requêtes.
+    if (response.status === 403 && typeof errorData.code === 'string' && errorData.code.startsWith('STAFF_2FA')
+        && typeof window !== 'undefined' && staffSession) {
+      clearStaffSession();
+      window.dispatchEvent(new Event(STAFF_MFA_EVENT));
     }
     throw new ApiError(
       errorData.message || errorData.error || `Erreur API avec le statut ${response.status}`,

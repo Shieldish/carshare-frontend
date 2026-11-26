@@ -336,7 +336,13 @@
       "invalidDuration": "Durée invalide : entre 1 et 12 mois.",
       "featureDisabled": "Cette fonctionnalité est momentanément indisponible.",
       "settingInvalidValue": "Valeur refusée : vérifiez le format et les limites.",
-      "settingUnknown": "Réglage inconnu."
+      "settingUnknown": "Réglage inconnu.",
+      "staff2faRequired": "Entrez votre code de double authentification.",
+      "staff2faSetupRequired": "Activez la double authentification.",
+      "staff2faInvalidCode": "Code incorrect.",
+      "staff2faLocked": "Trop de codes faux : réessayez dans 15 minutes.",
+      "staff2faAlreadyEnabled": "La double authentification est déjà activée.",
+      "staff2faNotStarted": "Commencez par scanner le QR code."
     }
   },
   "dashboardOwner": {
@@ -1890,7 +1896,10 @@
         "sent": "Demande envoyée. Une autre personne qui gère les accès doit l'approuver.",
         "incompatible": "Accès et Finance ne peuvent pas être confiés à la même personne.",
         "readOnly": "Seules les personnes qui gèrent les accès peuvent demander un changement de rôles.",
-        "loadError": "Impossible de charger l'équipe."
+        "loadError": "Impossible de charger l'équipe.",
+        "resetMfa": "Réinitialiser la double authentification",
+        "resetMfaConfirm": "{name} devra réactiver sa double authentification (téléphone perdu). Continuer ?",
+        "resetMfaDone": "Double authentification réinitialisée."
       },
       "approvals": {
         "title": "À approuver",
@@ -1986,7 +1995,12 @@
           "SETTING_CHANGE_REJECTED": "Changement de réglage refusé",
           "SETTING_CHANGE_CANCELLED": "Demande de réglage annulée",
           "FEATURE_DISABLED_IMMEDIATELY": "Fonctionnalité coupée (urgence)",
-          "BOOST_GIFTED": "Boost offert"
+          "BOOST_GIFTED": "Boost offert",
+          "MFA_ENABLED": "Double authentification activée",
+          "MFA_VERIFY": "Code de double authentification",
+          "MFA_ENABLE": "Activation de la double authentification",
+          "MFA_RECOVERY_CODE_USED": "Code de secours utilisé",
+          "MFA_RESET": "Double authentification réinitialisée"
         }
       },
       "readOnlyPage": "Lecture seule : votre rôle ne permet pas d'agir sur cette page."
@@ -2074,6 +2088,27 @@
       "applied": "Fonctionnalité coupée.",
       "loadError": "Impossible de charger les réglages.",
       "emergencyCutoff": "coupure immédiate (urgence)"
+    },
+    "mfa": {
+      "title": "Double authentification",
+      "setupIntro": "Obligatoire pour l'équipe : en plus du mot de passe, un code à 6 chiffres de votre téléphone.",
+      "verifyIntro": "Entrez le code à 6 chiffres affiché par votre application d'authentification.",
+      "step1": "Installez une application d'authentification (Google Authenticator, Microsoft Authenticator, FreeOTP…).",
+      "step2": "Scannez le QR code qui va s'afficher.",
+      "step3": "Entrez le premier code à 6 chiffres pour confirmer.",
+      "start": "Activer la double authentification",
+      "scan": "Scannez ce QR code avec votre application d'authentification.",
+      "qrAlt": "QR code de double authentification",
+      "manualKey": "Ou saisissez cette clé à la main :",
+      "firstCode": "Code à 6 chiffres",
+      "code": "Code",
+      "activate": "Activer",
+      "confirm": "Valider",
+      "recoveryHint": "Téléphone perdu ? Entrez un de vos codes de secours.",
+      "recoveryIntro": "Double authentification activée. Gardez ces codes de secours en lieu sûr : chacun permet d'entrer une fois sans téléphone.",
+      "recoveryWarning": "Ils ne seront plus jamais affichés. Sans téléphone ni code de secours, une personne qui gère les accès devra réinitialiser votre double authentification.",
+      "recoverySaved": "J'ai noté mes codes, continuer",
+      "error": "La double authentification n'a pas pu être vérifiée."
     }
   },
   "about": {

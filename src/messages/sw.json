@@ -338,7 +338,13 @@
       "invalidDuration": "Muda si sahihi: kati ya mwezi 1 na 12.",
       "featureDisabled": "Kipengele hiki hakipatikani kwa sasa.",
       "settingInvalidValue": "Thamani imekataliwa: angalia muundo na mipaka.",
-      "settingUnknown": "Mpangilio haujulikani."
+      "settingUnknown": "Mpangilio haujulikani.",
+      "staff2faRequired": "Weka msimbo wako wa uthibitishaji.",
+      "staff2faSetupRequired": "Washa uthibitishaji wa hatua mbili.",
+      "staff2faInvalidCode": "Msimbo si sahihi.",
+      "staff2faLocked": "Misimbo mingi isiyo sahihi: jaribu tena baada ya dakika 15.",
+      "staff2faAlreadyEnabled": "Uthibitishaji tayari umewashwa.",
+      "staff2faNotStarted": "Anza kwa kuchanganua msimbo wa QR."
     }
   },
   "dashboardOwner": {
@@ -1892,7 +1898,10 @@
         "sent": "Ombi limetumwa. Mtu mwingine anayesimamia ruhusa lazima aliidhinishe.",
         "incompatible": "Ruhusa na Fedha haviwezi kupewa mtu mmoja.",
         "readOnly": "Ni wanaosimamia ruhusa tu wanaoweza kuomba badiliko la majukumu.",
-        "loadError": "Imeshindwa kupakia timu."
+        "loadError": "Imeshindwa kupakia timu.",
+        "resetMfa": "Weka upya uthibitishaji wa hatua mbili",
+        "resetMfaConfirm": "{name} atalazimika kuwasha tena uthibitishaji (simu imepotea). Endelea?",
+        "resetMfaDone": "Uthibitishaji umewekwa upya."
       },
       "approvals": {
         "title": "Za kuidhinisha",
@@ -1988,7 +1997,12 @@
           "SETTING_CHANGE_REJECTED": "Badiliko la mpangilio limekataliwa",
           "SETTING_CHANGE_CANCELLED": "Ombi la mpangilio limeghairiwa",
           "FEATURE_DISABLED_IMMEDIATELY": "Kipengele kimezimwa (dharura)",
-          "BOOST_GIFTED": "Boost imetolewa zawadi"
+          "BOOST_GIFTED": "Boost imetolewa zawadi",
+          "MFA_ENABLED": "Uthibitishaji umewashwa",
+          "MFA_VERIFY": "Msimbo wa uthibitishaji",
+          "MFA_ENABLE": "Kuwasha uthibitishaji",
+          "MFA_RECOVERY_CODE_USED": "Msimbo wa dharura umetumika",
+          "MFA_RESET": "Uthibitishaji umewekwa upya"
         }
       },
       "readOnlyPage": "Kusoma tu: jukumu lako haliruhusu vitendo kwenye ukurasa huu."
@@ -2076,6 +2090,27 @@
       "applied": "Kipengele kimezimwa.",
       "loadError": "Imeshindwa kupakia mipangilio.",
       "emergencyCutoff": "kuzimwa papo hapo (dharura)"
+    },
+    "mfa": {
+      "title": "Uthibitishaji wa hatua mbili",
+      "setupIntro": "Ni lazima kwa timu: pamoja na nenosiri, msimbo wa tarakimu 6 kutoka kwenye simu yako.",
+      "verifyIntro": "Weka msimbo wa tarakimu 6 unaoonyeshwa na programu yako ya uthibitishaji.",
+      "step1": "Sakinisha programu ya uthibitishaji (Google Authenticator, Microsoft Authenticator, FreeOTP…).",
+      "step2": "Changanua msimbo wa QR utakaoonekana.",
+      "step3": "Weka msimbo wa kwanza wa tarakimu 6 kuthibitisha.",
+      "start": "Washa uthibitishaji wa hatua mbili",
+      "scan": "Changanua msimbo huu wa QR kwa programu yako ya uthibitishaji.",
+      "qrAlt": "Msimbo wa QR wa uthibitishaji",
+      "manualKey": "Au andika ufunguo huu mwenyewe:",
+      "firstCode": "Msimbo wa tarakimu 6",
+      "code": "Msimbo",
+      "activate": "Washa",
+      "confirm": "Thibitisha",
+      "recoveryHint": "Umepoteza simu? Weka mojawapo ya misimbo yako ya dharura.",
+      "recoveryIntro": "Uthibitishaji umewashwa. Hifadhi misimbo hii ya dharura mahali salama: kila mmoja unakuingiza mara moja bila simu.",
+      "recoveryWarning": "Haitaonyeshwa tena kamwe. Bila simu wala msimbo wa dharura, mtu anayesimamia ruhusa atalazimika kuweka upya uthibitishaji wako.",
+      "recoverySaved": "Nimehifadhi misimbo yangu, endelea",
+      "error": "Uthibitishaji haukuweza kukaguliwa."
     }
   },
   "about": {

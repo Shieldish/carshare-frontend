@@ -70,7 +70,13 @@ type ToastErrorKey =
   | 'invalidDuration'
   | 'featureDisabled'
   | 'settingInvalidValue'
-  | 'settingUnknown';
+  | 'settingUnknown'
+  | 'staff2faRequired'
+  | 'staff2faSetupRequired'
+  | 'staff2faInvalidCode'
+  | 'staff2faLocked'
+  | 'staff2faAlreadyEnabled'
+  | 'staff2faNotStarted';
 
 const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_CREDENTIALS: 'invalidCredentials',
@@ -142,6 +148,13 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   FEATURE_DISABLED: 'featureDisabled',
   SETTING_INVALID_VALUE: 'settingInvalidValue',
   SETTING_UNKNOWN: 'settingUnknown',
+  // Double authentification de l'équipe
+  STAFF_2FA_REQUIRED: 'staff2faRequired',
+  STAFF_2FA_SETUP_REQUIRED: 'staff2faSetupRequired',
+  STAFF_2FA_INVALID_CODE: 'staff2faInvalidCode',
+  STAFF_2FA_LOCKED: 'staff2faLocked',
+  STAFF_2FA_ALREADY_ENABLED: 'staff2faAlreadyEnabled',
+  STAFF_2FA_NOT_STARTED: 'staff2faNotStarted',
 };
 
 // Traduit une erreur API en clé du namespace `toast.errors`, sans dépendre

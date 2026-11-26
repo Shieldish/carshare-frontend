@@ -29,6 +29,7 @@ import {
   FileX
 } from 'lucide-react';
 import type { UpdateVerificationStatusDto } from '@/types/admin';
+import { authHeaders } from '@/lib/staffSession';
 import {
   Badge,
   Button,
@@ -91,7 +92,7 @@ const SecureLightbox = ({ userId, docType, title, onClose }: { userId: number, d
 
         const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';
         const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/document/${docType}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: authHeaders(token)
         });
 
         if (!response.ok) throw new Error("Erreur de récupération");

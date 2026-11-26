@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { FileX, Loader2, ZoomIn, X, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { authHeaders } from '@/lib/staffSession';
 
 interface ProtectedImageProps {
   userId: number;
@@ -31,7 +32,7 @@ export default function ProtectedImage({ userId, docType, alt, className, fill }
 
         // Appel au Proxy Backend pour récupérer l'image en toute sécurité
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/admin/users/${userId}/document/${docType}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: authHeaders(token)
         });
 
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -146,7 +147,7 @@ export const openProtectedDocument = async (userId: number, docType: 'identity' 
   try {
     const token = localStorage.getItem('jwt_token');
     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/admin/users/${userId}/document/${docType}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: authHeaders(token)
     });
 
     if (!response.ok) throw new Error("Document inaccessible");
@@ -174,7 +175,7 @@ export const openProtectedVehicleDocument = async (
   try {
     const token = localStorage.getItem('jwt_token');
     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/vehicles/${vehicleId}/document/${docType}`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: authHeaders(token)
     });
 
     if (!response.ok) throw new Error("Document inaccessible");

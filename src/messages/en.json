@@ -336,7 +336,13 @@
       "invalidDuration": "Invalid duration: between 1 and 12 months.",
       "featureDisabled": "This feature is temporarily unavailable.",
       "settingInvalidValue": "Value refused: check the format and limits.",
-      "settingUnknown": "Unknown setting."
+      "settingUnknown": "Unknown setting.",
+      "staff2faRequired": "Enter your two-factor code.",
+      "staff2faSetupRequired": "Turn on two-factor authentication.",
+      "staff2faInvalidCode": "Wrong code.",
+      "staff2faLocked": "Too many wrong codes: try again in 15 minutes.",
+      "staff2faAlreadyEnabled": "Two-factor authentication is already on.",
+      "staff2faNotStarted": "Start by scanning the QR code."
     }
   },
   "dashboardOwner": {
@@ -1890,7 +1896,10 @@
         "sent": "Request sent. Another person who manages access must approve it.",
         "incompatible": "Access and Finance cannot be given to the same person.",
         "readOnly": "Only people who manage access can request a role change.",
-        "loadError": "Could not load the team."
+        "loadError": "Could not load the team.",
+        "resetMfa": "Reset two-factor authentication",
+        "resetMfaConfirm": "{name} will have to set up two-factor authentication again (lost phone). Continue?",
+        "resetMfaDone": "Two-factor authentication reset."
       },
       "approvals": {
         "title": "To approve",
@@ -1986,7 +1995,12 @@
           "SETTING_CHANGE_REJECTED": "Setting change rejected",
           "SETTING_CHANGE_CANCELLED": "Setting request cancelled",
           "FEATURE_DISABLED_IMMEDIATELY": "Feature switched off (emergency)",
-          "BOOST_GIFTED": "Boost gifted"
+          "BOOST_GIFTED": "Boost gifted",
+          "MFA_ENABLED": "Two-factor authentication turned on",
+          "MFA_VERIFY": "Two-factor code",
+          "MFA_ENABLE": "Two-factor activation",
+          "MFA_RECOVERY_CODE_USED": "Recovery code used",
+          "MFA_RESET": "Two-factor authentication reset"
         }
       },
       "readOnlyPage": "Read only: your role does not allow actions on this page."
@@ -2074,6 +2088,27 @@
       "applied": "Feature switched off.",
       "loadError": "Could not load the settings.",
       "emergencyCutoff": "immediate switch-off (emergency)"
+    },
+    "mfa": {
+      "title": "Two-factor authentication",
+      "setupIntro": "Mandatory for the team: on top of the password, a 6-digit code from your phone.",
+      "verifyIntro": "Enter the 6-digit code shown by your authenticator app.",
+      "step1": "Install an authenticator app (Google Authenticator, Microsoft Authenticator, FreeOTP…).",
+      "step2": "Scan the QR code that will appear.",
+      "step3": "Enter the first 6-digit code to confirm.",
+      "start": "Turn on two-factor authentication",
+      "scan": "Scan this QR code with your authenticator app.",
+      "qrAlt": "Two-factor authentication QR code",
+      "manualKey": "Or type this key manually:",
+      "firstCode": "6-digit code",
+      "code": "Code",
+      "activate": "Turn on",
+      "confirm": "Confirm",
+      "recoveryHint": "Lost your phone? Enter one of your recovery codes.",
+      "recoveryIntro": "Two-factor authentication is on. Keep these recovery codes somewhere safe: each lets you in once without your phone.",
+      "recoveryWarning": "They will never be shown again. Without your phone or a recovery code, a person who manages access will have to reset your two-factor authentication.",
+      "recoverySaved": "I have saved my codes, continue",
+      "error": "Two-factor authentication could not be checked."
     }
   },
   "about": {

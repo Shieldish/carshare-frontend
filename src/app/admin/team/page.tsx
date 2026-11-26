@@ -66,6 +66,17 @@ export default function AdminTeamPage() {
     resetErrors();
   };
 
+  // Téléphone perdu : la personne devra réactiver la double authentification (jamais pour soi-même).
+  const resetMfa = async (member: StaffMember) => {
+    if (!window.confirm(t('resetMfaConfirm', { name: member.person.name }))) return;
+    try {
+      await apiClient.post(`/api/admin/staff/${member.person.id}/mfa/reset`, {});
+      toast.success(t('resetMfaDone'));
+    } catch (error) {
+      toast.error(apiErrorText(error, tToast, t('loadError')));
+    }
+  };
+
   const toggleRole = (role: StaffRole) => {
     setRoles((current) => (current.includes(role) ? current.filter((r) => r !== role) : sortRoles([...current, role])));
     clearError('roles');
@@ -155,9 +166,14 @@ export default function AdminTeamPage() {
                 )}
                 {member.pendingRequest && <Badge variant="warning">{t('pending')}</Badge>}
               </div>
-              {canManage && !member.pendingRequest && (
-                <div>
-                  <Button size="sm" variant="outline" onClick={() => open('edit', member)}>{t('editRoles')}</Button>
+              {canManage && (
+                <div className="flex flex-wrap gap-2">
+                  {!member.pendingRequest && (
+                    <Button size="sm" variant="outline" onClick={() => open('edit', member)}>{t('editRoles')}</Button>
+                  )}
+                  {!isMe && (
+                    <Button size="sm" variant="ghost" onClick={() => resetMfa(member)}>{t('resetMfa')}</Button>
+                  )}
                 </div>
               )}
             </Card>

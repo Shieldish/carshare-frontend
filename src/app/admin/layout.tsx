@@ -36,6 +36,8 @@ import LanguageSwitcher from '@/app/components/LanguageSwitcher';
 import NotificationBell from '@/app/components/NotificationBell';
 import { AdminAccessContext } from './AdminAccessContext';
 import type { MyAccess, Permission } from '@/lib/staff';
+import StaffMfaGate from './StaffMfaGate';
+import { STAFF_MFA_EVENT, clearStaffSession } from '@/lib/staffSession';
 
 /**
  * Espace d'administration (back-office), séparé du site public : pas d'en-tête ni de pied de
@@ -113,30 +115,49 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (!isAdmin) return;
     let cancelled = false;
-    Promise.allSettled([
-      apiClient.get('/api/admin/payment-ops/summary') as Promise<PaymentOpsSummary>,
-      apiClient.get('/api/admin/me/access') as Promise<MyAccess>,
-      apiClient.get('/api/admin/dashboard-stats') as Promise<{ documentsToReview?: number }>,
-    ]).then(([summary, me, stats]) => {
+    // D'abord mes droits : tant que le code de double authentification n'est pas donné, les
+    // compteurs seraient refusés, inutile de les demander.
+    (async () => {
+      let mine: MyAccess | null = null;
+      try {
+        mine = await apiClient.get('/api/admin/me/access') as MyAccess;
+      } catch {
+        mine = null;
+      }
+      if (cancelled) return;
+      setAccess(mine);
+      if (!mine || (mine.mfaRequired && !mine.mfaVerified)) {
+        setCounts(null);
+        return;
+      }
+      const [summary, stats] = await Promise.allSettled([
+        apiClient.get('/api/admin/payment-ops/summary') as Promise<PaymentOpsSummary>,
+        apiClient.get('/api/admin/dashboard-stats') as Promise<{ documentsToReview?: number }>,
+      ]);
       if (cancelled) return;
       const s = summary.status === 'fulfilled' ? summary.value : null;
-      const mine = me.status === 'fulfilled' ? me.value : null;
-      setAccess(mine);
       setCounts({
         payments: s ? s.paymentsToReview + s.payoutsToSend + s.payoutsFailed + s.refundsToSend + s.refundsFailed + s.complaintsOpen : 0,
         paymentsUrgent: s
           ? s.paymentsToReviewLate + s.payoutsFailed + s.refundsFailed + s.settlementsPastLegalDeadline + s.complaintsOverdue > 0
           : false,
-        approvals: mine?.approvalsWaiting ?? 0,
+        approvals: mine.approvalsWaiting ?? 0,
         users: stats.status === 'fulfilled' ? stats.value.documentsToReview ?? 0 : 0,
       });
-    });
+    })();
     return () => {
       cancelled = true;
     };
   }, [isAdmin, pathname, reloadKey]);
 
+  // Le serveur réclame le code (session expirée) : on relit les droits, la porte s'affiche.
+  useEffect(() => {
+    window.addEventListener(STAFF_MFA_EVENT, reload);
+    return () => window.removeEventListener(STAFF_MFA_EVENT, reload);
+  }, [reload]);
+
   const can = useCallback((permission: Permission) => !!access?.permissions.includes(permission), [access]);
+  const mfaPending = !!access && access.mfaRequired && !access.mfaVerified;
   const accessValue = useMemo(() => ({ access, can, reload }), [access, can, reload]);
 
   // Échap ferme le menu sur mobile.
@@ -209,6 +230,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
   const handleLogout = () => {
+    clearStaffSession();
     logout();
     router.push('/');
   };
@@ -405,7 +427,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         )}
 
         <AdminAccessContext.Provider value={accessValue}>
-          <div className="min-w-0 flex-1">{children}</div>
+          <div className="min-w-0 flex-1">
+            {mfaPending ? <StaffMfaGate key={String(access.mfaEnabled)} enabled={access.mfaEnabled} onVerified={reload} /> : children}
+          </div>
         </AdminAccessContext.Provider>
       </div>
     </div>

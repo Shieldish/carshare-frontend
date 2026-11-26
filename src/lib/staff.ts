@@ -27,6 +27,10 @@ export interface MyAccess {
   permissions: Permission[];
   conflicts: StaffRole[][];
   approvalsWaiting: number;
+  /** Double authentification : exigée, activée, session ouverte avec un code. */
+  mfaRequired: boolean;
+  mfaEnabled: boolean;
+  mfaVerified: boolean;
 }
 
 export interface StaffMember {
