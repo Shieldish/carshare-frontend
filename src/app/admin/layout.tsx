@@ -1,7 +1,7 @@
 // src/app/admin/layout.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -10,6 +10,7 @@ import { useTheme } from 'next-themes';
 import {
   AlertTriangle,
   Car,
+  ClipboardCheck,
   ChevronsLeft,
   ExternalLink,
   LayoutDashboard,
@@ -17,7 +18,9 @@ import {
   Megaphone,
   Menu,
   Moon,
+  ScrollText,
   Shield,
+  ShieldAlert,
   Star,
   Sun,
   UserCog,
@@ -30,6 +33,8 @@ import { apiClient } from '@/lib/apiClient';
 import { cn } from '@/lib/cn';
 import LanguageSwitcher from '@/app/components/LanguageSwitcher';
 import NotificationBell from '@/app/components/NotificationBell';
+import { AdminAccessContext } from './AdminAccessContext';
+import type { MyAccess, Permission } from '@/lib/staff';
 
 /**
  * Espace d'administration (back-office), séparé du site public : pas d'en-tête ni de pied de
@@ -40,13 +45,15 @@ import NotificationBell from '@/app/components/NotificationBell';
 // Seuls les paiements ont un compteur fiable de tâches à traiter. Le chiffre « vérifications en
 // attente » du tableau de bord compte tous les comptes non vérifiés, même sans document envoyé :
 // il ne dit pas ce que l'admin doit traiter, donc pas de compteur sur « Utilisateurs ».
-type CountKey = 'payments';
+type CountKey = 'payments' | 'approvals';
 
 interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   href: string;
   count?: CountKey;
+  /** Rubrique visible seulement avec cette permission. */
+  permission?: Permission;
 }
 
 interface NavSection {
@@ -58,6 +65,8 @@ interface Counts {
   payments: number;
   /** Au moins une tâche en retard ou en échec : le compteur passe en rouge. */
   paymentsUrgent: boolean;
+  /** Demandes de changement de rôles que je peux approuver. */
+  approvals: number;
 }
 
 interface PaymentOpsSummary {
@@ -75,6 +84,7 @@ interface PaymentOpsSummary {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const t = useTranslations('admin.layout');
   const tNav = useTranslations('nav');
+  const tStaff = useTranslations('admin.staff');
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -83,6 +93,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [counts, setCounts] = useState<Counts | null>(null);
+  const [access, setAccess] = useState<MyAccess | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   const isAdmin = user?.role === 'ADMIN';
 
@@ -97,22 +110,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (!isAdmin) return;
     let cancelled = false;
-    (apiClient.get('/api/admin/payment-ops/summary') as Promise<PaymentOpsSummary>)
-      .then((s) => {
-        if (cancelled) return;
-        setCounts({
-          payments: s.paymentsToReview + s.payoutsToSend + s.payoutsFailed + s.refundsToSend + s.refundsFailed + s.complaintsOpen,
-          paymentsUrgent:
-            s.paymentsToReviewLate + s.payoutsFailed + s.refundsFailed + s.settlementsPastLegalDeadline + s.complaintsOverdue > 0,
-        });
-      })
-      .catch(() => {
-        // Compteur indisponible : le menu s'affiche simplement sans chiffre.
+    Promise.allSettled([
+      apiClient.get('/api/admin/payment-ops/summary') as Promise<PaymentOpsSummary>,
+      apiClient.get('/api/admin/me/access') as Promise<MyAccess>,
+    ]).then(([summary, me]) => {
+      if (cancelled) return;
+      const s = summary.status === 'fulfilled' ? summary.value : null;
+      const mine = me.status === 'fulfilled' ? me.value : null;
+      setAccess(mine);
+      setCounts({
+        payments: s ? s.paymentsToReview + s.payoutsToSend + s.payoutsFailed + s.refundsToSend + s.refundsFailed + s.complaintsOpen : 0,
+        paymentsUrgent: s
+          ? s.paymentsToReviewLate + s.payoutsFailed + s.refundsFailed + s.settlementsPastLegalDeadline + s.complaintsOverdue > 0
+          : false,
+        approvals: mine?.approvalsWaiting ?? 0,
       });
+    });
     return () => {
       cancelled = true;
     };
-  }, [isAdmin, pathname]);
+  }, [isAdmin, pathname, reloadKey]);
+
+  const can = useCallback((permission: Permission) => !!access?.permissions.includes(permission), [access]);
+  const accessValue = useMemo(() => ({ access, can, reload }), [access, can, reload]);
 
   // Échap ferme le menu sur mobile.
   useEffect(() => {
@@ -124,7 +144,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isMobileMenuOpen]);
 
-  const sections: NavSection[] = [
+  const sections: NavSection[] = ([
     {
       title: t('sections.today'),
       items: [{ icon: LayoutDashboard, label: t('nav.dashboard'), href: '/admin' }],
@@ -148,7 +168,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       title: t('sections.marketing'),
       items: [{ icon: Megaphone, label: t('nav.promotions'), href: '/admin/promotions' }],
     },
-  ];
+    {
+      title: t('sections.security'),
+      items: [
+        { icon: ShieldAlert, label: t('nav.team'), href: '/admin/team' },
+        { icon: ClipboardCheck, label: t('nav.approvals'), href: '/admin/approvals', count: 'approvals', permission: 'STAFF_MANAGE' },
+        { icon: ScrollText, label: t('nav.audit'), href: '/admin/audit', permission: 'AUDIT_VIEW' },
+      ],
+    },
+  ] as NavSection[])
+    .map((section) => ({ ...section, items: section.items.filter((item) => !item.permission || can(item.permission)) }))
+    .filter((section) => section.items.length > 0);
 
   const isActive = (href: string) => pathname === href || (href !== '/admin' && !!pathname?.startsWith(href));
   const currentItem = sections.flatMap((section) => section.items).find((item) => isActive(item.href));
@@ -228,7 +258,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   const active = isActive(item.href);
                   const Icon = item.icon;
                   const count = item.count && counts ? counts[item.count] : 0;
-                  const urgent = item.count === 'payments' && !!counts?.paymentsUrgent;
+                  // Rouge : délai dépassé ou échec (paiements), ou décision attendue (approbations).
+                  // Seuls les paiements disent « en retard » : une demande à approuver ne l'est pas.
+                  const overdue = item.count === 'payments' && !!counts?.paymentsUrgent;
+                  const urgent = overdue || item.count === 'approvals';
                   return (
                     <li key={item.href}>
                       <Link
@@ -246,7 +279,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         <span className={cn('min-w-0 flex-1 truncate', isCollapsed && 'lg:sr-only')}>{item.label}</span>
                         {count > 0 && (
                           <span
-                            title={urgent ? `${t('pendingCount', { count })}, ${t('overdueHint')}` : t('pendingCount', { count })}
+                            title={overdue ? `${t('pendingCount', { count })}, ${t('overdueHint')}` : t('pendingCount', { count })}
                             className={cn(
                               'min-w-[1.5rem] rounded-full px-1.5 py-0.5 text-center text-xs font-bold tabular-nums',
                               urgent
@@ -256,7 +289,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             )}
                           >
                             {count}
-                            <span className="sr-only"> — {t('pendingCount', { count })}{urgent ? `, ${t('overdueHint')}` : ''}</span>
+                            <span className="sr-only"> — {t('pendingCount', { count })}{overdue ? `, ${t('overdueHint')}` : ''}</span>
                           </span>
                         )}
                       </Link>
@@ -346,7 +379,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </header>
 
-        <div className="min-w-0 flex-1">{children}</div>
+        {access && access.conflicts.length > 0 && (
+          <div className="border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800 dark:bg-amber-900/20 sm:px-6" role="status">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground">
+              <ShieldAlert className="h-4 w-4 flex-shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <span>
+                {t('conflictBanner', {
+                  pair: access.conflicts[0].map((role) => tStaff(`roles.${role}`)).join(' + '),
+                })}
+              </span>
+              <Link href="/admin/team" className="font-semibold text-primary underline-offset-2 hover:underline">
+                {t('conflictBannerLink')}
+              </Link>
+            </p>
+          </div>
+        )}
+
+        <AdminAccessContext.Provider value={accessValue}>
+          <div className="min-w-0 flex-1">{children}</div>
+        </AdminAccessContext.Provider>
       </div>
     </div>
   );

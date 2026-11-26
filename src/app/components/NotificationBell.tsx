@@ -78,6 +78,9 @@ const NOTIFICATION_ICONS: Record<string, IconComponent> = {
   PAYMENT_COMPLAINT_RECEIVED: MessageSquareWarning,
   PAYMENT_COMPLAINT_ANSWERED: MessageSquareWarning,
   PAYMENT_OPS_ALERT: Wallet,
+  // Séparation des tâches : demande de rôles à approuver, changement appliqué
+  STAFF_CHANGE_REQUESTED: ShieldAlert,
+  STAFF_CHANGE_APPLIED: ShieldCheck,
 };
 
 type NotifTranslator = {

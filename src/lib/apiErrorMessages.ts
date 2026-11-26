@@ -54,7 +54,20 @@ type ToastErrorKey =
   | 'complaintResponseRequired'
   | 'payoutAlreadyPaid'
   | 'refundAlreadyCompleted'
-  | 'settlementAlreadyClosed';
+  | 'settlementAlreadyClosed'
+  | 'permissionDenied'
+  | 'conflictOfInterest'
+  | 'selfApprovalForbidden'
+  | 'soloApprovalTooEarly'
+  | 'incompatibleRoles'
+  | 'lastAccessManager'
+  | 'staffAccountMustBeDedicated'
+  | 'staffRequestAlreadyPending'
+  | 'staffNoChange'
+  | 'staffReasonRequired'
+  | 'staffUserNotFound'
+  | 'staffRequestNotPending'
+  | 'invalidDuration';
 
 const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_CREDENTIALS: 'invalidCredentials',
@@ -108,6 +121,20 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   PAYOUT_ALREADY_PAID: 'payoutAlreadyPaid',
   REFUND_ALREADY_COMPLETED: 'refundAlreadyCompleted',
   SETTLEMENT_ALREADY_CLOSED: 'settlementAlreadyClosed',
+  // Séparation des tâches dans l'administration (StaffAccessException côté serveur)
+  PERMISSION_DENIED: 'permissionDenied',
+  CONFLICT_OF_INTEREST: 'conflictOfInterest',
+  SELF_APPROVAL_FORBIDDEN: 'selfApprovalForbidden',
+  SOLO_APPROVAL_TOO_EARLY: 'soloApprovalTooEarly',
+  INCOMPATIBLE_ROLES: 'incompatibleRoles',
+  LAST_ACCESS_MANAGER: 'lastAccessManager',
+  STAFF_ACCOUNT_MUST_BE_DEDICATED: 'staffAccountMustBeDedicated',
+  STAFF_REQUEST_ALREADY_PENDING: 'staffRequestAlreadyPending',
+  STAFF_NO_CHANGE: 'staffNoChange',
+  STAFF_REASON_REQUIRED: 'staffReasonRequired',
+  STAFF_USER_NOT_FOUND: 'staffUserNotFound',
+  STAFF_REQUEST_NOT_PENDING: 'staffRequestNotPending',
+  INVALID_DURATION: 'invalidDuration',
 };
 
 // Traduit une erreur API en clé du namespace `toast.errors`, sans dépendre
