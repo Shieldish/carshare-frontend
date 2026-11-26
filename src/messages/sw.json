@@ -232,10 +232,10 @@
       "phoneLabel": "Namba ya simu",
       "planLabel": "Chagua mpango wako wa usajili",
       "plan1Month": "Mwezi 1",
-      "plan1MonthPrice": "FBu 10,000",
+      "plan1MonthPrice": "FBu {amount}",
       "plan1Year": "Mwaka 1",
-      "plan1YearPrice": "FBu 100,000",
-      "plan1YearBadge": "OKOA 20,000",
+      "plan1YearPrice": "FBu {amount}",
+      "plan1YearBadge": "OKOA {amount}",
       "submitting": "Inaunda akaunti...",
       "submitButton": "Unda akaunti na ulipe",
       "backToIndividual": "Rudi kwenye usajili wa mtu binafsi",
@@ -335,7 +335,10 @@
       "staffReasonRequired": "Eleza kwa maneno machache kwa nini badiliko hili linahitajika.",
       "staffUserNotFound": "Hakuna akaunti yenye anwani hii.",
       "staffRequestNotPending": "Ombi hili tayari limeshughulikiwa.",
-      "invalidDuration": "Muda si sahihi: kati ya mwezi 1 na 12."
+      "invalidDuration": "Muda si sahihi: kati ya mwezi 1 na 12.",
+      "featureDisabled": "Kipengele hiki hakipatikani kwa sasa.",
+      "settingInvalidValue": "Thamani imekataliwa: angalia muundo na mipaka.",
+      "settingUnknown": "Mpangilio haujulikani."
     }
   },
   "dashboardOwner": {
@@ -592,11 +595,11 @@
       "description": "Fungua vipengele maalum, punguza ada zako, na fanya wasifu wako uonekane vizuri.",
       "plan1Month": "Mwezi 1",
       "plan1MonthSub": "Bila ahadi",
-      "plan1MonthPrice": "FBu 10,000",
+      "plan1MonthPrice": "FBu {amount}",
       "plan1Year": "Mwaka 1",
       "plan1YearSub": "Malipo ya mara moja",
-      "plan1YearPrice": "FBu 100,000",
-      "plan1YearOldPrice": "FBu 120,000",
+      "plan1YearPrice": "FBu {amount}",
+      "plan1YearOldPrice": "FBu {amount}",
       "plan1YearBadge": "MIEZI 2 BURE",
       "continueButton": "Endelea kwenye malipo",
       "successTitle": "Hongera!",
@@ -1239,7 +1242,7 @@
       "bookingRequest": "Ombi la ukodishaji",
       "fromLabel": "Kutoka:",
       "toLabel": "Hadi:",
-      "yourShare": "Fungu lako: {amount} FBu (85%)",
+      "yourShare": "Fungu lako: {amount} FBu",
       "actionRequiredText": "Mteja anataka kukodisha gari lako kwa tarehe hizi. Je, gari lako linapatikana? Utapokea {amount} FBu wakati mkodishaji atakapopokea gari.",
       "confirmAvailability": "Thibitisha Upatikanaji",
       "vehicleNotAvailable": "Gari Halipatikani",
@@ -1480,14 +1483,16 @@
         "payments": "Malipo",
         "team": "Timu na ruhusa",
         "approvals": "Za kuidhinisha",
-        "audit": "Kumbukumbu"
+        "audit": "Kumbukumbu",
+        "settings": "Mipangilio"
       },
       "sections": {
         "today": "Leo",
         "operations": "Shughuli",
         "moderation": "Udhibiti",
         "marketing": "Masoko",
-        "security": "Usalama"
+        "security": "Usalama",
+        "platform": "Jukwaa"
       },
       "viewSite": "Tazama tovuti",
       "collapse": "Kunja menyu",
@@ -1891,7 +1896,7 @@
       },
       "approvals": {
         "title": "Za kuidhinisha",
-        "subtitle": "Mabadiliko ya majukumu yaliyoombwa. Huwezi kuidhinisha maombi yako mwenyewe.",
+        "subtitle": "Mabadiliko ya majukumu na mipangilio yaliyoombwa. Huwezi kuidhinisha maombi yako mwenyewe.",
         "empty": "Hakuna ombi linalosubiri.",
         "requestedBy": "Imeombwa na {name}, tarehe {date}",
         "before": "Kabla",
@@ -1977,9 +1982,100 @@
           "STAFF_CHANGE_APPROVED": "Badiliko la majukumu limeidhinishwa",
           "STAFF_CHANGE_REJECTED": "Badiliko la majukumu limekataliwa",
           "STAFF_CHANGE_CANCELLED": "Ombi la majukumu limeghairiwa",
-          "STAFF_ROLES_BOOTSTRAPPED": "Majukumu yametolewa mwanzoni"
+          "STAFF_ROLES_BOOTSTRAPPED": "Majukumu yametolewa mwanzoni",
+          "SETTING_CHANGE_REQUESTED": "Badiliko la mpangilio limeombwa",
+          "SETTING_CHANGE_APPROVED": "Badiliko la mpangilio limeidhinishwa",
+          "SETTING_CHANGE_REJECTED": "Badiliko la mpangilio limekataliwa",
+          "SETTING_CHANGE_CANCELLED": "Ombi la mpangilio limeghairiwa",
+          "FEATURE_DISABLED_IMMEDIATELY": "Kipengele kimezimwa (dharura)",
+          "BOOST_GIFTED": "Boost imetolewa zawadi"
         }
-      }
+      },
+      "readOnlyPage": "Kusoma tu: jukumu lako haliruhusu vitendo kwenye ukurasa huu."
+    },
+    "settings": {
+      "title": "Mipangilio",
+      "requestKind": "Mpangilio wa jukwaa",
+      "subtitle": "Bei, kanuni, vipengele na mawasiliano. Kila badiliko lazima liidhinishwe na mtu wa pili mwenye jukumu la Mipangilio; kuzima kipengele ni papo hapo.",
+      "groups": {
+        "PRICING": "Bei",
+        "RULES": "Kanuni",
+        "FEATURES": "Vipengele",
+        "CONTACT": "Mawasiliano ya msaada"
+      },
+      "groupNotes": {
+        "PRICING": "Inatumika kwa uhifadhi na malipo mapya; yaliyokwisha undwa yanabaki na kiasi chake. Sasisha pia masharti na FAQ.",
+        "RULES": "Inatumika pia kwa uhifadhi unaoendelea (kughairi, malipo kwa mmiliki). Sasisha pia masharti na FAQ.",
+        "FEATURES": "Kipengele kilichozimwa kinatoweka kwenye tovuti na seva inakikataa pia.",
+        "CONTACT": "Yanaonyeshwa kwa wateja (ukurasa wa mawasiliano, FAQ). Tupu: hayaonyeshwi."
+      },
+      "labels": {
+        "COMMISSION_STANDARD_PERCENT": "Commission (standard)",
+        "COMMISSION_PREMIUM_PERCENT": "Commission (Premium owner)",
+        "DEPOSIT_AMOUNT": "Deposit",
+        "PREMIUM_PRICE_MONTH": "Premium: price per month",
+        "PREMIUM_PRICE_YEAR": "Premium: price for 1 year",
+        "BOOST_PRICE_STANDARD": "Standard boost (per month)",
+        "BOOST_PRICE_PREMIUM": "Premium boost (per month)",
+        "BOOST_PRICE_ULTRA": "Ultra boost (per month)",
+        "CANCELLATION_FREE_HOURS": "Free cancellation until",
+        "CANCELLATION_LATE_REFUND_PERCENT": "Late cancellation: share of rental refunded",
+        "RELEASE_DELAY_HOURS": "Owner payout after",
+        "FEATURE_CARD_PAYMENTS": "Card payment",
+        "FEATURE_BOOSTS": "Boosts",
+        "FEATURE_PREMIUM": "Premium subscription",
+        "FEATURE_COMPANY_REGISTRATION": "Company sign-up",
+        "FEATURE_SHARE_LINKS": "“Pay for a relative”",
+        "FEATURE_DIASPORA_PAGE": "Diaspora page",
+        "SUPPORT_PHONE": "Support phone",
+        "SUPPORT_WHATSAPP": "Support WhatsApp",
+        "SUPPORT_EMAIL": "Support email"
+      },
+      "hints": {
+        "COMMISSION_STANDARD_PERCENT": "Paid by the customer, on top of the rental.",
+        "COMMISSION_PREMIUM_PERCENT": "For Premium owners' vehicles.",
+        "DEPOSIT_AMOUNT": "Held during the rental, returned afterwards.",
+        "PREMIUM_PRICE_MONTH": "",
+        "PREMIUM_PRICE_YEAR": "Usually less than 12 months.",
+        "BOOST_PRICE_STANDARD": "",
+        "BOOST_PRICE_PREMIUM": "",
+        "BOOST_PRICE_ULTRA": "",
+        "CANCELLATION_FREE_HOURS": "Hours before the rental starts.",
+        "CANCELLATION_LATE_REFUND_PERCENT": "The rest goes to the owner.",
+        "RELEASE_DELAY_HOURS": "Hours after the return.",
+        "FEATURE_CARD_PAYMENTS": "Requires an active card payment account.",
+        "FEATURE_BOOSTS": "Paid promotion of vehicles.",
+        "FEATURE_PREMIUM": "Reduced commission for subscribed owners.",
+        "FEATURE_COMPANY_REGISTRATION": "Business accounts with a subscription.",
+        "FEATURE_SHARE_LINKS": "Payment link to send to someone.",
+        "FEATURE_DIASPORA_PAGE": "Advice for paying from abroad.",
+        "SUPPORT_PHONE": "E.g. +257 79 00 00 00",
+        "SUPPORT_WHATSAPP": "Number that receives WhatsApp messages.",
+        "SUPPORT_EMAIL": ""
+      },
+      "on": "Kimewashwa",
+      "off": "Kimezimwa",
+      "notSet": "Hakijawekwa",
+      "defaultIs": "Chaguo-msingi: {value}",
+      "pending": "Badiliko linasubiri",
+      "edit": "Badilisha",
+      "turnOff": "Zima",
+      "turnOn": "Washa",
+      "dialogTitle": "Badilisha: {label}",
+      "currentValue": "Thamani ya sasa:",
+      "newValue": "Thamani mpya",
+      "emptyHides": "Acha tupu ili mawasiliano haya yasionyeshwe.",
+      "offWarning": "Kuzima kipengele ni papo hapo. Kukiwasha tena kutahitaji idhini ya mtu wa pili.",
+      "onWarning": "Kuwasha kipengele hiki lazima kuidhinishwe na mtu wa pili mwenye jukumu la Mipangilio.",
+      "reason": "Sababu",
+      "reasonPlaceholder": "Mf. orodha mpya ya bei iliyoidhinishwa kwenye kikao",
+      "submit": "Tuma ombi",
+      "submitOff": "Zima sasa",
+      "cancel": "Ghairi",
+      "sent": "Ombi limetumwa. Mtu mwingine mwenye jukumu la Mipangilio lazima aliidhinishe.",
+      "applied": "Kipengele kimezimwa.",
+      "loadError": "Imeshindwa kupakia mipangilio.",
+      "emergencyCutoff": "kuzimwa papo hapo (dharura)"
     }
   },
   "about": {
@@ -2447,7 +2543,9 @@
     "PAYMENT_OPS_ALERT": "Operesheni ya pesa ya kufanya: {amount} {currency}.",
     "PAYMENT_REJECTED": "Malipo yako hayakuweza kuthibitishwa. Hakikisha msimbo wako wa muamala kisha ujaribu tena.",
     "STAFF_CHANGE_REQUESTED": "Ombi la kubadilisha majukumu ya {target}, la kuidhinisha.",
-    "STAFF_CHANGE_APPLIED": "Majukumu ya {target} yamebadilishwa na {approver}."
+    "STAFF_CHANGE_APPLIED": "Majukumu ya {target} yamebadilishwa na {approver}.",
+    "SETTING_CHANGE_REQUESTED": "Badiliko la mpangilio ({setting}) linasubiri idhini yako.",
+    "SETTING_CHANGE_APPLIED": "Mpangilio umebadilishwa: {setting}."
   },
   "hosts": {
     "metaTitle": "{name} — Mwenyeji wa BudaxDrive",

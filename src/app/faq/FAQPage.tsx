@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { Input } from '@/app/components/ui';
+import { useSiteConfig, whatsappDigits } from '@/lib/siteConfig';
 
 interface FAQItem {
   id: number;
@@ -13,6 +14,7 @@ interface FAQItem {
 
 const FAQPage = () => {
   const t = useTranslations('faq');
+  const { config: siteConfig } = useSiteConfig();
   const [openItems, setOpenItems] = useState<number[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -116,16 +118,16 @@ const FAQPage = () => {
               {t('contactSubtitle')}
             </p>
             <div className="flex flex-col md:flex-row gap-4 justify-center">
-              <a
-                href="https://wa.me/25779123456?text=Bonjour%2C%20j%27ai%20une%20question%20concernant%20BudaxDrive."
+              {siteConfig.contact.whatsapp && <a
+                href={`https://wa.me/${whatsappDigits(siteConfig.contact.whatsapp)}?text=Bonjour%2C%20j%27ai%20une%20question%20concernant%20BudaxDrive.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-white text-primary px-8 py-3 rounded-xl font-semibold hover:bg-primary/10 transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
               >
                 {t('contactButton')}
-              </a>
+              </a>}
               <a
-                href="mailto:budaxdrive@gmail.com"
+                href={`mailto:${siteConfig.contact.email || 'budaxdrive@gmail.com'}`}
                 className="bg-transparent border-2 border-white text-white px-8 py-3 rounded-xl font-semibold hover:bg-white hover:text-primary transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1"
               >
                 {t('emailButton')}

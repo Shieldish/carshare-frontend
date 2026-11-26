@@ -19,6 +19,7 @@ import {
   Menu,
   Moon,
   ScrollText,
+  Settings2,
   Shield,
   ShieldAlert,
   Star,
@@ -42,18 +43,18 @@ import type { MyAccess, Permission } from '@/lib/staff';
  * compteurs « à traiter » viennent de routes admin existantes (aucune nouvelle route).
  */
 
-// Seuls les paiements ont un compteur fiable de tâches à traiter. Le chiffre « vérifications en
-// attente » du tableau de bord compte tous les comptes non vérifiés, même sans document envoyé :
-// il ne dit pas ce que l'admin doit traiter, donc pas de compteur sur « Utilisateurs ».
-type CountKey = 'payments' | 'approvals';
+// Compteurs de tâches à traiter : paiements (opérations d'argent), approbations (demandes de rôles),
+// utilisateurs (documents envoyés et pas encore vérifiés : « documentsToReview », pas l'ancien
+// « pendingVerifications » qui comptait aussi les comptes sans aucun document).
+type CountKey = 'payments' | 'approvals' | 'users';
 
 interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   href: string;
   count?: CountKey;
-  /** Rubrique visible seulement avec cette permission. */
-  permission?: Permission;
+  /** Rubrique visible seulement avec l'une de ces permissions. */
+  permissions?: Permission[];
 }
 
 interface NavSection {
@@ -67,6 +68,8 @@ interface Counts {
   paymentsUrgent: boolean;
   /** Demandes de changement de rôles que je peux approuver. */
   approvals: number;
+  /** Documents d'identité envoyés et pas encore vérifiés. */
+  users: number;
 }
 
 interface PaymentOpsSummary {
@@ -113,7 +116,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     Promise.allSettled([
       apiClient.get('/api/admin/payment-ops/summary') as Promise<PaymentOpsSummary>,
       apiClient.get('/api/admin/me/access') as Promise<MyAccess>,
-    ]).then(([summary, me]) => {
+      apiClient.get('/api/admin/dashboard-stats') as Promise<{ documentsToReview?: number }>,
+    ]).then(([summary, me, stats]) => {
       if (cancelled) return;
       const s = summary.status === 'fulfilled' ? summary.value : null;
       const mine = me.status === 'fulfilled' ? me.value : null;
@@ -124,6 +128,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           ? s.paymentsToReviewLate + s.payoutsFailed + s.refundsFailed + s.settlementsPastLegalDeadline + s.complaintsOverdue > 0
           : false,
         approvals: mine?.approvalsWaiting ?? 0,
+        users: stats.status === 'fulfilled' ? stats.value.documentsToReview ?? 0 : 0,
       });
     });
     return () => {
@@ -159,7 +164,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     {
       title: t('sections.moderation'),
       items: [
-        { icon: UserCog, label: t('nav.users'), href: '/admin/users' },
+        { icon: UserCog, label: t('nav.users'), href: '/admin/users', count: 'users' },
         { icon: Car, label: t('nav.vehicles'), href: '/admin/vehicles' },
         { icon: Star, label: t('nav.reviews'), href: '/admin/reviews' },
       ],
@@ -172,12 +177,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       title: t('sections.security'),
       items: [
         { icon: ShieldAlert, label: t('nav.team'), href: '/admin/team' },
-        { icon: ClipboardCheck, label: t('nav.approvals'), href: '/admin/approvals', count: 'approvals', permission: 'STAFF_MANAGE' },
-        { icon: ScrollText, label: t('nav.audit'), href: '/admin/audit', permission: 'AUDIT_VIEW' },
+        { icon: ClipboardCheck, label: t('nav.approvals'), href: '/admin/approvals', count: 'approvals', permissions: ['STAFF_MANAGE', 'SETTINGS_MANAGE'] },
+        { icon: ScrollText, label: t('nav.audit'), href: '/admin/audit', permissions: ['AUDIT_VIEW'] },
       ],
     },
+    {
+      title: t('sections.platform'),
+      items: [{ icon: Settings2, label: t('nav.settings'), href: '/admin/settings' }],
+    },
   ] as NavSection[])
-    .map((section) => ({ ...section, items: section.items.filter((item) => !item.permission || can(item.permission)) }))
+    .map((section) => ({ ...section, items: section.items.filter((item) => !item.permissions || item.permissions.some(can)) }))
     .filter((section) => section.items.length > 0);
 
   const isActive = (href: string) => pathname === href || (href !== '/admin' && !!pathname?.startsWith(href));

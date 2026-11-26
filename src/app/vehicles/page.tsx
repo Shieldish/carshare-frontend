@@ -9,9 +9,11 @@ import BoostModal from '../components/BoostModal';
 import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/app/components/ui';
+import { useSiteConfig } from '@/lib/siteConfig';
 
 function MyVehiclesContent() {
   const t = useTranslations('vehicles.myVehicles');
+  const { config: siteConfig } = useSiteConfig();
   const router = useRouter();
   const searchParams = useSearchParams();
   const highlightedVehicleId = searchParams.get('highlight') ? Number(searchParams.get('highlight')) : null;
@@ -253,7 +255,7 @@ function MyVehiclesContent() {
                 <MyVehicleCard
                   vehicle={vehicle}
                   onDelete={handleDeleteVehicle}
-                  onBoostClick={handleOpenBoostModal}
+                  onBoostClick={siteConfig.features.boosts ? handleOpenBoostModal : undefined}
                   onActiveChange={handleActiveChange}
                 />
               </div>

@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import ReadOnlyNotice from '../ReadOnlyNotice';
 import { useOnChange } from '@/hooks/useOnChange';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/AuthContext';
@@ -9,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/apiClient';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 import { useFieldErrors } from '@/lib/formErrors';
+import { useAdminAccess } from '../AdminAccessContext';
 import {
   AlertTriangle, 
   Loader2, 
@@ -69,6 +71,7 @@ const STATUS_BADGE: Record<IncidentReport['status'], BadgeVariant> = {
 export default function AdminIncidentsPage() {
   const t = useTranslations('admin.incidents');
   const tStatus = useTranslations('admin.incidents.statusLabels');
+  const { can } = useAdminAccess();
   const tf = useTranslations('forms.errors');
   const tToast = useTranslations('toast.errors');
   const { errors: modalErrors, formError: modalFormError, showErrors: showModalErrors, showFormError: showModalFormError,
@@ -266,6 +269,7 @@ export default function AdminIncidentsPage() {
         <p className="text-muted-foreground">
           {t('subtitle')}
         </p>
+        <div className="mt-3"><ReadOnlyNotice permissions={['INCIDENTS_MANAGE', 'INCIDENTS_ARBITRATE']} /></div>
       </div>
 
       {/* Affichage des erreurs si la requête a échoué */}
@@ -434,13 +438,13 @@ export default function AdminIncidentsPage() {
                   >
                     {t('modal.simpleTrackingTab')}
                   </button>
-                  <button
+                  {can('INCIDENTS_ARBITRATE') && <button
                     className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors flex items-center justify-center space-x-2 ${isFinancialMode ? 'bg-destructive text-destructive-foreground shadow' : 'text-muted-foreground hover:text-foreground'}`}
                     onClick={() => { setIsFinancialMode(true); resetModalErrors(); }}
                   >
                     <Banknote className="w-4 h-4" />
                     <span>{t('modal.financialArbitrationTab')}</span>
-                  </button>
+                  </button>}
                 </div>
               )}
 
@@ -556,7 +560,7 @@ export default function AdminIncidentsPage() {
                 {t('modal.cancel')}
               </Button>
 
-              {selectedIncident.status !== 'RESOLVED' && (
+              {selectedIncident.status !== 'RESOLVED' && (isFinancialMode ? can('INCIDENTS_ARBITRATE') : can('INCIDENTS_MANAGE')) && (
                 <Button
                   onClick={isFinancialMode ? handleFinancialResolution : handleUpdateStatus}
                   disabled={isUpdating}

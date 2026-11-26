@@ -17,6 +17,8 @@ interface DashboardStats {
   activePromotions: number;
   monthlyRevenue: number;
   pendingVerifications: number;
+  /** Documents envoyés et pas encore vérifiés (le vrai « à traiter »). */
+  documentsToReview?: number;
   usersTrendPercent: number | null;
   vehiclesTrendPercent: number | null;
   bookingsTrendPercent: number | null;
@@ -130,12 +132,12 @@ export default function AdminDashboardPage() {
     },
     {
       title: t('statCards.pendingVerifications'),
-      value: formatNumber(stats?.pendingVerifications || 0),
+      value: formatNumber(stats?.documentsToReview ?? stats?.pendingVerifications ?? 0),
       icon: TrendingUp,
       tone: 'destructive',
       link: '/admin/users',
       change: null,
-      isNew: (stats?.pendingVerifications ?? 0) > 0,
+      isNew: (stats?.documentsToReview ?? stats?.pendingVerifications ?? 0) > 0,
     },
   ];
 

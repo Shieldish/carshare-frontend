@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useReducer } from 'react';
+import ReadOnlyNotice from '../ReadOnlyNotice';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -95,6 +96,7 @@ export default function AdminPromotionsPage() {
   return (
     <div className="container mx-auto p-4 sm:p-6 md:p-8">
       <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-foreground">{t('pageTitle')}</h1>
+      <div className="mb-4"><ReadOnlyNotice permissions={['PROMOTIONS_MANAGE']} /></div>
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

@@ -81,6 +81,8 @@ const NOTIFICATION_ICONS: Record<string, IconComponent> = {
   // Séparation des tâches : demande de rôles à approuver, changement appliqué
   STAFF_CHANGE_REQUESTED: ShieldAlert,
   STAFF_CHANGE_APPLIED: ShieldCheck,
+  SETTING_CHANGE_REQUESTED: ShieldAlert,
+  SETTING_CHANGE_APPLIED: ShieldCheck,
 };
 
 type NotifTranslator = {

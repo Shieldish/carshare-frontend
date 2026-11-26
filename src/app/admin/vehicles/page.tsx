@@ -2,6 +2,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import ReadOnlyNotice from '../ReadOnlyNotice';
+import { useAdminAccess } from '../AdminAccessContext';
 import { useOnChange } from '@/hooks/useOnChange';
 import { useTranslations, useLocale } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
@@ -149,6 +151,7 @@ function VehicleComplianceSection({ vehicle }: { vehicle: AdminVehicle }) {
 
 export default function AdminVehiclesPage() {
   const t = useTranslations('admin.vehicles');
+  const { can } = useAdminAccess();
   const [vehicles, setVehicles] = useState<AdminVehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -300,6 +303,7 @@ export default function AdminVehiclesPage() {
           <p className="text-muted-foreground mt-2">
             {t('subtitle')}
           </p>
+          <div className="mt-3"><ReadOnlyNotice permissions={['VEHICLES_MODERATE', 'GIFTS_GRANT']} /></div>
         </div>
       </div>
 
@@ -346,7 +350,7 @@ export default function AdminVehiclesPage() {
                     <VehicleComplianceSection vehicle={vehicle} />
                   </div>
 
-                  <div className="flex flex-wrap gap-3 pt-4 border-t border-border">
+                  {can('VEHICLES_MODERATE') && <div className="flex flex-wrap gap-3 pt-4 border-t border-border">
                     <Button
                       onClick={() => handleUpdateStatusClick(vehicle.id, 'APPROVED')}
                       disabled={actionLoading === vehicle.id || !vehicle.registrationDocumentUrl || !vehicle.insuranceDocumentUrl || !vehicle.technicalControlDocumentUrl}
@@ -357,7 +361,7 @@ export default function AdminVehiclesPage() {
                     <Button variant="outline" onClick={() => handleUpdateStatusClick(vehicle.id, 'REJECTED')} disabled={actionLoading === vehicle.id} className="flex-1">
                       <XCircle className="w-5 h-5" /> {t('reject')}
                     </Button>
-                  </div>
+                  </div>}
                 </div>
               ))}
             </div>
@@ -404,7 +408,7 @@ export default function AdminVehiclesPage() {
                   </div>
                   <div className="mt-auto pt-4 border-t border-border flex flex-col gap-2">
                     {/* ✅ NOUVEAU : Bouton Boost */}
-                    <button
+                    {can('GIFTS_GRANT') && <button
                       onClick={() => handleBoostClick(vehicle)}
                       disabled={actionLoading === vehicle.id || vehicle.isBoosted}
                       className="w-full bg-accent/10 text-accent hover:bg-accent hover:text-accent-foreground py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 border border-accent/20 hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed"
@@ -412,10 +416,10 @@ export default function AdminVehiclesPage() {
                     >
                       {actionLoading === vehicle.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Flame className="w-4 h-4" />}
                       {vehicle.isBoosted ? t('boostButton.alreadyBoosted') : t('boostButton.boost')}
-                    </button>
-                    <Button variant="outline" onClick={() => handleUpdateStatusClick(vehicle.id, 'SUSPENDED_BY_ADMIN')} disabled={actionLoading === vehicle.id} className="w-full !text-destructive !border-destructive/30 hover:!bg-destructive/10">
+                    </button>}
+                    {can('VEHICLES_MODERATE') && <Button variant="outline" onClick={() => handleUpdateStatusClick(vehicle.id, 'SUSPENDED_BY_ADMIN')} disabled={actionLoading === vehicle.id} className="w-full !text-destructive !border-destructive/30 hover:!bg-destructive/10">
                       {actionLoading === vehicle.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ban className="w-4 h-4" />} {t('suspendVehicle')}
-                    </Button>
+                    </Button>}
                   </div>
                 </div>
               ))}
@@ -458,9 +462,9 @@ export default function AdminVehiclesPage() {
                     <VehicleComplianceSection vehicle={vehicle} />
                   </div>
                   <div className="mt-auto pt-4 border-t border-red-200/50 dark:border-red-900/30">
-                    <Button onClick={() => handleUpdateStatusClick(vehicle.id, 'APPROVED_FROM_SUSPENDED')} disabled={actionLoading === vehicle.id} className="w-full !bg-green-600 hover:!bg-green-700">
+                    {can('VEHICLES_MODERATE') && <Button onClick={() => handleUpdateStatusClick(vehicle.id, 'APPROVED_FROM_SUSPENDED')} disabled={actionLoading === vehicle.id} className="w-full !bg-green-600 hover:!bg-green-700">
                       {actionLoading === vehicle.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <PlayCircle className="w-4 h-4" />} {t('reactivateVehicle')}
-                    </Button>
+                    </Button>}
                   </div>
                 </div>
               ))}

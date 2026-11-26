@@ -9,6 +9,8 @@ import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/context/AuthContext';
 import AdminPagination from '../components/AdminPagination';
+import { useAdminAccess } from '../AdminAccessContext';
+import ReadOnlyNotice from '../ReadOnlyNotice';
 import {
   Loader2,
   AlertCircle,
@@ -158,7 +160,9 @@ const VerificationStatus: React.FC<{
   documentUrl?: string;
   onVerify: () => void;
   onView: () => void; // 👈 Nouvelle prop pour déclencher la Lightbox
-}> = ({ isVerified, isUpdating, documentUrl, onVerify, onView }) => {
+  /** Pas le droit de vérifier (rôle, ou son propre compte) : document signalé, sans bouton. */
+  readOnly?: boolean;
+}> = ({ isVerified, isUpdating, documentUrl, onVerify, onView, readOnly }) => {
   const t = useTranslations('admin.users');
 
   if (isVerified) {
@@ -166,6 +170,14 @@ const VerificationStatus: React.FC<{
       <Badge variant="success" className="px-3 py-2">
         <CheckCircle2 className="w-4 h-4" />
         {t('verification.verified')}
+      </Badge>
+    );
+  }
+
+  if (documentUrl && readOnly) {
+    return (
+      <Badge variant="warning">
+        <XCircle className="w-3 h-3" /> {t('verification.pending')}
       </Badge>
     );
   }
@@ -273,6 +285,12 @@ const UserRow: React.FC<{
   };
 
   const isSuspended = user.isActive === false;
+  // Séparation des tâches : boutons selon les rôles, et jamais sur son propre compte.
+  const { access, can } = useAdminAccess();
+  const isSelf = access?.person.id === user.id;
+  const canVerify = can('USERS_VERIFY') && !isSelf;
+  const canSuspend = can('USERS_SUSPEND') && !isSelf;
+  const canGift = can('GIFTS_GRANT') && !isSelf;
 
   const premiumEndFormatted = user.premiumEndDate
     ? new Date(user.premiumEndDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -329,6 +347,7 @@ const UserRow: React.FC<{
           isUpdating={isUpdatingIdentity} 
           documentUrl={user.identityDocumentUrl} 
           onVerify={() => setDocToVerify('identity')}
+          readOnly={!canVerify}
           onView={() => onViewDocument(user.id, 'identity', t('lightbox.identityTitle', { name: `${user.firstName} ${user.lastName}` }))}
         />
       </td>
@@ -340,6 +359,7 @@ const UserRow: React.FC<{
           isUpdating={isUpdatingLicense} 
           documentUrl={user.drivingLicenseUrl} 
           onVerify={() => setDocToVerify('license')}
+          readOnly={!canVerify}
           onView={() => onViewDocument(user.id, 'license', t('lightbox.licenseTitle', { name: `${user.firstName} ${user.lastName}` }))}
         />
       </td>
@@ -351,6 +371,7 @@ const UserRow: React.FC<{
           isUpdating={isUpdatingSelfie} 
           documentUrl={user.selfieUrl} 
           onVerify={() => setDocToVerify('selfie')}
+          readOnly={!canVerify}
           onView={() => onViewDocument(user.id, 'selfie', t('lightbox.selfieTitle', { name: `${user.firstName} ${user.lastName}` }))}
         />
       </td>
@@ -454,7 +475,7 @@ const UserRow: React.FC<{
 
       <td className="px-6 py-4 text-center">
         <div className="flex items-center justify-center gap-2">
-          {!isSuspended ? (
+          {canSuspend && (!isSuspended ? (
             <button
               onClick={() => setActionToConfirm('suspend')}
               className="p-2.5 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
@@ -470,15 +491,15 @@ const UserRow: React.FC<{
             >
               <PlayCircle className="w-5 h-5" />
             </button>
-          )}
+          ))}
 
-          <button
+          {canGift && <button
             onClick={() => setShowPremiumModal(true)}
             className="p-2.5 text-yellow-500 hover:text-yellow-700 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 rounded-lg transition-colors"
             title={t('actionTitles.premium')}
           >
             <Crown className="w-5 h-5" />
-          </button>
+          </button>}
         </div>
       </td>
 
@@ -708,6 +729,7 @@ function AdminUsersContent() {
               <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" /> {t('back')}
             </Button>
           </div>
+          <ReadOnlyNotice permissions={['USERS_VERIFY', 'USERS_SUSPEND', 'GIFTS_GRANT']} />
 
           {/* 5 colonnes seulement en xl : plus tôt, les libellés longs (sw, rn) se coupaient en plein mot. */}
           <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-5 gap-4">

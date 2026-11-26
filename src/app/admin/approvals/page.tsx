@@ -9,6 +9,8 @@ import { apiErrorText } from '@/lib/apiErrorMessages';
 import { Badge, Button, Card, FormAlert, Label, type BadgeVariant } from '@/app/components/ui';
 import { useAdminAccess } from '../AdminAccessContext';
 import { sortRoles, type ChangeRequest, type ChangeRequestStatus, type StaffRole } from '@/lib/staff';
+import { SETTING_TYPES, formatSettingValue } from '@/lib/settings';
+import { invalidateSiteConfig } from '@/lib/siteConfig';
 
 const STATUS_BADGE: Record<ChangeRequestStatus, BadgeVariant> = {
   PENDING: 'warning',
@@ -24,6 +26,8 @@ const STATUS_BADGE: Record<ChangeRequestStatus, BadgeVariant> = {
 export default function AdminApprovalsPage() {
   const t = useTranslations('admin.staff.approvals');
   const tRoles = useTranslations('admin.staff.roles');
+  const tSet = useTranslations('admin.settings');
+  const settingLabels = { on: tSet('on'), off: tSet('off'), notSet: tSet('notSet') };
   const tToast = useTranslations('toast.errors');
   const locale = useLocale();
   const { reload } = useAdminAccess();
@@ -62,6 +66,7 @@ export default function AdminApprovalsPage() {
       const note = notes[request.id]?.trim();
       await apiClient.post(`/api/admin/change-requests/${request.id}/${decision}`, decision === 'cancel' ? {} : { note: note || null });
       toast.success(decision === 'approve' ? t('approved') : decision === 'reject' ? t('rejected') : t('cancelled'));
+      if (request.type === 'SETTING') invalidateSiteConfig();
       await load();
       reload();
     } catch (error) {
@@ -70,6 +75,37 @@ export default function AdminApprovalsPage() {
       setBusy(null);
     }
   };
+
+  const settingValue = (request: ChangeRequest, value: string | null) =>
+    formatSettingValue(SETTING_TYPES[request.settingKey ?? ''], value, settingLabels);
+
+  /** Ce que vise la demande : une personne (rôles) ou un réglage. */
+  const subject = (request: ChangeRequest) =>
+    request.type === 'SETTING' ? (
+      <>
+        <p className="truncate font-semibold text-foreground">{tSet(`labels.${request.settingKey}`)}</p>
+        <p className="truncate text-sm text-muted-foreground">{tSet('requestKind')}</p>
+      </>
+    ) : (
+      <>
+        <p className="truncate font-semibold text-foreground">{request.target?.name}</p>
+        <p className="truncate text-sm text-muted-foreground">{request.target?.email}</p>
+      </>
+    );
+
+  const change = (request: ChangeRequest, withLabels: boolean) => (
+    <div className="flex flex-wrap items-center gap-2">
+      {withLabels && <span className="text-xs font-medium uppercase text-muted-foreground">{t('before')}</span>}
+      {request.type === 'SETTING'
+        ? <span className="text-sm text-foreground">{settingValue(request, request.previousValue)}</span>
+        : roleList(request.previousRoles)}
+      <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      {withLabels && <span className="text-xs font-medium uppercase text-muted-foreground">{t('after')}</span>}
+      {request.type === 'SETTING'
+        ? <span className="text-sm font-semibold text-foreground">{settingValue(request, request.requestedValue)}</span>
+        : roleList(request.requestedRoles)}
+    </div>
+  );
 
   const roleList = (roles: StaffRole[]) =>
     roles.length === 0
@@ -90,17 +126,8 @@ export default function AdminApprovalsPage() {
       <div className="space-y-4">
         {pending?.map((request) => (
           <Card key={request.id} className="space-y-4 p-4 sm:p-5">
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-foreground">{request.target?.name}</p>
-              <p className="truncate text-sm text-muted-foreground">{request.target?.email}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium uppercase text-muted-foreground">{t('before')}</span>
-              {roleList(request.previousRoles)}
-              <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              <span className="text-xs font-medium uppercase text-muted-foreground">{t('after')}</span>
-              {roleList(request.requestedRoles)}
-            </div>
+            <div className="min-w-0">{subject(request)}</div>
+            {change(request, true)}
             <div>
               <p className="text-xs font-medium uppercase text-muted-foreground">{t('reason')}</p>
               <p className="whitespace-pre-wrap break-words text-sm text-foreground">{request.reason}</p>
@@ -154,14 +181,12 @@ export default function AdminApprovalsPage() {
         {history.map((request) => (
           <Card key={request.id} className="space-y-2 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="min-w-0 truncate font-medium text-foreground">{request.target?.name ?? request.target?.email}</p>
+              <p className="min-w-0 truncate font-medium text-foreground">
+                {request.type === 'SETTING' ? tSet(`labels.${request.settingKey}`) : request.target?.name ?? request.target?.email}
+              </p>
               <Badge variant={STATUS_BADGE[request.status]}>{t(`status.${request.status}`)}</Badge>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {roleList(request.previousRoles)}
-              <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-              {roleList(request.requestedRoles)}
-            </div>
+            {change(request, false)}
             <p className="text-xs text-muted-foreground">
               {t('decidedBy', {
                 status: t(`status.${request.status}`),
@@ -169,6 +194,8 @@ export default function AdminApprovalsPage() {
                 date: formatDate(request.decidedAt),
               })}
               {request.approvedAlone && ` · ${t('alone')}`}
+              {request.type === 'SETTING' && request.settingKey?.startsWith('FEATURE_') && request.requestedValue === 'false'
+                && request.status === 'APPLIED' && ` · ${tSet('emergencyCutoff')}`}
             </p>
             {request.decisionNote && <p className="text-sm text-foreground">{request.decisionNote}</p>}
           </Card>

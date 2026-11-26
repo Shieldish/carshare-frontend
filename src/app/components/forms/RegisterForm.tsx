@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
 import { useFieldErrors, serverErrorField, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { Input, Label, Button, FieldError, FormAlert } from '@/app/components/ui';
+import { useSiteConfig } from '@/lib/siteConfig';
 
 interface RegisterFormProps {
   redirectTo?: string;
@@ -19,6 +20,7 @@ type Field = (typeof FIELDS)[number];
 
 export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
   const t = useTranslations('auth.register');
+  const { config: siteConfig } = useSiteConfig();
   const tToast = useTranslations('toast.errors');
   const tf = useTranslations('forms.errors');
   const router = useRouter();
@@ -231,11 +233,11 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
         </p>
       </div>
 
-      <div className="text-center text-small mb-4">
+      {siteConfig.features.companyRegistration && <div className="text-center text-small mb-4">
         <Link href="/register/company" className="font-medium text-primary hover:text-primary/80">
           {t('companyLink')}
         </Link>
-      </div>
+      </div>}
 
       <FormAlert message={formError} />
 

@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { useAdminAccess } from '../AdminAccessContext';
 import NextImage from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Image as ImageIcon, XCircle, CheckCircle, Loader2, Trash2, ImagePlus, Pencil } from 'lucide-react';
@@ -20,6 +21,7 @@ interface PromotionRowProps {
 
 export default function PromotionRow({ boost, onUploadSuccess, onDeleteSuccess }: PromotionRowProps) {
   const t = useTranslations('admin.promotions');
+  const { can } = useAdminAccess();
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -145,7 +147,7 @@ export default function PromotionRow({ boost, onUploadSuccess, onDeleteSuccess }
           </div>
           
           <div className="flex-1">
-            <div className="flex items-center space-x-2">
+            {can('PROMOTIONS_MANAGE') && <div className="flex items-center space-x-2">
               {imageFile && (
                 <>
                   <button onClick={handleUpload} disabled={isUploading || isDeleting} className="p-2 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-full disabled:opacity-50 transition-colors">
@@ -176,7 +178,7 @@ export default function PromotionRow({ boost, onUploadSuccess, onDeleteSuccess }
                   )}
                 </>
               )}
-            </div>
+            </div>}
 
             <input
               type="file"

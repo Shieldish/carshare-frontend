@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Send, Users, CreditCard, ShieldCheck, Info } from 'lucide-react';
 import { Card } from '@/app/components/ui';
+import { useSiteConfig } from '@/lib/siteConfig';
 
 /**
  * Payer depuis l'étranger : les trois façons de payer une location pour la diaspora,
@@ -11,12 +12,18 @@ import { Card } from '@/app/components/ui';
  */
 export default function DiasporaPage() {
   const t = useTranslations('money.diaspora');
+  const tToast = useTranslations('toast.errors');
+  const { config: siteConfig, loaded } = useSiteConfig();
 
   const options = [
     { icon: Send, key: 'mobileMoney' },
     { icon: Users, key: 'relative' },
     { icon: CreditCard, key: 'card' },
   ] as const;
+
+  if (loaded && !siteConfig.features.diasporaPage) {
+    return <p className="max-w-3xl mx-auto p-4 sm:p-6 md:p-8 text-muted-foreground">{tToast('featureDisabled')}</p>;
+  }
 
   return (
     <div className="max-w-3xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">

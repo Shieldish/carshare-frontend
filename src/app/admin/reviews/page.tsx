@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import ReadOnlyNotice from '../ReadOnlyNotice';
+import { useAdminAccess } from '../AdminAccessContext';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -34,6 +36,7 @@ const PAGE_SIZE = 15;
 
 export default function AdminReviewsPage() {
   const t = useTranslations('admin.reviews');
+  const { can } = useAdminAccess();
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
   const [reviewPage, setReviewPage] = useState<PaginatedResponse<AdminReview> | null>(null);
@@ -100,6 +103,7 @@ export default function AdminReviewsPage() {
           <span className="text-sm text-muted-foreground">{t('totalCount', { count: totalElements })}</span>
         )}
       </div>
+      <div className="mb-4"><ReadOnlyNotice permissions={['REVIEWS_MODERATE']} /></div>
 
       <Table loading={isLoading}>
         <TableHeader>
@@ -129,14 +133,14 @@ export default function AdminReviewsPage() {
                   {new Date(review.createdAt).toLocaleDateString()}
                 </TableCell>
                 <TableCell className="whitespace-nowrap">
-                  <button
+                  {can('REVIEWS_MODERATE') && <button
                     onClick={() => handleDelete(review)}
                     disabled={deletingId === review.id}
                     title={t('deleteTitle')}
                     className="p-2.5 text-destructive hover:bg-destructive/10 rounded-full disabled:opacity-50 transition-colors"
                   >
                     <Trash2 size={16} />
-                  </button>
+                  </button>}
                 </TableCell>
               </TableRow>
             ))

@@ -232,10 +232,10 @@
       "phoneLabel": "Inomero ya terefone",
       "planLabel": "Hitamwo umugambi wawe wo kwiyandikisha",
       "plan1Month": "Ukwezi 1",
-      "plan1MonthPrice": "FBu 10.000",
+      "plan1MonthPrice": "FBu {amount}",
       "plan1Year": "Umwaka 1",
-      "plan1YearPrice": "FBu 100.000",
-      "plan1YearBadge": "URONKE 20.000",
+      "plan1YearPrice": "FBu {amount}",
+      "plan1YearBadge": "URONKE {amount}",
       "submitting": "Birimwo gushiraho konti...",
       "submitButton": "Shiraho konti hanyuma wishure",
       "backToIndividual": "Garuka ku iyandikisha ry'umuntu ku giti ciwe",
@@ -335,7 +335,10 @@
       "staffReasonRequired": "Sigura mu majambo make igituma iri hinduka rikenewe.",
       "staffUserNotFound": "Nta konti ifise iyi aderesi.",
       "staffRequestNotPending": "Iri saba ryaratunganijwe.",
-      "invalidDuration": "Igihe ntikibereye: hagati y’ukwezi 1 n’amezi 12."
+      "invalidDuration": "Igihe ntikibereye: hagati y’ukwezi 1 n’amezi 12.",
+      "featureDisabled": "Iki gikorwa ntikiboneka muri iki gihe.",
+      "settingInvalidValue": "Agaciro kanswe: raba ingene kanditswe n’imbibe.",
+      "settingUnknown": "Ivyo ntibimenyekana."
     }
   },
   "dashboardOwner": {
@@ -592,11 +595,11 @@
       "description": "Fungura ibintu vyihariye, gabanya amafaranga y'ivyo utanga, kandi ugire umwidondoro mwiza.",
       "plan1Month": "Ukwezi 1",
       "plan1MonthSub": "Nta masezerano",
-      "plan1MonthPrice": "FBu 10.000",
+      "plan1MonthPrice": "FBu {amount}",
       "plan1Year": "Umwaka 1",
       "plan1YearSub": "Kwishura rimwe",
-      "plan1YearPrice": "FBu 100.000",
-      "plan1YearOldPrice": "FBu 120.000",
+      "plan1YearPrice": "FBu {amount}",
+      "plan1YearOldPrice": "FBu {amount}",
       "plan1YearBadge": "AMEZI 2 KU BUNTU",
       "continueButton": "Komeza ujye ku kwishura",
       "successTitle": "Amashimwe!",
@@ -1239,7 +1242,7 @@
       "bookingRequest": "Isabwa ryo gukodesha",
       "fromLabel": "Guhera:",
       "toLabel": "Gushika:",
-      "yourShare": "Umugabane wawe: FBu {amount} (85%)",
+      "yourShare": "Umugabane wawe: FBu {amount}",
       "actionRequiredText": "Umukiriya arashaka gukodesha ikinyabiziga cawe kuri iyi minsi. Ikinyabiziga cawe kiraboneka? Uzoronka FBu {amount} igihe uwakodesheje azoronka imodoka.",
       "confirmAvailability": "Emeza Ukuboneka",
       "vehicleNotAvailable": "Ikinyabiziga Ntikiboneka",
@@ -1480,14 +1483,16 @@
         "payments": "Ukwishura",
         "team": "Abakozi n’uburenganzira",
         "approvals": "Ivyo kwemeza",
-        "audit": "Igitabu c’ibikorwa"
+        "audit": "Igitabu c’ibikorwa",
+        "settings": "Ingene bitunganijwe"
       },
       "sections": {
         "today": "Uyu musi",
         "operations": "Ibikorwa",
         "moderation": "Igenzura",
         "marketing": "Ukwamamaza",
-        "security": "Umutekano"
+        "security": "Umutekano",
+        "platform": "Urubuga"
       },
       "viewSite": "Raba urubuga",
       "collapse": "Gabanya urutonde",
@@ -1891,7 +1896,7 @@
       },
       "approvals": {
         "title": "Ivyo kwemeza",
-        "subtitle": "Amahinduka y’ibikorwa yasabwe. Ntushobora kwemeza amasaba yawe bwite.",
+        "subtitle": "Amahinduka y’ibikorwa n’ingene bitunganijwe yasabwe. Ntushobora kwemeza amasaba yawe bwite.",
         "empty": "Nta saba ririnze.",
         "requestedBy": "Vyasabwe na {name}, ku wa {date}",
         "before": "Imbere",
@@ -1977,9 +1982,100 @@
           "STAFF_CHANGE_APPROVED": "Ihinduka ry’ibikorwa ryemejwe",
           "STAFF_CHANGE_REJECTED": "Ihinduka ry’ibikorwa ryanswe",
           "STAFF_CHANGE_CANCELLED": "Isaba ry’ibikorwa ryahagaritswe",
-          "STAFF_ROLES_BOOTSTRAPPED": "Ibikorwa vyatanzwe mu ntango"
+          "STAFF_ROLES_BOOTSTRAPPED": "Ibikorwa vyatanzwe mu ntango",
+          "SETTING_CHANGE_REQUESTED": "Ihinduka ryasabwe",
+          "SETTING_CHANGE_APPROVED": "Ihinduka ryemejwe",
+          "SETTING_CHANGE_REJECTED": "Ihinduka ryanswe",
+          "SETTING_CHANGE_CANCELLED": "Isaba ryahagaritswe",
+          "FEATURE_DISABLED_IMMEDIATELY": "Igikorwa cahagaritswe (ingorane)",
+          "BOOST_GIFTED": "Boost yatanzwe nk’impano"
         }
-      }
+      },
+      "readOnlyPage": "Kuraba gusa: igikorwa cawe ntikikwemerera gukora kuri uru rupapuro."
+    },
+    "settings": {
+      "title": "Ingene bitunganijwe",
+      "requestKind": "Ingene urubuga rutunganijwe",
+      "subtitle": "Ibiciro, amategeko, ibikorwa n’uburyo bwo kuvugana. Ihinduka ryose ritegerezwa kwemezwa n’uwundi muntu; guhagarika igikorwa ni ako kanya.",
+      "groups": {
+        "PRICING": "Ibiciro",
+        "RULES": "Amategeko",
+        "FEATURES": "Ibikorwa",
+        "CONTACT": "Uburyo bwo kuvugana n’ubufasha"
+      },
+      "groupNotes": {
+        "PRICING": "Bikora ku vyasabwe no ku kwishura bishasha; ivyari bisanzwe bigumana amafaranga yavyo. Hindura n’amategeko na FAQ.",
+        "RULES": "Bikora no ku vyasabwe biriko birakorwa (guhagarika, kurungikira nyen’ikinyabiziga). Hindura n’amategeko na FAQ.",
+        "FEATURES": "Igikorwa cahagaritswe kiravaho ku rubuga kandi seriveri iracanka.",
+        "CONTACT": "Vyerekanwa abakiriya (urupapuro rwo kuvugana, FAQ). Ata kintu: ntivyerekanwa."
+      },
+      "labels": {
+        "COMMISSION_STANDARD_PERCENT": "Commission (standard)",
+        "COMMISSION_PREMIUM_PERCENT": "Commission (Premium owner)",
+        "DEPOSIT_AMOUNT": "Deposit",
+        "PREMIUM_PRICE_MONTH": "Premium: price per month",
+        "PREMIUM_PRICE_YEAR": "Premium: price for 1 year",
+        "BOOST_PRICE_STANDARD": "Standard boost (per month)",
+        "BOOST_PRICE_PREMIUM": "Premium boost (per month)",
+        "BOOST_PRICE_ULTRA": "Ultra boost (per month)",
+        "CANCELLATION_FREE_HOURS": "Free cancellation until",
+        "CANCELLATION_LATE_REFUND_PERCENT": "Late cancellation: share of rental refunded",
+        "RELEASE_DELAY_HOURS": "Owner payout after",
+        "FEATURE_CARD_PAYMENTS": "Card payment",
+        "FEATURE_BOOSTS": "Boosts",
+        "FEATURE_PREMIUM": "Premium subscription",
+        "FEATURE_COMPANY_REGISTRATION": "Company sign-up",
+        "FEATURE_SHARE_LINKS": "“Pay for a relative”",
+        "FEATURE_DIASPORA_PAGE": "Diaspora page",
+        "SUPPORT_PHONE": "Support phone",
+        "SUPPORT_WHATSAPP": "Support WhatsApp",
+        "SUPPORT_EMAIL": "Support email"
+      },
+      "hints": {
+        "COMMISSION_STANDARD_PERCENT": "Paid by the customer, on top of the rental.",
+        "COMMISSION_PREMIUM_PERCENT": "For Premium owners' vehicles.",
+        "DEPOSIT_AMOUNT": "Held during the rental, returned afterwards.",
+        "PREMIUM_PRICE_MONTH": "",
+        "PREMIUM_PRICE_YEAR": "Usually less than 12 months.",
+        "BOOST_PRICE_STANDARD": "",
+        "BOOST_PRICE_PREMIUM": "",
+        "BOOST_PRICE_ULTRA": "",
+        "CANCELLATION_FREE_HOURS": "Hours before the rental starts.",
+        "CANCELLATION_LATE_REFUND_PERCENT": "The rest goes to the owner.",
+        "RELEASE_DELAY_HOURS": "Hours after the return.",
+        "FEATURE_CARD_PAYMENTS": "Requires an active card payment account.",
+        "FEATURE_BOOSTS": "Paid promotion of vehicles.",
+        "FEATURE_PREMIUM": "Reduced commission for subscribed owners.",
+        "FEATURE_COMPANY_REGISTRATION": "Business accounts with a subscription.",
+        "FEATURE_SHARE_LINKS": "Payment link to send to someone.",
+        "FEATURE_DIASPORA_PAGE": "Advice for paying from abroad.",
+        "SUPPORT_PHONE": "E.g. +257 79 00 00 00",
+        "SUPPORT_WHATSAPP": "Number that receives WhatsApp messages.",
+        "SUPPORT_EMAIL": ""
+      },
+      "on": "Kirakora",
+      "off": "Cahagaritswe",
+      "notSet": "Ntikiruzuzwa",
+      "defaultIs": "Mu ntango: {value}",
+      "pending": "Ihinduka ririnze",
+      "edit": "Hindura",
+      "turnOff": "Hagarika",
+      "turnOn": "Subiza mu ngiro",
+      "dialogTitle": "Hindura: {label}",
+      "currentValue": "Agaciro kariho:",
+      "newValue": "Agaciro gashasha",
+      "emptyHides": "Reka ata kintu kugira ntibyerekanwe.",
+      "offWarning": "Guhagarika igikorwa ni ako kanya. Kugisubiza mu ngiro bizosaba uwundi muntu kwemeza.",
+      "onWarning": "Gusubiza iki gikorwa mu ngiro bitegerezwa kwemezwa n’uwundi muntu.",
+      "reason": "Imvo",
+      "reasonPlaceholder": "Akarorero: ibiciro bishasha vyemejwe mu nama",
+      "submit": "Rungika isaba",
+      "submitOff": "Hagarika ubu",
+      "cancel": "Hagarika",
+      "sent": "Isaba ryarungitswe. Uwundi muntu ategerezwa kuryemeza.",
+      "applied": "Igikorwa cahagaritswe.",
+      "loadError": "Ntivyakunze kwerekana ingene bitunganijwe.",
+      "emergencyCutoff": "guhagarikwa ako kanya (ingorane)"
     }
   },
   "about": {
@@ -2447,7 +2543,9 @@
     "PAYMENT_OPS_ALERT": "Igikorwa c'amafaranga co gukora: {amount} {currency}.",
     "PAYMENT_REJECTED": "Ukwishura kwawe ntikwashoboye kwemezwa. Suzuma kode y'igikorwa hanyuma usubire ugerageze.",
     "STAFF_CHANGE_REQUESTED": "Isaba ryo guhindura ibikorwa vya {target}, ryo kwemeza.",
-    "STAFF_CHANGE_APPLIED": "Ibikorwa vya {target} vyahinduwe na {approver}."
+    "STAFF_CHANGE_APPLIED": "Ibikorwa vya {target} vyahinduwe na {approver}.",
+    "SETTING_CHANGE_REQUESTED": "Ihinduka ({setting}) ririnze ko uryemeza.",
+    "SETTING_CHANGE_APPLIED": "Vyahinduwe: {setting}."
   },
   "hosts": {
     "metaTitle": "{name} — Umukiriya wa BudaxDrive",

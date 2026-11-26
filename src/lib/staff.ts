@@ -40,7 +40,11 @@ export type ChangeRequestStatus = 'PENDING' | 'APPLIED' | 'REJECTED' | 'CANCELLE
 
 export interface ChangeRequest {
   id: number;
-  type: 'STAFF_ROLES';
+  /** STAFF_ROLES : rôles d'une personne. SETTING : un réglage de la plateforme. */
+  type: 'STAFF_ROLES' | 'SETTING';
+  settingKey: string | null;
+  previousValue: string | null;
+  requestedValue: string | null;
   target: StaffPerson | null;
   previousRoles: StaffRole[];
   requestedRoles: StaffRole[];

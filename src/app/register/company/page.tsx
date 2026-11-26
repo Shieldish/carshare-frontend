@@ -10,12 +10,16 @@ import { useTranslations } from 'next-intl';
 import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
 import { useFieldErrors, serverErrorField, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { Input, Label, Button, FieldError, FormAlert } from '@/app/components/ui';
+import { useSiteConfig } from '@/lib/siteConfig';
+import { formatNumber } from '@/lib/formatNumber';
 
 const FIELDS = ['companyName', 'firstName', 'lastName', 'email', 'password', 'confirmPassword', 'phoneNumber'] as const;
 type Field = (typeof FIELDS)[number];
 
 export default function RegisterCompanyPage() {
   const t = useTranslations('auth.registerCompany');
+  const { config: siteConfig, loaded: siteConfigLoaded } = useSiteConfig();
+  const tFeature = useTranslations('toast.errors');
   const tToast = useTranslations('toast.errors');
   const tf = useTranslations('forms.errors');
   const router = useRouter();
@@ -120,6 +124,10 @@ export default function RegisterCompanyPage() {
     }
   };
 
+  if (siteConfigLoaded && !siteConfig.features.companyRegistration) {
+    return <p className="max-w-lg mx-auto p-6 text-center text-muted-foreground">{tFeature('featureDisabled')}</p>;
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
@@ -212,7 +220,7 @@ export default function RegisterCompanyPage() {
                   }`}
                 >
                   <h4 className="font-bold text-foreground">{t('plan1Month')}</h4>
-                  <p className="text-small font-semibold text-primary">{t('plan1MonthPrice')}</p>
+                  <p className="text-small font-semibold text-primary">{t('plan1MonthPrice', { amount: formatNumber(siteConfig.prices.premiumMonth) })}</p>
                 </button>
 
                 <button
@@ -223,12 +231,12 @@ export default function RegisterCompanyPage() {
                   }`}
                 >
                   <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-accent text-accent-foreground text-micro font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
-                    {t('plan1YearBadge')}
+                    {t('plan1YearBadge', { amount: formatNumber(Math.max(0, siteConfig.prices.premiumMonth * 12 - siteConfig.prices.premiumYear)) })}
                   </div>
                   <h4 className="font-bold text-foreground flex items-center justify-center gap-1">
                     <Calendar size={14}/> {t('plan1Year')}
                   </h4>
-                  <p className="text-small font-semibold text-primary">{t('plan1YearPrice')}</p>
+                  <p className="text-small font-semibold text-primary">{t('plan1YearPrice', { amount: formatNumber(siteConfig.prices.premiumYear) })}</p>
                 </button>
               </div>
             </div>

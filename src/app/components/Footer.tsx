@@ -2,10 +2,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation'; // ✅ Import usePathname
 import { useTranslations } from 'next-intl';
+import { useSiteConfig } from '@/lib/siteConfig';
 
 export default function Footer() {
   const pathname = usePathname();
   const t = useTranslations('footer');
+  const { config: siteConfig } = useSiteConfig();
 
   // ✅ Sur les pages /admin, le footer ne s'affiche pas (dashboard pleine page)
   if (pathname?.startsWith('/admin')) {
@@ -38,11 +40,13 @@ export default function Footer() {
                   {t('help')}
                 </Link>
               </li>
+              {siteConfig.features.diasporaPage && (
               <li>
                 <Link href="/diaspora" className="text-gray-300 dark:text-gray-400 hover:text-primary transition-all duration-200 hover:translate-x-1 inline-block hover:underline">
                   {t('payFromAbroad')}
                 </Link>
               </li>
+              )}
               <li>
                 <Link href="/terms" className="text-gray-300 dark:text-gray-400 hover:text-primary transition-all duration-200 hover:translate-x-1 inline-block hover:underline">
                   {t('terms')}

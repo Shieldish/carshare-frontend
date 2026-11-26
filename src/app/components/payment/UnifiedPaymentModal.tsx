@@ -10,6 +10,7 @@ import { useFieldErrors, focusFirstError, isBlank, isPhone, type FieldErrors } f
 import { FieldError, FormAlert } from '@/app/components/ui';
 import { cn } from '@/lib/cn';
 import ShareLinkPanel from '@/app/components/payment/ShareLinkPanel';
+import { useSiteConfig } from '@/lib/siteConfig';
 
 // Valeurs historiques conservées pour les appelants existants.
 export type PaymentProvider = DeclaredProvider | 'STRIPE_VISA' | 'STRIPE_MASTERCARD' | null;
@@ -55,6 +56,7 @@ export default function UnifiedPaymentModal({
   reviewNote = null,
 }: UnifiedPaymentModalProps) {
   const t = useTranslations('payment.modal');
+  const { config: siteConfig } = useSiteConfig();
   const tm = useTranslations('money.modal');
   const tl = useTranslations('money.labels');
   const [config, setConfig] = useState<PaymentConfig | null>(null);
@@ -317,16 +319,18 @@ export default function UnifiedPaymentModal({
           )}
 
           {/* Diaspora : faire payer quelqu'un d'autre */}
-          {paymentId && (
+          {paymentId && siteConfig.features.shareLinks && (
             <section className="border-t border-border pt-4">
               <ShareLinkPanel paymentId={paymentId} />
             </section>
           )}
 
-          <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <Globe size={14} className="shrink-0" />
-            <Link href="/diaspora" className="underline hover:text-primary">{tm('abroadHelp')}</Link>
-          </p>
+          {siteConfig.features.diasporaPage && (
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+              <Globe size={14} className="shrink-0" />
+              <Link href="/diaspora" className="underline hover:text-primary">{tm('abroadHelp')}</Link>
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -139,7 +139,9 @@ export default function OwnerBookingCard({ booking, onUpdate }: OwnerBookingCard
   };
 
   // Calcul de la part du propriétaire (85%)
-  const ownerShare = booking.totalPrice ? Math.round(booking.totalPrice * 0.85) : 0;
+  // Part du propriétaire = montant de la location (la commission est payée par le client en plus,
+  // la caution lui est rendue). Avant : 85 % du total payé, caution et commission comprises.
+  const ownerShare = booking.rentalAmount ?? (booking.totalPrice ? Math.round(booking.totalPrice * 0.85) : 0);
 
   return (
     <div className="bg-card rounded-2xl shadow-lg border border-border overflow-hidden hover:shadow-xl transition-shadow">

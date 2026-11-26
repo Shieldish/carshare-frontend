@@ -31,6 +31,8 @@ export interface Booking {
   startDate: string; // ISO date string
   endDate: string;   // ISO date string
   totalPrice: number;
+  /** Montant de la location (part du propriétaire), quand le serveur le fournit. */
+  rentalAmount?: number;
   status: BookingStatus;
   createdAt?: string;
   updatedAt?: string;

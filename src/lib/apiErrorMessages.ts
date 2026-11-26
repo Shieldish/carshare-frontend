@@ -67,7 +67,10 @@ type ToastErrorKey =
   | 'staffReasonRequired'
   | 'staffUserNotFound'
   | 'staffRequestNotPending'
-  | 'invalidDuration';
+  | 'invalidDuration'
+  | 'featureDisabled'
+  | 'settingInvalidValue'
+  | 'settingUnknown';
 
 const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_CREDENTIALS: 'invalidCredentials',
@@ -135,6 +138,10 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   STAFF_USER_NOT_FOUND: 'staffUserNotFound',
   STAFF_REQUEST_NOT_PENDING: 'staffRequestNotPending',
   INVALID_DURATION: 'invalidDuration',
+  // Réglages de la plateforme
+  FEATURE_DISABLED: 'featureDisabled',
+  SETTING_INVALID_VALUE: 'settingInvalidValue',
+  SETTING_UNKNOWN: 'settingUnknown',
 };
 
 // Traduit une erreur API en clé du namespace `toast.errors`, sans dépendre

@@ -16,6 +16,8 @@ import ConfirmDeleteAccountModal from './ConfirmDeleteAccountModal';
 import { Dialog, DialogHeader, DialogTitle, DialogBody, Button, Badge, FieldError, FormAlert, type BadgeVariant } from '@/app/components/ui';
 import { useFieldErrors, serverErrorField, focusFirstError, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { cn } from '@/lib/cn';
+import { useSiteConfig } from '@/lib/siteConfig';
+import { formatNumber } from '@/lib/formatNumber';
 
 type VerificationStatus = 'verified' | 'pending' | 'none';
 
@@ -195,6 +197,7 @@ function WebcamModal({ onCapture, onClose, isProfilePicture = false }: { onCaptu
 
 export default function ProfilePage() {
   const t = useTranslations('profile');
+  const { config: siteConfig } = useSiteConfig();
   const tToast = useTranslations('toast.errors');
   const locale = useLocale();
   const router = useRouter();
@@ -994,12 +997,12 @@ export default function ProfilePage() {
                             </p>
                           )}
                         </div>
-                        <button
+                        {siteConfig.features.premium && <button
                           onClick={() => setPremiumStep('SELECT_DURATION')}
                           className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-lg transition-colors shrink-0"
                         >
                           {t('subscription.extend')}
-                        </button>
+                        </button>}
                       </div>
                     ) : (
                       <>
@@ -1041,12 +1044,12 @@ export default function ProfilePage() {
                           <span className="font-bold">{t('subscription.standardLabel')}</span>
                           <p className="text-sm mt-1">{t('subscription.standardDescription')}</p>
                         </div>
-                        <button
+                        {siteConfig.features.premium && <button
                           onClick={() => setPremiumStep('SELECT_DURATION')}
                           className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold py-2 px-4 rounded-lg transition-colors shrink-0"
                         >
                           {t('subscription.becomePremium')}
-                        </button>
+                        </button>}
                       </div>
                       </>
                     )}
@@ -1253,7 +1256,7 @@ export default function ProfilePage() {
                 <h3 className="font-bold text-foreground">{t('premiumModal.plan1Month')}</h3>
                 <p className="text-xs text-muted-foreground">{t('premiumModal.plan1MonthSub')}</p>
               </div>
-              <span className="font-bold text-lg text-foreground">{t('premiumModal.plan1MonthPrice')}</span>
+              <span className="font-bold text-lg text-foreground">{t('premiumModal.plan1MonthPrice', { amount: formatNumber(siteConfig.prices.premiumMonth) })}</span>
             </button>
 
             <button
@@ -1271,8 +1274,8 @@ export default function ProfilePage() {
                 <p className="text-xs text-muted-foreground">{t('premiumModal.plan1YearSub')}</p>
               </div>
               <div className="text-right">
-                <span className="font-bold text-lg text-foreground">{t('premiumModal.plan1YearPrice')}</span>
-                <p className="text-xs text-muted-foreground line-through">{t('premiumModal.plan1YearOldPrice')}</p>
+                <span className="font-bold text-lg text-foreground">{t('premiumModal.plan1YearPrice', { amount: formatNumber(siteConfig.prices.premiumYear) })}</span>
+                <p className="text-xs text-muted-foreground line-through">{t('premiumModal.plan1YearOldPrice', { amount: formatNumber(siteConfig.prices.premiumMonth * 12) })}</p>
               </div>
             </button>
           </div>

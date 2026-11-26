@@ -12,6 +12,7 @@ import { paymentErrorField, type PaymentErrorField } from '@/lib/payments';
 import { getApiErrorMessageKey, apiErrorText } from '@/lib/apiErrorMessages';
 import { Dialog, DialogHeader, DialogTitle, DialogBody, Button } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
+import { useSiteConfig } from '@/lib/siteConfig';
 
 interface BoostModalProps {
   vehicle: Vehicle;
@@ -29,6 +30,7 @@ interface PaymentData {
 
 export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostModalProps) {
   const t = useTranslations('vehicles.boost');
+  const { config: siteConfig } = useSiteConfig();
   const tToast = useTranslations('toast.errors');
   const { user } = useAuth();
   const isPremiumUser = user?.isPremium;
@@ -260,9 +262,9 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
                 </div>
               </div>
               <div className="whitespace-nowrap text-right sm:shrink-0">
-                <span className="text-lg font-bold text-foreground">{formatNumber(getPrice(5000))} FBu</span>
+                <span className="text-lg font-bold text-foreground">{formatNumber(getPrice(siteConfig.prices.boostStandard))} FBu</span>
                 {isPremiumUser && (
-                  <p className="text-small text-muted-foreground line-through">{formatNumber(getOriginalPrice(5000))} FBu</p>
+                  <p className="text-small text-muted-foreground line-through">{formatNumber(getOriginalPrice(siteConfig.prices.boostStandard))} FBu</p>
                 )}
               </div>
             </button>
@@ -286,9 +288,9 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
                 </div>
               </div>
               <div className="whitespace-nowrap text-right sm:shrink-0">
-                <span className="text-lg font-bold text-primary">{formatNumber(getPrice(15000))} FBu</span>
+                <span className="text-lg font-bold text-primary">{formatNumber(getPrice(siteConfig.prices.boostPremium))} FBu</span>
                 {isPremiumUser && (
-                  <p className="text-small text-primary/60 line-through">{formatNumber(getOriginalPrice(15000))} FBu</p>
+                  <p className="text-small text-primary/60 line-through">{formatNumber(getOriginalPrice(siteConfig.prices.boostPremium))} FBu</p>
                 )}
               </div>
             </button>
@@ -309,9 +311,9 @@ export default function BoostModal({ vehicle, onClose, onBoostSuccess }: BoostMo
                 </div>
               </div>
               <div className="whitespace-nowrap text-right sm:shrink-0">
-                <span className="text-lg font-bold text-purple-600 dark:text-purple-400">{formatNumber(getPrice(30000))} FBu</span>
+                <span className="text-lg font-bold text-purple-600 dark:text-purple-400">{formatNumber(getPrice(siteConfig.prices.boostUltra))} FBu</span>
                 {isPremiumUser && (
-                  <p className="text-small text-muted-foreground line-through">{formatNumber(getOriginalPrice(30000))} FBu</p>
+                  <p className="text-small text-muted-foreground line-through">{formatNumber(getOriginalPrice(siteConfig.prices.boostUltra))} FBu</p>
                 )}
               </div>
             </button>

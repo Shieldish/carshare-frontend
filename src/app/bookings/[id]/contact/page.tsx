@@ -14,6 +14,7 @@ import { MessageCircle, Phone, ArrowLeft, Clock, CheckCircle, AlertCircle, Build
 import toast from 'react-hot-toast';
 import { Button } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
+import { useSiteConfig } from '@/lib/siteConfig';
 
 // ✅ TYPE MIS À JOUR : params est une Promise
 type ContactPageProps = {
@@ -68,11 +69,13 @@ export default function BookingContactPage({ params }: ContactPageProps) {
   // État pour gérer l'erreur d'image
   const [imageHasError, setImageHasError] = useState(false);
 
-  // Informations de contact BudaxDrive
+  // Informations de contact BudaxDrive : réglages de la plateforme (page Réglages de l'administration).
+  // Un numéro non renseigné n'est pas affiché (avant : un faux numéro « 79 123 456 » en dur).
+  const { config: siteConfig } = useSiteConfig();
   const BUDAXDRIVE_CONTACT = {
-    phone: '+257 79 123 456',
-    whatsapp: '+25779123456',
-    email: 'budaxdrive@gmail.com',
+    phone: siteConfig.contact.phone,
+    whatsapp: siteConfig.contact.whatsapp,
+    email: siteConfig.contact.email,
     hours: t('hoursValue')
   };
 
@@ -454,8 +457,8 @@ export default function BookingContactPage({ params }: ContactPageProps) {
                 <h3 className="font-semibold text-foreground">{t('contactTitle')}</h3>
               </div>
               <div className="space-y-2 text-sm">
-                <p><strong>{t('phoneLabel')}</strong> {BUDAXDRIVE_CONTACT.phone}</p>
-                <p><strong>{t('emailLabel')}</strong> {BUDAXDRIVE_CONTACT.email}</p>
+                {BUDAXDRIVE_CONTACT.phone && <p><strong>{t('phoneLabel')}</strong> {BUDAXDRIVE_CONTACT.phone}</p>}
+                {BUDAXDRIVE_CONTACT.email && <p><strong>{t('emailLabel')}</strong> {BUDAXDRIVE_CONTACT.email}</p>}
                 <p><strong>{t('hoursLabel')}</strong> {BUDAXDRIVE_CONTACT.hours}</p>
               </div>
             </div>
@@ -501,7 +504,7 @@ export default function BookingContactPage({ params }: ContactPageProps) {
                   </p>
                 </div>
               </div>
-              <a
+              {BUDAXDRIVE_CONTACT.whatsapp && <a
                 href={generateWhatsAppLink()}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -509,15 +512,15 @@ export default function BookingContactPage({ params }: ContactPageProps) {
               >
                 <MessageCircle className="w-5 h-5 mr-3"/>
                 {t('contactWhatsapp')}
-              </a>
+              </a>}
 
-              <a
+              {BUDAXDRIVE_CONTACT.phone && <a
                 href={`tel:${BUDAXDRIVE_CONTACT.phone}`}
                 className="w-full flex items-center justify-center bg-primary text-primary-foreground py-4 rounded-xl font-bold text-lg hover:bg-primary/90 transition-colors shadow-lg hover:shadow-xl"
               >
                 <Phone className="w-5 h-5 mr-3"/>
                 {t('callButton')}
-              </a>
+              </a>}
             </div>
 
             {/* Instructions */}

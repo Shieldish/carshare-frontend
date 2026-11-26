@@ -13,6 +13,8 @@ import {
 } from '@/app/components/ui';
 import { useFieldErrors } from '@/lib/formErrors';
 import type { Complaint, Payout, Refund, Settlement } from '@/lib/payments';
+import { useAdminAccess } from '../AdminAccessContext';
+import ReadOnlyNotice from '../ReadOnlyNotice';
 
 type Summary = {
   mode: string;
@@ -68,6 +70,7 @@ const dateTime = (value: string | null | undefined) =>
  */
 export default function AdminPaymentsPage() {
   const t = useTranslations('money.admin');
+  const { can } = useAdminAccess();
   const tl = useTranslations('money.labels');
   const tToast = useTranslations('toast.errors');
   const [tab, setTab] = useState<Tab>('reviews');
@@ -177,6 +180,8 @@ export default function AdminPaymentsPage() {
         </Button>
       </div>
 
+      <ReadOnlyNotice permissions={['PAYMENTS_REVIEW', 'MONEY_OUT', 'SETTLEMENTS_RELEASE', 'COMPLAINTS_HANDLE']} />
+
       {summary && (
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard icon={Clock} label={t('stats.toReview')} value={summary.paymentsToReview} tone={summary.paymentsToReviewLate > 0 ? 'destructive' : 'warning'} />
@@ -232,7 +237,7 @@ export default function AdminPaymentsPage() {
                   {item.booking ? `#${item.booking.id} ${item.booking.vehicleName}` : tl(`purposes.${item.purpose}`)} · {item.payerName} · {dateTime(item.declaredAt)}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              {can('PAYMENTS_REVIEW') && <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => approve(item.paymentId)}>
                   <CheckCircle2 className="w-4 h-4" /> {t('approve')}
                 </Button>
@@ -242,7 +247,7 @@ export default function AdminPaymentsPage() {
                 })}>
                   <XCircle className="w-4 h-4" /> {t('reject')}
                 </Button>
-              </div>
+              </div>}
             </Card>
           ))}
         </div>
@@ -269,7 +274,7 @@ export default function AdminPaymentsPage() {
                 {payout.failureReason && <p className="text-xs text-destructive">{payout.failureReason}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
-                {(payout.status === 'PENDING' || payout.status === 'PROCESSING') && (
+                {can('MONEY_OUT') && (payout.status === 'PENDING' || payout.status === 'PROCESSING') && (
                   <>
                     <Button size="sm" onClick={() => ask({
                       title: t('markPaidTitle'), label: t('referenceLabel'), required: true, confirmLabel: t('markPaid'), tone: 'primary',
@@ -281,7 +286,7 @@ export default function AdminPaymentsPage() {
                     })}>{t('markFailed')}</Button>
                   </>
                 )}
-                {payout.status === 'FAILED' && (
+                {can('MONEY_OUT') && payout.status === 'FAILED' && (
                   <Button size="sm" variant="outline" onClick={async () => {
                     try { await apiClient.post(`/api/admin/payment-ops/payouts/${payout.id}/retry`, {}); await load(); } catch (e) { toast.error(apiErrorText(e, tToast, t('actionError'))); }
                   }}>{t('retry')}</Button>
@@ -312,7 +317,7 @@ export default function AdminPaymentsPage() {
                 </p>
                 {refund.failureReason && <p className="text-xs text-destructive">{refund.failureReason}</p>}
               </div>
-              {(refund.status === 'PENDING' || refund.status === 'PROCESSING' || refund.status === 'FAILED') && (
+              {can('MONEY_OUT') && (refund.status === 'PENDING' || refund.status === 'PROCESSING' || refund.status === 'FAILED') && (
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => ask({
                     title: t('markRefundedTitle'), label: t('referenceLabel'), required: true, confirmLabel: t('markRefunded'), tone: 'primary',
@@ -358,10 +363,10 @@ export default function AdminPaymentsPage() {
                     {s.legalDeadline && ` · ${t('legalDeadline', { date: dateTime(s.legalDeadline) })}`}
                   </p>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => ask({
+                {can('SETTLEMENTS_RELEASE') && <Button size="sm" variant="outline" onClick={() => ask({
                   title: t('releaseTitle'), label: t('releaseConfirmLabel'), required: false, confirmLabel: t('releaseNow'), tone: 'primary',
                   run: () => apiClient.post(`/api/admin/payment-ops/settlements/${s.id}/release`, {}),
-                })}>{t('releaseNow')}</Button>
+                })}>{t('releaseNow')}</Button>}
               </Card>
             );
           })}
@@ -386,7 +391,7 @@ export default function AdminPaymentsPage() {
               <p className="text-sm text-foreground whitespace-pre-line break-words">{c.message}</p>
               <p className="text-xs text-muted-foreground">{dateTime(c.createdAt)} · {t('dueBy', { date: dateTime(c.dueAt) })}</p>
               {c.adminResponse && <p className="text-sm rounded-md bg-muted p-2 whitespace-pre-line break-words">{c.adminResponse}</p>}
-              {c.status !== 'CLOSED' && (
+              {can('COMPLAINTS_HANDLE') && c.status !== 'CLOSED' && (
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" onClick={() => ask({
                     title: t('respondTitle'), label: t('responseLabel'), required: true, confirmLabel: t('respond'), tone: 'primary',

@@ -230,10 +230,10 @@
       "phoneLabel": "Numéro de téléphone",
       "planLabel": "Choisissez votre formule d'abonnement",
       "plan1Month": "1 Mois",
-      "plan1MonthPrice": "10 000 FBu",
+      "plan1MonthPrice": "{amount} FBu",
       "plan1Year": "1 An",
-      "plan1YearPrice": "100 000 FBu",
-      "plan1YearBadge": "ÉCONOMISEZ 20 000",
+      "plan1YearPrice": "{amount} FBu",
+      "plan1YearBadge": "ÉCONOMISEZ {amount}",
       "submitting": "Création en cours...",
       "submitButton": "Créer le compte et payer",
       "backToIndividual": "Retour à l'inscription particulier",
@@ -333,7 +333,10 @@
       "staffReasonRequired": "Expliquez en quelques mots pourquoi ce changement est nécessaire.",
       "staffUserNotFound": "Aucun compte avec cette adresse.",
       "staffRequestNotPending": "Cette demande a déjà été traitée.",
-      "invalidDuration": "Durée invalide : entre 1 et 12 mois."
+      "invalidDuration": "Durée invalide : entre 1 et 12 mois.",
+      "featureDisabled": "Cette fonctionnalité est momentanément indisponible.",
+      "settingInvalidValue": "Valeur refusée : vérifiez le format et les limites.",
+      "settingUnknown": "Réglage inconnu."
     }
   },
   "dashboardOwner": {
@@ -590,11 +593,11 @@
       "description": "Débloquez des fonctionnalités exclusives, réduisez vos frais et faites briller votre profil.",
       "plan1Month": "1 Mois",
       "plan1MonthSub": "Sans engagement",
-      "plan1MonthPrice": "10 000 FBu",
+      "plan1MonthPrice": "{amount} FBu",
       "plan1Year": "1 An",
       "plan1YearSub": "Paiement unique",
-      "plan1YearPrice": "100 000 FBu",
-      "plan1YearOldPrice": "120 000 FBu",
+      "plan1YearPrice": "{amount} FBu",
+      "plan1YearOldPrice": "{amount} FBu",
       "plan1YearBadge": "2 MOIS OFFERTS",
       "continueButton": "Continuer vers le paiement",
       "successTitle": "Félicitations !",
@@ -1237,7 +1240,7 @@
       "bookingRequest": "Demande de location",
       "fromLabel": "Du :",
       "toLabel": "Au :",
-      "yourShare": "Votre part : {amount} FBu (85%)",
+      "yourShare": "Votre part : {amount} FBu",
       "actionRequiredText": "Un client souhaite louer votre véhicule pour ces dates. Votre véhicule est-il disponible ? Vous recevrez {amount} FBu au moment où le locataire recevra la voiture.",
       "confirmAvailability": "Confirmer Disponibilité",
       "vehicleNotAvailable": "Véhicule Non Disponible",
@@ -1478,14 +1481,16 @@
         "payments": "Paiements",
         "team": "Équipe et accès",
         "approvals": "À approuver",
-        "audit": "Journal"
+        "audit": "Journal",
+        "settings": "Réglages"
       },
       "sections": {
         "today": "Aujourd'hui",
         "operations": "Opérations",
         "moderation": "Modération",
         "marketing": "Marketing",
-        "security": "Sécurité"
+        "security": "Sécurité",
+        "platform": "Plateforme"
       },
       "viewSite": "Voir le site",
       "collapse": "Réduire le menu",
@@ -1889,7 +1894,7 @@
       },
       "approvals": {
         "title": "À approuver",
-        "subtitle": "Changements de rôles demandés. Vous ne pouvez pas approuver vos propres demandes.",
+        "subtitle": "Changements de rôles et de réglages demandés. Vous ne pouvez pas approuver vos propres demandes.",
         "empty": "Aucune demande en attente.",
         "requestedBy": "Demandé par {name}, le {date}",
         "before": "Avant",
@@ -1975,9 +1980,100 @@
           "STAFF_CHANGE_APPROVED": "Changement de rôles approuvé",
           "STAFF_CHANGE_REJECTED": "Changement de rôles refusé",
           "STAFF_CHANGE_CANCELLED": "Demande de rôles annulée",
-          "STAFF_ROLES_BOOTSTRAPPED": "Rôles attribués au démarrage"
+          "STAFF_ROLES_BOOTSTRAPPED": "Rôles attribués au démarrage",
+          "SETTING_CHANGE_REQUESTED": "Changement de réglage demandé",
+          "SETTING_CHANGE_APPROVED": "Changement de réglage approuvé",
+          "SETTING_CHANGE_REJECTED": "Changement de réglage refusé",
+          "SETTING_CHANGE_CANCELLED": "Demande de réglage annulée",
+          "FEATURE_DISABLED_IMMEDIATELY": "Fonctionnalité coupée (urgence)",
+          "BOOST_GIFTED": "Boost offert"
         }
-      }
+      },
+      "readOnlyPage": "Lecture seule : votre rôle ne permet pas d'agir sur cette page."
+    },
+    "settings": {
+      "title": "Réglages",
+      "requestKind": "Réglage de la plateforme",
+      "subtitle": "Tarifs, règles, fonctionnalités et contacts. Chaque changement doit être approuvé par une deuxième personne au rôle Réglages ; couper une fonctionnalité est immédiat.",
+      "groups": {
+        "PRICING": "Tarifs",
+        "RULES": "Règles",
+        "FEATURES": "Fonctionnalités",
+        "CONTACT": "Contacts du support"
+      },
+      "groupNotes": {
+        "PRICING": "S'applique aux nouvelles réservations et aux nouveaux paiements ; ceux déjà créés gardent leurs montants. Mettez aussi à jour les conditions générales et la FAQ.",
+        "RULES": "S'applique aussi aux réservations en cours (annulation, versement au propriétaire). Mettez aussi à jour les conditions générales et la FAQ.",
+        "FEATURES": "Une fonctionnalité coupée disparaît du site et le serveur la refuse aussi.",
+        "CONTACT": "Affichés aux clients (page de contact d'une réservation, FAQ). Vide : non affiché."
+      },
+      "labels": {
+        "COMMISSION_STANDARD_PERCENT": "Commission (standard)",
+        "COMMISSION_PREMIUM_PERCENT": "Commission (propriétaire Premium)",
+        "DEPOSIT_AMOUNT": "Caution",
+        "PREMIUM_PRICE_MONTH": "Premium : prix par mois",
+        "PREMIUM_PRICE_YEAR": "Premium : prix pour 1 an",
+        "BOOST_PRICE_STANDARD": "Boost Standard (par mois)",
+        "BOOST_PRICE_PREMIUM": "Boost Premium (par mois)",
+        "BOOST_PRICE_ULTRA": "Boost Ultra (par mois)",
+        "CANCELLATION_FREE_HOURS": "Annulation gratuite jusqu'à",
+        "CANCELLATION_LATE_REFUND_PERCENT": "Annulation tardive : part de la location rendue",
+        "RELEASE_DELAY_HOURS": "Versement au propriétaire après",
+        "FEATURE_CARD_PAYMENTS": "Paiement par carte",
+        "FEATURE_BOOSTS": "Boosts",
+        "FEATURE_PREMIUM": "Abonnement Premium",
+        "FEATURE_COMPANY_REGISTRATION": "Inscription d'entreprise",
+        "FEATURE_SHARE_LINKS": "« Payer pour un proche »",
+        "FEATURE_DIASPORA_PAGE": "Page diaspora",
+        "SUPPORT_PHONE": "Téléphone du support",
+        "SUPPORT_WHATSAPP": "WhatsApp du support",
+        "SUPPORT_EMAIL": "Email du support"
+      },
+      "hints": {
+        "COMMISSION_STANDARD_PERCENT": "Payée par le client, en plus de la location.",
+        "COMMISSION_PREMIUM_PERCENT": "Pour les véhicules des propriétaires Premium.",
+        "DEPOSIT_AMOUNT": "Bloquée pendant la location, rendue au retour.",
+        "PREMIUM_PRICE_MONTH": "",
+        "PREMIUM_PRICE_YEAR": "Souvent moins que 12 mois.",
+        "BOOST_PRICE_STANDARD": "",
+        "BOOST_PRICE_PREMIUM": "",
+        "BOOST_PRICE_ULTRA": "",
+        "CANCELLATION_FREE_HOURS": "Heures avant le début de la location.",
+        "CANCELLATION_LATE_REFUND_PERCENT": "Le reste revient au propriétaire.",
+        "RELEASE_DELAY_HOURS": "Heures après la restitution.",
+        "FEATURE_CARD_PAYMENTS": "Nécessite un compte de paiement par carte actif.",
+        "FEATURE_BOOSTS": "Mise en avant payante des véhicules.",
+        "FEATURE_PREMIUM": "Commission réduite pour les propriétaires abonnés.",
+        "FEATURE_COMPANY_REGISTRATION": "Comptes professionnels avec abonnement.",
+        "FEATURE_SHARE_LINKS": "Lien de paiement à envoyer à quelqu'un.",
+        "FEATURE_DIASPORA_PAGE": "Conseils pour payer depuis l’étranger.",
+        "SUPPORT_PHONE": "Ex. +257 79 00 00 00",
+        "SUPPORT_WHATSAPP": "Numéro qui reçoit les messages WhatsApp.",
+        "SUPPORT_EMAIL": ""
+      },
+      "on": "Activée",
+      "off": "Coupée",
+      "notSet": "Non renseigné",
+      "defaultIs": "Par défaut : {value}",
+      "pending": "Changement en attente",
+      "edit": "Modifier",
+      "turnOff": "Couper",
+      "turnOn": "Rallumer",
+      "dialogTitle": "Modifier : {label}",
+      "currentValue": "Valeur actuelle :",
+      "newValue": "Nouvelle valeur",
+      "emptyHides": "Laissez vide pour ne pas afficher ce contact.",
+      "offWarning": "Couper une fonctionnalité est immédiat. La rallumer demandera l'accord d'une deuxième personne.",
+      "onWarning": "Rallumer cette fonctionnalité devra être approuvé par une deuxième personne au rôle Réglages.",
+      "reason": "Motif",
+      "reasonPlaceholder": "Ex. : nouvelle grille tarifaire validée en réunion",
+      "submit": "Envoyer la demande",
+      "submitOff": "Couper maintenant",
+      "cancel": "Annuler",
+      "sent": "Demande envoyée. Une autre personne au rôle Réglages doit l'approuver.",
+      "applied": "Fonctionnalité coupée.",
+      "loadError": "Impossible de charger les réglages.",
+      "emergencyCutoff": "coupure immédiate (urgence)"
     }
   },
   "about": {
@@ -2445,7 +2541,9 @@
     "PAYMENT_OPS_ALERT": "Opération d'argent à effectuer : {amount} {currency}.",
     "PAYMENT_REJECTED": "Votre paiement n'a pas pu être validé. Vérifiez votre code de transaction et réessayez.",
     "STAFF_CHANGE_REQUESTED": "Demande de changement de rôles pour {target}, à approuver.",
-    "STAFF_CHANGE_APPLIED": "Rôles de {target} modifiés par {approver}."
+    "STAFF_CHANGE_APPLIED": "Rôles de {target} modifiés par {approver}.",
+    "SETTING_CHANGE_REQUESTED": "Un changement de réglage ({setting}) attend votre approbation.",
+    "SETTING_CHANGE_APPLIED": "Réglage modifié : {setting}."
   },
   "hosts": {
     "metaTitle": "{name} — Hôte BudaxDrive",
