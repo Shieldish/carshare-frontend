@@ -2459,7 +2459,8 @@
       "boost": {
         "message": "Hongera! Gari lako sasa lina umaarufu ulioboreshwa kwa siku 7.",
         "button": "Magari Yangu"
-      }
+      },
+      "backToApp": "Rudi kwenye programu ya BudaxDrive"
     },
     "page": {
       "preparingPayment": "Inaandaa malipo salama...",
@@ -2479,6 +2480,11 @@
       "underReviewTitle": "Malipo yanakaguliwa",
       "underReviewDescription": "Tumepokea malipo yako. Timu yetu inayakagua (kwa kawaida ndani ya saa 24) na utajulishwa mara tu yatakapothibitishwa.",
       "backToProfile": "Rudi kwenye wasifu wangu"
+    },
+    "cancel": {
+      "title": "Malipo yameghairiwa",
+      "message": "Muamala wako umeghairiwa. Hujatozwa pesa yoyote.",
+      "backToBookings": "Rudi kwenye uhifadhi wangu"
     }
   },
   "search": {

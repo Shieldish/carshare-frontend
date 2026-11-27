@@ -2459,7 +2459,8 @@
       "boost": {
         "message": "Amashongwe! Ikinyabiziga cawe ubu gifise ukuboneka kwongerejwe mu misi 7.",
         "button": "Ibinyabiziga vyanje"
-      }
+      },
+      "backToApp": "Subira muri porogarama ya BudaxDrive"
     },
     "page": {
       "preparingPayment": "Gutegura ukwishura kutekanye...",
@@ -2479,6 +2480,11 @@
       "underReviewTitle": "Ukwishura kuriko kurasuzumwa",
       "underReviewDescription": "Twakiriye amafaranga yawe. Umugwi wacu urayasuzuma (akenshi mu masaha 24) kandi uzomenyeshwa akimara kwemezwa.",
       "backToProfile": "Subira ku mwirondoro wanje"
+    },
+    "cancel": {
+      "title": "Ukwishura kwahagaritswe",
+      "message": "Igikorwa cawe cahagaritswe. Nta mafaranga yakuweho.",
+      "backToBookings": "Subira ku mapangwa yanje"
     }
   },
   "search": {

@@ -2457,7 +2457,8 @@
       "boost": {
         "message": "Félicitations ! Votre véhicule bénéficie désormais d'une visibilité boostée pendant 7 jours.",
         "button": "Mes Véhicules"
-      }
+      },
+      "backToApp": "Retourner à l'application BudaxDrive"
     },
     "page": {
       "preparingPayment": "Préparation du paiement sécurisé...",
@@ -2477,6 +2478,11 @@
       "underReviewTitle": "Paiement en cours de vérification",
       "underReviewDescription": "Nous avons bien reçu votre paiement. Notre équipe le vérifie (en général sous 24 h) et vous serez prévenu dès sa validation.",
       "backToProfile": "Retour à mon profil"
+    },
+    "cancel": {
+      "title": "Paiement annulé",
+      "message": "Votre transaction a été annulée. Aucun prélèvement n'a été effectué.",
+      "backToBookings": "Retour à mes réservations"
     }
   },
   "search": {

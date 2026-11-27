@@ -51,7 +51,7 @@ function CallbackContent() {
 
           if (searchParams.get('platform') === 'mobile') {
             setTimeout(() => {
-              window.location.href = `budaxdrive://payment/callback?status=success&ref=${referenceId || ''}`;
+              window.location.href = `budaxdrive://payment/callback?status=success&ref=${encodeURIComponent(referenceId || '')}`;
             }, 800);
           }
         } catch (err) {
@@ -154,10 +154,10 @@ function CallbackContent() {
             </p>
             {searchParams.get('platform') === 'mobile' ? (
               <a 
-                href={`budaxdrive://payment/callback?status=success&ref=${searchParams.get('ref') || ''}`}
+                href={`budaxdrive://payment/callback?status=success&ref=${encodeURIComponent(searchParams.get('ref') || '')}`}
                 className="inline-block bg-primary text-primary-foreground py-3 px-8 rounded-lg hover:bg-primary/90 transition-colors font-medium shadow-md"
               >
-                Retourner à l'application BudaxDrive
+                {t('backToApp')}
               </a>
             ) : (
               <button 
@@ -180,7 +180,7 @@ function CallbackContent() {
                 href="budaxdrive://payment/cancel"
                 className="inline-block bg-gray-600 text-white py-3 px-8 rounded-lg hover:bg-gray-700 transition-colors font-medium shadow-md"
               >
-                Retourner à l'application BudaxDrive
+                {t('backToApp')}
               </a>
             ) : (
               <button
