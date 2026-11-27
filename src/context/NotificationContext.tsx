@@ -2,6 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { ensureAccessToken } from '@/lib/authTokens';
 // ⚡ @stomp/stompjs et sockjs-client ne sont importés dynamiquement (voir plus bas, dans l'effet
 // de connexion) qu'au moment où une connexion WebSocket est réellement sur le point d'être
 // ouverte (utilisateur authentifié). On ne garde ici qu'un import de type, effacé à la
@@ -125,6 +126,11 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
         webSocketFactory: () => new SockJS(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/ws`),
         connectHeaders: {
           Authorization: `Bearer ${token}`,
+        },
+        // Chaque (re)connexion repart avec un jeton valable, renouvelé s'il a expiré entre-temps.
+        beforeConnect: async () => {
+          const fresh = await ensureAccessToken();
+          if (fresh) newClient.connectHeaders = { Authorization: `Bearer ${fresh}` };
         },
         reconnectDelay: 5000,
         heartbeatIncoming: 4000,

@@ -13,6 +13,7 @@ import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
 import ConfirmDeleteAccountModal from './ConfirmDeleteAccountModal';
+import ConnectedDevices from './ConnectedDevices';
 import { Dialog, DialogHeader, DialogTitle, DialogBody, Button, Badge, FieldError, FormAlert, type BadgeVariant } from '@/app/components/ui';
 import { useFieldErrors, serverErrorField, focusFirstError, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { cn } from '@/lib/cn';
@@ -1178,6 +1179,11 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+
+        {/* ======================================= */}
+        {/* APPAREILS CONNECTÉS (sessions)           */}
+        {/* ======================================= */}
+        <ConnectedDevices />
 
         {/* ======================================= */}
         {/* MES DONNÉES : export (droit à la portabilité) */}

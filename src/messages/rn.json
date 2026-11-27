@@ -344,7 +344,14 @@
       "staff2faInvalidCode": "Kode si yo.",
       "staff2faLocked": "Kode nyinshi zitari zo: subira ugerageze haheze iminota 15.",
       "staff2faAlreadyEnabled": "Vyari bisanzwe bitanguye.",
-      "staff2faNotStarted": "Banza ufotore kode QR."
+      "staff2faNotStarted": "Banza ufotore kode QR.",
+      "messageEmpty": "Ubutumwa nta kintu burimwo.",
+      "messageTooLong": "Ubutumwa ni burebure cane (inyuguti 4 000 ntarengwa).",
+      "notABookingParticipant": "Nturi umwe mu bari muri iri pangwa.",
+      "bookingNotFound": "Ipangwa ntiryabonetse.",
+      "sessionNotFound": "Iki gikoresho ntikicinjiyemwo.",
+      "invalidMode": "Uburyo ntibuzwi.",
+      "invalidLocale": "Uru rurimi ntirukoreshwa."
     }
   },
   "dashboardOwner": {
@@ -631,7 +638,28 @@
       "premiumUnderReview": "Amafaranga yashitse! Premium yawe izokora umugwi wacu umaze kuyasuzuma."
     },
     "bioLabel": "Ivyerekeye jewe",
-    "bioHelp": "Biboneka ku bantu bose ku rupapuro rwawe rw'umukiriya."
+    "bioHelp": "Biboneka ku bantu bose ku rupapuro rwawe rw'umukiriya.",
+    "devices": {
+      "title": "Ibikoresho vyinjiyemwo",
+      "description": "Za terefone n'ivyuma vyo kuraba ku rubuga konte yawe yuguruweko. Sohoramwo ivyo utazi.",
+      "loading": "Birapakira…",
+      "loadError": "Ntibishoboka kwerekana ibikoresho vyawe ubu.",
+      "current": "Iki gikoresho",
+      "lastActive": "Igihe ca nyuma cakoreshejwe: {date}",
+      "signOut": "Sohoka",
+      "signOutOthers": "Sohoka mu bindi bikoresho vyose",
+      "othersHint": "Watakaje terefone canke wakoresheje mudasobwa y'abantu bose? Ugara ibindi bihe vyose rimwe na rimwe.",
+      "onlyThisDevice": "Konte yawe yuguruwe kuri iki gikoresho gusa.",
+      "signedOut": "Igikoresho casohowemwo.",
+      "othersSignedOut": "Ibindi bikoresho vyose vyasohowemwo.",
+      "error": "Igikorwa nticashobotse. Subira ugerageze.",
+      "platform": {
+        "WEB": "Urubuga",
+        "ANDROID": "Porogarama ya Android",
+        "IOS": "Porogarama ya iPhone",
+        "OTHER": "Ikindi gikoresho"
+      }
+    }
   },
   "vehicles": {
     "myVehicles": {

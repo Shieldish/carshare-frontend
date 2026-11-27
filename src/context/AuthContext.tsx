@@ -4,6 +4,16 @@ import { createContext, useContext, useState, useEffect, useCallback, ReactNode 
 import { jwtDecode } from 'jwt-decode';
 import { usePathname } from 'next/navigation'; // ✅ On a retiré useRouter d'ici
 import { useTranslations } from 'next-intl';
+import {
+  ACCESS_TOKEN_KEY,
+  AUTH_TOKENS_EVENT,
+  clearTokens,
+  ensureAccessToken,
+  getAccessToken,
+  getRefreshToken,
+  refreshAccessToken,
+  saveTokens,
+} from '@/lib/authTokens';
 
 interface DecodedToken {
   sub: string;
@@ -40,7 +50,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   token: string | null;
-  login: (token: string) => void;
+  login: (token: string, refreshToken?: string | null) => void;
   logout: () => void;
   isLoading: boolean;
   refreshUser: () => Promise<void>;
@@ -74,21 +84,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // local — sans ça, un token volé/copié restait utilisable jusqu'à son expiration (24h)
     // même après un "logout". On ne bloque jamais le logout local sur cet appel : un échec
     // réseau ne doit pas empêcher l'utilisateur de se déconnecter de son côté.
-    const currentToken = token || (typeof window !== 'undefined' ? localStorage.getItem('jwt_token') : null);
-    if (currentToken) {
+    const currentToken = token || getAccessToken();
+    const refreshToken = getRefreshToken();
+    if (currentToken || refreshToken) {
       try {
+        // Ferme aussi la session de cet appareil côté serveur (jeton de renouvellement compris).
         await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/auth/logout`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${currentToken}` },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(currentToken ? { Authorization: `Bearer ${currentToken}` } : {}),
+          },
+          body: JSON.stringify({ refreshToken }),
         });
       } catch (err) {
         console.error('Révocation du token échouée (déconnexion locale quand même effectuée)', err);
       }
     }
 
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('jwt_token');
-    }
+    clearTokens();
     setUser(null);
     setToken(null);
     console.log('Déconnexion effectuée - état nettoyé');
@@ -192,7 +206,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const initializeAuth = async (tokenToUse?: string) => {
     try {
-      const currentToken = tokenToUse || (typeof window !== 'undefined' ? localStorage.getItem('jwt_token') : null);
+      let currentToken = tokenToUse || getAccessToken();
+      // Jeton d'accès expiré mais session encore ouverte : on renouvelle au lieu de déconnecter.
+      if (currentToken && !isTokenValid(currentToken) && getRefreshToken()) {
+        currentToken = (await refreshAccessToken()) ?? currentToken;
+      }
       if (currentToken) {
         if (isTokenValid(currentToken)) {
           setToken(currentToken);
@@ -226,13 +244,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // propre appel à fetchUserProfile (qui fait setUser) — ce qui rebouclait l'effet appelant et
   // renvoyait plusieurs fois la confirmation de paiement (bug des notifications en double).
   const refreshUser = useCallback(async () => {
-    const storedToken = typeof window !== 'undefined' ? localStorage.getItem('jwt_token') : null;
-    if (storedToken && isTokenValid(storedToken)) {
-      await fetchUserProfile(storedToken);
-    } else if (storedToken) {
+    const storedToken = getAccessToken();
+    if (!storedToken) return;
+    const usable = isTokenValid(storedToken) ? storedToken : await ensureAccessToken();
+    if (usable) {
+      await fetchUserProfile(usable);
+    } else {
       logout();
     }
   }, [fetchUserProfile, logout]);
+
+  // Jetons renouvelés ailleurs (requête expirée, autre onglet, « déconnecter les autres ») :
+  // l'état suit, et les connexions temps réel repartent avec le nouveau jeton.
+  useEffect(() => {
+    const sync = () => {
+      const latest = getAccessToken();
+      setToken((current) => (latest && latest !== current ? latest : current));
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === ACCESS_TOKEN_KEY) sync();
+    };
+    window.addEventListener(AUTH_TOKENS_EVENT, sync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(AUTH_TOKENS_EVENT, sync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
 
   // 1️⃣ Premier chargement de l'application
   useEffect(() => {
@@ -252,9 +290,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, token]);
 
-  const login = async (newToken: string) => {
+  /** Après connexion : jeton d'accès et, s'il est fourni, jeton de renouvellement (60 jours). */
+  const login = async (newToken: string, refreshToken?: string | null) => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('jwt_token', newToken);
+      saveTokens(newToken, refreshToken);
     }
     setToken(newToken);
     await initializeAuth(newToken);

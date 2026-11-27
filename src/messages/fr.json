@@ -342,7 +342,14 @@
       "staff2faInvalidCode": "Code incorrect.",
       "staff2faLocked": "Trop de codes faux : réessayez dans 15 minutes.",
       "staff2faAlreadyEnabled": "La double authentification est déjà activée.",
-      "staff2faNotStarted": "Commencez par scanner le QR code."
+      "staff2faNotStarted": "Commencez par scanner le QR code.",
+      "messageEmpty": "Le message est vide.",
+      "messageTooLong": "Le message est trop long (4 000 caractères au plus).",
+      "notABookingParticipant": "Vous ne faites pas partie de cette réservation.",
+      "bookingNotFound": "Réservation introuvable.",
+      "sessionNotFound": "Cet appareil n'est plus connecté.",
+      "invalidMode": "Mode inconnu.",
+      "invalidLocale": "Langue non prise en charge."
     }
   },
   "dashboardOwner": {
@@ -629,7 +636,28 @@
       "premiumUnderReview": "Paiement reçu ! Votre Premium sera activé dès que notre équipe l'aura vérifié."
     },
     "bioLabel": "Bio",
-    "bioHelp": "Visible publiquement sur votre page hôte."
+    "bioHelp": "Visible publiquement sur votre page hôte.",
+    "devices": {
+      "title": "Appareils connectés",
+      "description": "Les téléphones et navigateurs où votre compte est ouvert. Déconnectez ceux que vous ne reconnaissez pas.",
+      "loading": "Chargement…",
+      "loadError": "Impossible de charger vos appareils pour le moment.",
+      "current": "Cet appareil",
+      "lastActive": "Dernière activité : {date}",
+      "signOut": "Déconnecter",
+      "signOutOthers": "Déconnecter les autres appareils",
+      "othersHint": "Vous avez perdu un téléphone ou utilisé un ordinateur partagé ? Fermez toutes les autres sessions d'un coup.",
+      "onlyThisDevice": "Votre compte n'est ouvert que sur cet appareil.",
+      "signedOut": "Appareil déconnecté.",
+      "othersSignedOut": "Tous les autres appareils sont déconnectés.",
+      "error": "L'action n'a pas abouti. Réessayez.",
+      "platform": {
+        "WEB": "Navigateur web",
+        "ANDROID": "Application Android",
+        "IOS": "Application iPhone",
+        "OTHER": "Autre appareil"
+      }
+    }
   },
   "vehicles": {
     "myVehicles": {

@@ -55,7 +55,8 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: formData.email.trim(), password: formData.password }),
+        // platform : l'appareil apparaît comme « site web » dans la liste des appareils connectés.
+        body: JSON.stringify({ email: formData.email.trim(), password: formData.password, platform: 'WEB' }),
       });
 
       if (!response.ok) {
@@ -63,10 +64,10 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
       }
 
       // On récupère les nouveaux champs envoyés par le backend
-      const { token, requiresPayment, pendingPaymentId } = await response.json();
+      const { token, refreshToken, requiresPayment, pendingPaymentId } = await response.json();
 
-      // On connecte l'utilisateur dans l'application
-      login(token);
+      // On connecte l'utilisateur ; le jeton de renouvellement garde la session ouverte 60 jours.
+      login(token, refreshToken);
 
       // Si un paiement est requis, on redirige vers la page de paiement
       if (requiresPayment && pendingPaymentId) {

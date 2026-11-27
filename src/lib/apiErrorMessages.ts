@@ -76,7 +76,14 @@ type ToastErrorKey =
   | 'staff2faInvalidCode'
   | 'staff2faLocked'
   | 'staff2faAlreadyEnabled'
-  | 'staff2faNotStarted';
+  | 'staff2faNotStarted'
+  | 'messageEmpty'
+  | 'messageTooLong'
+  | 'notABookingParticipant'
+  | 'bookingNotFound'
+  | 'sessionNotFound'
+  | 'invalidMode'
+  | 'invalidLocale';
 
 const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_CREDENTIALS: 'invalidCredentials',
@@ -155,6 +162,15 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   STAFF_2FA_LOCKED: 'staff2faLocked',
   STAFF_2FA_ALREADY_ENABLED: 'staff2faAlreadyEnabled',
   STAFF_2FA_NOT_STARTED: 'staff2faNotStarted',
+  // Messagerie
+  MESSAGE_EMPTY: 'messageEmpty',
+  MESSAGE_TOO_LONG: 'messageTooLong',
+  NOT_A_BOOKING_PARTICIPANT: 'notABookingParticipant',
+  BOOKING_NOT_FOUND: 'bookingNotFound',
+  // Compte et appareils
+  SESSION_NOT_FOUND: 'sessionNotFound',
+  INVALID_MODE: 'invalidMode',
+  INVALID_LOCALE: 'invalidLocale',
 };
 
 // Traduit une erreur API en clé du namespace `toast.errors`, sans dépendre

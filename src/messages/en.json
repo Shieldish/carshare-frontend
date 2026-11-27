@@ -342,7 +342,14 @@
       "staff2faInvalidCode": "Wrong code.",
       "staff2faLocked": "Too many wrong codes: try again in 15 minutes.",
       "staff2faAlreadyEnabled": "Two-factor authentication is already on.",
-      "staff2faNotStarted": "Start by scanning the QR code."
+      "staff2faNotStarted": "Start by scanning the QR code.",
+      "messageEmpty": "The message is empty.",
+      "messageTooLong": "The message is too long (4,000 characters at most).",
+      "notABookingParticipant": "You are not part of this booking.",
+      "bookingNotFound": "Booking not found.",
+      "sessionNotFound": "This device is no longer signed in.",
+      "invalidMode": "Unknown mode.",
+      "invalidLocale": "Language not supported."
     }
   },
   "dashboardOwner": {
@@ -629,7 +636,28 @@
       "premiumUnderReview": "Payment received! Your Premium will be activated as soon as our team has checked it."
     },
     "bioLabel": "Bio",
-    "bioHelp": "Publicly visible on your host profile page."
+    "bioHelp": "Publicly visible on your host profile page.",
+    "devices": {
+      "title": "Signed-in devices",
+      "description": "The phones and browsers where your account is open. Sign out any you don't recognise.",
+      "loading": "Loading…",
+      "loadError": "Your devices can't be loaded right now.",
+      "current": "This device",
+      "lastActive": "Last active: {date}",
+      "signOut": "Sign out",
+      "signOutOthers": "Sign out of all other devices",
+      "othersHint": "Lost a phone or used a shared computer? Close every other session at once.",
+      "onlyThisDevice": "Your account is only open on this device.",
+      "signedOut": "Device signed out.",
+      "othersSignedOut": "All other devices are signed out.",
+      "error": "That didn't work. Please try again.",
+      "platform": {
+        "WEB": "Web browser",
+        "ANDROID": "Android app",
+        "IOS": "iPhone app",
+        "OTHER": "Other device"
+      }
+    }
   },
   "vehicles": {
     "myVehicles": {

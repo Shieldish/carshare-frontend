@@ -92,7 +92,7 @@ export default function RegisterCompanyPage() {
 
       // ✅ CONNEXION AUTOMATIQUE : pas de passage par /login
       if (response.token) {
-        login(response.token);
+        login(response.token, response.refreshToken);
       }
 
       // ✅ REDIRECTION DIRECTE VERS LA CAISSE

@@ -8,6 +8,7 @@ import type { OwnerFinancialSummary, TransactionDetail, Expense, CreateExpenseDa
 import type { UpdateVerificationStatusDto } from '@/types/admin';
 import type { Page } from '@/types/page';
 import { STAFF_MFA_EVENT, STAFF_SESSION_HEADER, clearStaffSession, getStaffSession } from './staffSession';
+import { clearTokens, getAccessToken, refreshAccessToken } from './authTokens';
 
 export class ApiError extends Error {
   status: number;
@@ -50,39 +51,45 @@ const formatDateForApi = (date: Date | null | undefined): string | undefined => 
 };
 
 const authenticatedFetch = async (path: string, options: RequestInit = {}) => {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('jwt_token') : null;
-
-  const headers = new Headers(options.headers);
-  
-  if (!(options.body instanceof FormData)) {
-    headers.set('Content-Type', 'application/json');
-  }
-
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
+  let token = typeof window !== 'undefined' ? getAccessToken() : null;
   // Session d'administration (double authentification de l'équipe) : ignorée pour les autres comptes.
   const staffSession = getStaffSession();
-  if (staffSession) {
-    headers.set(STAFF_SESSION_HEADER, staffSession);
+
+  const send = (accessToken: string | null) => {
+    const headers = new Headers(options.headers);
+    if (!(options.body instanceof FormData)) {
+      headers.set('Content-Type', 'application/json');
+    }
+    if (accessToken) {
+      headers.set('Authorization', `Bearer ${accessToken}`);
+    }
+    if (staffSession) {
+      headers.set(STAFF_SESSION_HEADER, staffSession);
+    }
+    // ✅ cache: 'no-store' pour empêcher Next.js de servir de vieilles données
+    return fetch(`${API_BASE_URL}${path}`, { ...options, headers, cache: 'no-store' });
+  };
+
+  let response = await send(token);
+
+  // Jeton d'accès expiré : on renouvelle la connexion une fois, puis on rejoue la requête.
+  if (response.status === 401 && token && typeof window !== 'undefined' && !path.startsWith('/api/auth/')) {
+    const renewed = await refreshAccessToken();
+    if (renewed && renewed !== token) {
+      token = renewed;
+      response = await send(renewed);
+    }
   }
 
-  // ✅ CORRECTION : Ajout de cache: 'no-store' pour empêcher Next.js de servir de vieilles données
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-    cache: 'no-store',
-  });
-
   if (!response.ok) {
-    // === LOGIQUE DE DÉCONNEXION AUTOMATIQUE ===
-    // ✅ CORRECTION : On ne déconnecte QUE sur 401 (token expiré/invalide).
-    // Un 403 signifie juste "accès refusé à cette ressource"
-    if (response.status === 401) {
+    // === DÉCONNEXION AUTOMATIQUE ===
+    // Seulement si on avait une session qui n'a pas pu être renouvelée : un visiteur non connecté
+    // qui reçoit un 401 n'est pas renvoyé vers la connexion. Un 403 signifie « accès refusé ».
+    if (response.status === 401 && token) {
       console.warn('🔒 Session expirée. Redirection vers login...');
-      
+
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('jwt_token');
+        clearTokens();
         window.location.href = '/login?expired=true';
       }
     }

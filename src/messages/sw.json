@@ -344,7 +344,14 @@
       "staff2faInvalidCode": "Msimbo si sahihi.",
       "staff2faLocked": "Misimbo mingi isiyo sahihi: jaribu tena baada ya dakika 15.",
       "staff2faAlreadyEnabled": "Uthibitishaji tayari umewashwa.",
-      "staff2faNotStarted": "Anza kwa kuchanganua msimbo wa QR."
+      "staff2faNotStarted": "Anza kwa kuchanganua msimbo wa QR.",
+      "messageEmpty": "Ujumbe hauna maandishi.",
+      "messageTooLong": "Ujumbe ni mrefu mno (herufi 4,000 zaidi).",
+      "notABookingParticipant": "Wewe si sehemu ya uhifadhi huu.",
+      "bookingNotFound": "Uhifadhi haukupatikana.",
+      "sessionNotFound": "Kifaa hiki hakijaingia tena.",
+      "invalidMode": "Hali isiyojulikana.",
+      "invalidLocale": "Lugha haitumiki."
     }
   },
   "dashboardOwner": {
@@ -631,7 +638,28 @@
       "premiumUnderReview": "Malipo yamepokelewa! Premium yako itawashwa mara timu yetu itakapoyakagua."
     },
     "bioLabel": "Kuhusu mimi",
-    "bioHelp": "Inaonekana hadharani kwenye ukurasa wako wa mwenyeji."
+    "bioHelp": "Inaonekana hadharani kwenye ukurasa wako wa mwenyeji.",
+    "devices": {
+      "title": "Vifaa vilivyoingia",
+      "description": "Simu na vivinjari ambapo akaunti yako imefunguliwa. Toa vile usivyovitambua.",
+      "loading": "Inapakia…",
+      "loadError": "Haiwezekani kupakia vifaa vyako kwa sasa.",
+      "current": "Kifaa hiki",
+      "lastActive": "Shughuli ya mwisho: {date}",
+      "signOut": "Toka",
+      "signOutOthers": "Toka kwenye vifaa vingine vyote",
+      "othersHint": "Umepoteza simu au umetumia kompyuta ya pamoja? Funga vipindi vingine vyote kwa mara moja.",
+      "onlyThisDevice": "Akaunti yako imefunguliwa kwenye kifaa hiki pekee.",
+      "signedOut": "Kifaa kimetolewa.",
+      "othersSignedOut": "Vifaa vingine vyote vimetolewa.",
+      "error": "Kitendo hakikufaulu. Jaribu tena.",
+      "platform": {
+        "WEB": "Kivinjari cha wavuti",
+        "ANDROID": "Programu ya Android",
+        "IOS": "Programu ya iPhone",
+        "OTHER": "Kifaa kingine"
+      }
+    }
   },
   "vehicles": {
     "myVehicles": {
