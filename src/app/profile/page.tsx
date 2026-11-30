@@ -1040,8 +1040,9 @@ export default function ProfilePage() {
                           </div>
                         )}
 
-                      <div className="bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-4 py-3 rounded-lg flex items-center justify-between gap-4">
-                        <div>
+                      {/* Sur téléphone, texte au-dessus du bouton : côte à côte, le texte était coupé mot par mot. */}
+                      <div className="bg-muted border border-border text-foreground px-4 py-3 rounded-lg flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                        <div className="min-w-0">
                           <span className="font-bold">{t('subscription.standardLabel')}</span>
                           <p className="text-sm mt-1">{t('subscription.standardDescription')}</p>
                         </div>

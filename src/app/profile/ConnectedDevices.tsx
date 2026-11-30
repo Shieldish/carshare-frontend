@@ -46,8 +46,9 @@ export default function ConnectedDevices() {
     load();
   }, [load]);
 
+  // Kirundi : formats du Burundi (français) ; swahili : formats swahili si le navigateur les connaît.
   const formatDate = (iso: string) =>
-    new Intl.DateTimeFormat(locale === 'rn' || locale === 'sw' ? 'fr' : locale, {
+    new Intl.DateTimeFormat(locale === 'rn' ? 'fr' : locale, {
       day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
     }).format(new Date(iso));
 
