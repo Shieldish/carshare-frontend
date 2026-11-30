@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { AlertCircle, CheckCircle2, X, Images, MapPin, Calendar, Zap, Edit2, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/formatNumber';
+import { VEHICLE_PLACEHOLDER, showVehiclePlaceholder } from '@/lib/vehicleImage';
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -66,7 +67,7 @@ export default function VehicleCard({ vehicle, onDelete, onBoostClick, onActiveC
     if (vehicle.images && Array.isArray(vehicle.images) && vehicle.images.length > 0) {
       return vehicle.images[0].url;
     }
-    return `https://source.unsplash.com/random/400x200/?car&sig=${vehicle.id}`;
+    return VEHICLE_PLACEHOLDER;
   };
 
   const getLocationDisplay = (vehicle: Vehicle): string => {
@@ -163,10 +164,7 @@ export default function VehicleCard({ vehicle, onDelete, onBoostClick, onActiveC
               alt={`${vehicle.make} ${vehicle.model}`} 
               className="w-full h-auto hover:scale-105 transition-transform duration-300"
               style={{ aspectRatio: 'auto' }}
-              onError={(e) => {
-                console.error('Erreur de chargement de l\'image:', imageUrl);
-                e.currentTarget.src = `https://source.unsplash.com/random/400x200/?car&sig=${vehicle.id}`;
-              }}
+              onError={(e) => showVehiclePlaceholder(e.currentTarget)}
             />
           </div>
 

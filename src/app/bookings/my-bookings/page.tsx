@@ -18,6 +18,7 @@ import type { BadgeVariant } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
 import BookingMoneyPanel from '@/app/bookings/my-bookings/BookingMoneyPanel';
 import type { Refund } from '@/lib/payments';
+import { VEHICLE_PLACEHOLDER, showVehiclePlaceholder } from '@/lib/vehicleImage';
 
 // Types mis à jour pour correspondre à la nouvelle structure
 type PaymentInfo = {
@@ -75,7 +76,7 @@ function BookingCard({
     if (vehicle.images && Array.isArray(vehicle.images) && vehicle.images.length > 0) {
       return vehicle.images[0].url;
     }
-    return vehicle.imageUrl || `https://source.unsplash.com/random/400x200/?${vehicle.make}&sig=${booking.id}`;
+    return vehicle.imageUrl || VEHICLE_PLACEHOLDER;
   };
 
   const imageUrl = getPrimaryImageUrl(vehicle);
@@ -194,10 +195,7 @@ function BookingCard({
               alt={`${vehicle.make} ${vehicle.model}`}
               className="w-full h-auto lg:h-full object-cover transition-transform duration-300 hover:scale-105"
               style={{ aspectRatio: 'auto' }}
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = `https://source.unsplash.com/random/400x200/?${vehicle.make}&sig=${booking.id}`;
-              }}
+              onError={(e) => showVehiclePlaceholder(e.currentTarget)}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
 

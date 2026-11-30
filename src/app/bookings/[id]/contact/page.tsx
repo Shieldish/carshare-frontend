@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { Button } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
 import { useSiteConfig } from '@/lib/siteConfig';
+import { VEHICLE_PLACEHOLDER } from '@/lib/vehicleImage';
 
 // ✅ TYPE MIS À JOUR : params est une Promise
 type ContactPageProps = {
@@ -273,7 +274,7 @@ export default function BookingContactPage({ params }: ContactPageProps) {
   const statusInfo = getStatusInfo(booking.status, booking.payment?.status);
   
   // Logique image
-  const fallbackImage = `https://source.unsplash.com/random/600x400/?car&sig=${booking.vehicle.id}`;
+  const fallbackImage = VEHICLE_PLACEHOLDER;
   const primaryImageUrl = booking.vehicle.images && booking.vehicle.images.length > 0 
     ? booking.vehicle.images[0].url 
     : fallbackImage;

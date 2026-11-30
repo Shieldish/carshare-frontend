@@ -14,6 +14,7 @@ import { Button, Input, Label, FieldError, FormAlert } from '@/app/components/ui
 import { formatNumber } from '@/lib/formatNumber';
 import BookingQuoteSummary from '@/app/components/payment/BookingQuoteSummary';
 import { declareMobileMoney, getBookingQuote, paymentErrorField, type BookingQuote, type DeclaredProvider, type PaymentErrorField } from '@/lib/payments';
+import { VEHICLE_PLACEHOLDER } from '@/lib/vehicleImage';
 
 // ============================================================================
 // TYPES
@@ -374,8 +375,8 @@ function BookingCreateContent() {
   }
   
   const getDisplayImage = () => {
-    if (useFallbackImage) return `https://source.unsplash.com/random/600x400/?car&sig=${vehicle.id}`;
-    return vehicle.images?.[0]?.url || vehicle.imageUrl || `https://source.unsplash.com/random/600x400/?car&sig=${vehicle.id}`;
+    if (useFallbackImage) return VEHICLE_PLACEHOLDER;
+    return vehicle.images?.[0]?.url || vehicle.imageUrl || VEHICLE_PLACEHOLDER;
   };
 
   const displayImageSrc = getDisplayImage();

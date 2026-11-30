@@ -17,6 +17,7 @@ import { formatNumber } from '@/lib/formatNumber';
 import { messagingApi } from '@/lib/messaging';
 import ReportButton from '@/app/components/ReportButton';
 import { apiErrorText } from '@/lib/apiErrorMessages';
+import { VEHICLE_PLACEHOLDER, showVehiclePlaceholder } from '@/lib/vehicleImage';
 
 async function getVehicleDetails(id: string): Promise<Vehicle> {
   const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/vehicles/${id}`, {
@@ -208,7 +209,7 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
   // Gérer les images avec fallback
   const availableImages = vehicle.images && vehicle.images.length > 0
     ? vehicle.images
-    : [{ id: 0, url: `https://source.unsplash.com/random/1200x600/?car&sig=${vehicle.id}` }];
+    : [{ id: 0, url: VEHICLE_PLACEHOLDER }];
 
   const currentImage = availableImages[currentImageIndex];
   const hasMultipleImages = availableImages.length > 1;
@@ -248,9 +249,7 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
                 priority={currentImageIndex === 0}
                 sizes="(max-width: 1024px) 100vw, 800px"
                 className="object-cover transition-transform duration-300"
-                onError={(e) => {
-                  e.currentTarget.src = `https://source.unsplash.com/random/1200x600/?car&sig=${vehicle.id}-${currentImageIndex}`;
-                }}
+                onError={(e) => showVehiclePlaceholder(e.currentTarget)}
               />
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent"></div>

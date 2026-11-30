@@ -12,6 +12,7 @@ import { apiClient } from '@/lib/apiClient';
 import type { Vehicle } from '@/types/vehicle';
 import { Badge } from './ui';
 import { formatNumber } from '@/lib/formatNumber';
+import { VEHICLE_PLACEHOLDER } from '@/lib/vehicleImage';
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -74,7 +75,7 @@ export default function VehicleCard({ vehicle, favoritedIds, onFavoriteChange }:
   // Image principale avec fallback amélioré
   const primaryImageUrl = vehicle.images && vehicle.images.length > 0
     ? vehicle.images[0].url
-    : `https://source.unsplash.com/400x240/?car&sig=${vehicle.id}`;
+    : VEHICLE_PLACEHOLDER;
 
   // Fonction pour obtenir l'affichage de la localisation - MÊME LOGIQUE QUE page.tsx
   const getLocationDisplay = (vehicle: Vehicle): string => {
@@ -269,7 +270,7 @@ export function VehicleCardSkeleton() {
 export function useVehicleImage(vehicle: Vehicle) {
   const primaryImageUrl = vehicle.images && vehicle.images.length > 0
     ? vehicle.images[0].url
-    : `https://source.unsplash.com/400x240/?car&sig=${vehicle.id}`;
+    : VEHICLE_PLACEHOLDER;
 
   return { primaryImageUrl };
 }

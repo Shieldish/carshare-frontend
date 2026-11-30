@@ -27,6 +27,7 @@ import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/formatNumber';
 import toast from 'react-hot-toast';
 import { apiErrorText } from '@/lib/apiErrorMessages';
+import { VEHICLE_PLACEHOLDER, showVehiclePlaceholder } from '@/lib/vehicleImage';
 
 type StatusTone = 'warning' | 'success' | 'destructive' | 'primary' | 'info' | 'neutral';
 
@@ -141,7 +142,7 @@ export default function OwnerBookingCard({ booking, onUpdate }: OwnerBookingCard
     if (booking.vehicle?.images && booking.vehicle.images.length > 0) {
       return booking.vehicle.images[0].url;
     }
-    return booking.vehicle?.imageUrl || `https://source.unsplash.com/random/300x200/?car&sig=${booking.vehicle?.id}`;
+    return booking.vehicle?.imageUrl || VEHICLE_PLACEHOLDER;
   };
 
   // Calcul de la part du propriétaire (85%)
@@ -161,10 +162,7 @@ export default function OwnerBookingCard({ booking, onUpdate }: OwnerBookingCard
               src={getPrimaryImageUrl()}
               alt={`${booking.vehicle?.make} ${booking.vehicle?.model}`}
               className="w-full h-full object-cover"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = `https://source.unsplash.com/random/300x200/?car&sig=${booking.vehicle?.id}`;
-              }}
+              onError={(e) => showVehiclePlaceholder(e.currentTarget)}
             />
             {/* Badge de statut */}
             <div className={cn('absolute top-4 right-4 flex max-w-[calc(100%-2rem)] items-center rounded-full border px-3 py-1 text-small font-medium', statusTone.panel)}>

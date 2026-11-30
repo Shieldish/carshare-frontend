@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vehicle">
+  <rect width="1200" height="600" fill="#F1F0EC"/>
+  <g transform="translate(480 222)" fill="none" stroke="#9CA3AF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M38 96 62 34c6-16 20-26 37-26h42c17 0 31 10 37 26l24 62"/>
+    <rect x="14" y="96" width="212" height="74" rx="18"/>
+    <circle cx="64" cy="133" r="9" fill="#9CA3AF"/>
+    <circle cx="176" cy="133" r="9" fill="#9CA3AF"/>
+    <path d="M40 170v20M200 170v20"/>
+  </g>
+</svg>

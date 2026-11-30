@@ -84,7 +84,7 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-4">
               <p className="text-gray-400 dark:text-gray-500">
-                {t('copyright')}
+                {t('copyright', { year: new Date().getFullYear() })}
               </p>
               <div className="flex items-center space-x-2 text-gray-400 dark:text-gray-500">
                 <span>{t('contactLabel')}</span>
