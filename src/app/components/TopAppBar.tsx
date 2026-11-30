@@ -26,9 +26,11 @@ import {
   Receipt,
   ArrowLeftRight,
   PlusCircle,
-  CalendarDays
+  CalendarDays,
+  MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useChat } from '@/context/ChatContext';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -48,6 +50,7 @@ interface ProfileMenuItem {
 const TopAppBar = () => {
   const router = useRouter();
   const { user, logout, isLoading } = useAuth();
+  const { unreadCount } = useChat();
   const t = useTranslations('nav');
   const { mode, isHost, switchMode, pending: modePending } = useMarketplaceMode();
 
@@ -228,15 +231,20 @@ const TopAppBar = () => {
                 </button>
               )}
 
-              {/* Favoris (Visible partout, uniquement si connecté) */}
+              {/* Messages avec les non-lus (comme Airbnb) ; les favoris sont dans le menu. */}
               {user && (
                 <Link
-                  href="/favorites"
-                  className="p-2 rounded-full hover:bg-muted transition-colors"
-                  title={t('favorites')}
-                  aria-label={t('favorites')}
+                  href="/messages"
+                  className="relative p-2 rounded-full hover:bg-muted transition-colors"
+                  title={t('messages')}
+                  aria-label={unreadCount > 0 ? t('messagesUnread', { count: unreadCount }) : t('messages')}
                 >
-                  <Heart className="h-6 w-6 text-muted-foreground" />
+                  <MessageCircle className="h-6 w-6 text-muted-foreground" />
+                  {unreadCount > 0 && (
+                    <span aria-hidden className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
                 </Link>
               )}
 

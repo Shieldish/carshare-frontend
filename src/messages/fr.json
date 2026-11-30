@@ -59,7 +59,9 @@
     "becomeHost": "Devenir propriétaire",
     "hostModeBadge": "Propriétaire",
     "today": "Aujourd'hui",
-    "myTrips": "Mes voyages"
+    "myTrips": "Mes voyages",
+    "messages": "Messages",
+    "messagesUnread": "Messages ({count} non lus)"
   },
   "footer": {
     "tagline": "Location de voitures entre particuliers au Burundi. Simple, sécurisé et abordable.",
@@ -882,7 +884,9 @@
       "prevImageAria": "Image précédente",
       "nextImageAria": "Image suivante",
       "imageAria": "Image {index}",
-      "rentedBy": "Loué par"
+      "rentedBy": "Loué par",
+      "contactOwner": "Contacter le propriétaire",
+      "contactOwnerError": "Impossible d'ouvrir la conversation. Réessayez."
     },
     "reviews": {
       "title": "Avis clients",
@@ -3036,5 +3040,31 @@
     "loginFirst": "Connectez-vous ou créez un compte, puis publiez votre voiture.",
     "alreadyHost": "Vous êtes déjà propriétaire.",
     "switchToHost": "Passer en mode propriétaire"
+  },
+  "inbox": {
+    "title": "Messages",
+    "loadError": "Impossible de charger les messages.",
+    "select": "Choisissez une conversation.",
+    "empty": "Aucune conversation",
+    "emptyText": "Posez une question à un propriétaire depuis la page d'un véhicule, ou écrivez depuis une réservation.",
+    "bookingRef": "Réservation #{id}",
+    "inquiry": "Question avant réservation",
+    "you": "Vous : {text}",
+    "unread": "{count} non lus",
+    "back": "Retour aux conversations",
+    "roleRenter": "Locataire",
+    "roleHost": "Propriétaire",
+    "viewBooking": "Voir la réservation",
+    "viewVehicle": "Voir le véhicule",
+    "maskedNotice": "Pour votre sécurité, les numéros, e-mails et liens sont masqués jusqu'à la confirmation de la réservation. Payez toujours sur BudaxDrive.",
+    "noMessages": "Aucun message pour l'instant. Écrivez le premier !",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "read": "Lu",
+    "sent": "Envoyé",
+    "sendError": "Le message n'a pas pu être envoyé. Réessayez.",
+    "placeholder": "Écrire un message…",
+    "sendHint": "Entrée pour envoyer, Maj + Entrée pour aller à la ligne.",
+    "send": "Envoyer"
   }
 }

@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Calendar, MapPin, Fuel, Settings, Users, Car, Building2, CheckCircle, XCircle, User, ShieldAlert } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, MapPin, Fuel, Settings, Users, Car, Building2, CheckCircle, XCircle, User, ShieldAlert, MessageCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { Vehicle } from '@/types/vehicle';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslations } from 'next-intl';
@@ -13,6 +14,8 @@ import type { VehicleRatingSummary } from '@/types/review';
 import VehicleReviews, { StarRating } from '@/app/components/reviews/VehicleReviews';
 import { Badge, Button } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
+import { messagingApi } from '@/lib/messaging';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 
 async function getVehicleDetails(id: string): Promise<Vehicle> {
   const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/vehicles/${id}`, {
@@ -34,6 +37,8 @@ interface VehicleDetailPageProps {
 export default function VehicleDetailPage({ initialVehicle = null, vehicleId: vehicleIdProp }: VehicleDetailPageProps = {}) {
   const t = useTranslations('vehicles.detail');
   const tReviews = useTranslations('vehicles.reviews');
+  const tToast = useTranslations('toast.errors');
+  const [contacting, setContacting] = useState(false);
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const vehicleId = vehicleIdProp ?? (params.id as string);
@@ -482,6 +487,33 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
                 >
                   {vehicle.isAvailable === false ? t('unavailableButton') : t('bookButton')}
                 </Button>
+
+                {/* Question au propriétaire avant de réserver (coordonnées masquées jusqu'à la confirmation). */}
+                {vehicle.ownerId !== user?.id && (
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    disabled={contacting}
+                    onClick={async () => {
+                      if (!user) {
+                        router.push(`/login?redirect=${encodeURIComponent(`/vehicles/${vehicle.id}`)}`);
+                        return;
+                      }
+                      setContacting(true);
+                      try {
+                        const conversation = await messagingApi.startInquiry(vehicle.id);
+                        router.push(`/messages?conversation=${conversation.id}`);
+                      } catch (error) {
+                        toast.error(apiErrorText(error, tToast, t('contactOwnerError')));
+                        setContacting(false);
+                      }
+                    }}
+                    className="w-full"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    {t('contactOwner')}
+                  </Button>
+                )}
 
                 <Button variant="outline" size="lg" onClick={() => router.push('/')} className="w-full">
                   {t('seeOtherVehicles')}

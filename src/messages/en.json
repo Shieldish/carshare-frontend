@@ -59,7 +59,9 @@
     "becomeHost": "Become a host",
     "hostModeBadge": "Host",
     "today": "Today",
-    "myTrips": "My trips"
+    "myTrips": "My trips",
+    "messages": "Messages",
+    "messagesUnread": "Messages ({count} unread)"
   },
   "footer": {
     "tagline": "Car sharing between individuals in Burundi. Simple, secure and affordable.",
@@ -882,7 +884,9 @@
       "prevImageAria": "Previous image",
       "nextImageAria": "Next image",
       "imageAria": "Image {index}",
-      "rentedBy": "Rented by"
+      "rentedBy": "Rented by",
+      "contactOwner": "Contact the owner",
+      "contactOwnerError": "The conversation could not be opened. Try again."
     },
     "reviews": {
       "title": "Customer reviews",
@@ -3036,5 +3040,31 @@
     "loginFirst": "Sign in or create an account, then list your car.",
     "alreadyHost": "You are already a host.",
     "switchToHost": "Switch to hosting"
+  },
+  "inbox": {
+    "title": "Messages",
+    "loadError": "Messages can't be loaded.",
+    "select": "Choose a conversation.",
+    "empty": "No conversations",
+    "emptyText": "Ask an owner a question from a vehicle's page, or write from a booking.",
+    "bookingRef": "Booking #{id}",
+    "inquiry": "Pre-booking question",
+    "you": "You: {text}",
+    "unread": "{count} unread",
+    "back": "Back to conversations",
+    "roleRenter": "Renter",
+    "roleHost": "Host",
+    "viewBooking": "View booking",
+    "viewVehicle": "View vehicle",
+    "maskedNotice": "For your safety, phone numbers, emails and links are hidden until the booking is confirmed. Always pay on BudaxDrive.",
+    "noMessages": "No messages yet. Write the first one!",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "read": "Read",
+    "sent": "Sent",
+    "sendError": "The message could not be sent. Try again.",
+    "placeholder": "Write a message…",
+    "sendHint": "Enter to send, Shift + Enter for a new line.",
+    "send": "Send"
   }
 }

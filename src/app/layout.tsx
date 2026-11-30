@@ -9,7 +9,6 @@ import { AuthProvider } from '@/context/AuthContext';
 import { AccountLocaleSync } from '@/lib/accountLocale';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { ChatProvider } from '@/context/ChatContext';
-import ChatWindow from './components/chat/ChatWindow';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from 'react-hot-toast'; // ✅ NOUVEAU: Import du Toaster
 import { NextIntlClientProvider } from 'next-intl';
@@ -70,7 +69,6 @@ export default async function RootLayout({
                       restent à l'écran. Contrairement à overflow-hidden, n'empêche pas position: sticky. */}
                   <main className="flex-grow overflow-x-clip">{children}</main>
                   <Footer />
-                  <ChatWindow />
                   <OfflineBanner />
                   <ServiceWorkerRegister />
                   <Toaster // ✅ NOUVEAU: Toaster global pour toute l'application
