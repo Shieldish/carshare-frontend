@@ -17,20 +17,23 @@ import {
   LogOut,
   User,
   Calendar,
-  BarChart3,
   DollarSign,
   UserCog,
   Menu,
   X,
   Heart,
   Wallet,
-  Receipt
+  Receipt,
+  ArrowLeftRight,
+  PlusCircle,
+  CalendarDays
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from './LanguageSwitcher';
 import NotificationBell from './NotificationBell';
+import { useMarketplaceMode } from '@/lib/mode';
 
 type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 
@@ -46,6 +49,7 @@ const TopAppBar = () => {
   const router = useRouter();
   const { user, logout, isLoading } = useAuth();
   const t = useTranslations('nav');
+  const { mode, isHost, switchMode, pending: modePending } = useMarketplaceMode();
 
   // ✅ CORRECTION : On a retiré "theme" car on utilise uniquement "resolvedTheme"
   const { setTheme, resolvedTheme } = useTheme();
@@ -128,28 +132,41 @@ const TopAppBar = () => {
 
   const isDark = resolvedTheme === 'dark';
 
-  const profileMenuItems: ProfileMenuItem[] = user ? [
-    { icon: User, label: t('profile'), href: '/profile' },
-    { icon: Car, label: t('myVehicles'), href: '/vehicles' },
-    { icon: Calendar, label: t('myBookings'), href: '/bookings/my-bookings' },
-    { icon: BarChart3, label: t('ownerDashboard'), href: '/dashboard/owner' },
-    { icon: DollarSign, label: t('finances'), href: '/dashboard/financial' },
-    { icon: Wallet, label: t('payouts'), href: '/dashboard/financial/payouts' },
-    { icon: Receipt, label: t('receipts'), href: '/receipts' },
-    ...(user.role === 'ADMIN' ? [{
-      icon: UserCog,
-      label: t('adminPanel'),
-      href: '/admin'
-    }] : []),
+  // Menus selon le mode, comme dans l'app : locataire (voyages, favoris) ou propriétaire
+  // (aujourd'hui, véhicules, revenus). L'administration n'apparaît que pour l'équipe.
+  const adminItems: ProfileMenuItem[] = user?.isStaff ? [{ icon: UserCog, label: t('adminPanel'), href: '/admin' }] : [];
+  const commonEnd: ProfileMenuItem[] = [
     { icon: LogOut, label: t('signOut'), onClick: handleLogout, divider: true },
     { icon: isDark ? Sun : Moon, label: isDark ? t('lightMode') : t('darkMode'), onClick: handleThemeToggle },
     { icon: HelpCircle, label: t('customerService'), href: '/faq' }
-  ] : [
+  ];
+  const profileMenuItems: ProfileMenuItem[] = !user ? [
     { icon: LogIn, label: t('signIn'), href: '/login' },
     { icon: UserPlus, label: t('signUp'), href: '/register', divider: true },
     { icon: isDark ? Sun : Moon, label: isDark ? t('lightMode') : t('darkMode'), onClick: handleThemeToggle },
     { icon: HelpCircle, label: t('customerService'), href: '/faq' }
+  ] : mode === 'HOST' ? [
+    { icon: CalendarDays, label: t('today'), href: '/dashboard/owner' },
+    { icon: Car, label: t('myVehicles'), href: '/vehicles' },
+    { icon: DollarSign, label: t('finances'), href: '/dashboard/financial' },
+    { icon: Wallet, label: t('payouts'), href: '/dashboard/financial/payouts' },
+    { icon: Receipt, label: t('receipts'), href: '/receipts' },
+    { icon: User, label: t('profile'), href: '/profile' },
+    ...adminItems,
+    ...commonEnd,
+  ] : [
+    { icon: User, label: t('profile'), href: '/profile' },
+    { icon: Calendar, label: t('myTrips'), href: '/bookings/my-bookings' },
+    { icon: Heart, label: t('favorites'), href: '/favorites' },
+    { icon: Receipt, label: t('receipts'), href: '/receipts' },
+    ...adminItems,
+    ...commonEnd,
   ];
+
+  // Bascule de mode (ou « Devenir propriétaire »), au même endroit dans l'en-tête et le menu mobile.
+  const modeAction = user ? (isHost
+    ? { icon: ArrowLeftRight, label: mode === 'HOST' ? t('switchToRenter') : t('switchToHost'), run: () => switchMode(mode === 'HOST' ? 'RENTER' : 'HOST') }
+    : { icon: PlusCircle, label: t('becomeHost'), run: () => router.push('/become-host') }) : null;
 
   return (
     <>
@@ -176,12 +193,17 @@ const TopAppBar = () => {
                 />
               </Link>
             </div>
+            {user && mode === 'HOST' && (
+              <span className="hidden sm:inline-flex shrink-0 items-center rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
+                {t('hostModeBadge')}
+              </span>
+            )}
 
             {/* Bouton "Pourquoi OurCarShare" (Caché sur mobile, visible sur Desktop) */}
             <div className="hidden lg:flex flex-1 justify-center">
               <Link
                 href="/how-it-works"
-                className="px-6 py-2 text-foreground hover:text-primary transition-colors font-medium rounded-lg hover:bg-muted"
+                className="px-4 xl:px-6 py-2 whitespace-nowrap text-foreground hover:text-primary transition-colors font-medium rounded-lg hover:bg-muted"
               >
                 {t('whyOurCarShare')}
               </Link>
@@ -189,6 +211,22 @@ const TopAppBar = () => {
 
             {/* Droite: Notifications + Menus */}
             <div className="flex-shrink-0 flex items-center space-x-0.5 sm:space-x-2 md:space-x-4">
+
+              {/* Bascule de mode / Devenir propriétaire (desktop) */}
+              {modeAction && (
+                <button
+                  type="button"
+                  onClick={modeAction.run}
+                  disabled={modePending}
+                  aria-label={modeAction.label}
+                  title={modeAction.label}
+                  className="hidden lg:inline-flex items-center gap-2 p-2 xl:px-3 rounded-full text-sm font-medium text-foreground hover:bg-muted transition-colors disabled:opacity-60 whitespace-nowrap"
+                >
+                  <modeAction.icon className="h-5 w-5 xl:h-4 xl:w-4" />
+                  {/* Texte à partir de 1280 px ; entre 1024 et 1280, l'icône seule laisse la place au reste. */}
+                  <span className="hidden xl:inline">{modeAction.label}</span>
+                </button>
+              )}
 
               {/* Favoris (Visible partout, uniquement si connecté) */}
               {user && (
@@ -216,7 +254,11 @@ const TopAppBar = () => {
               <div className="hidden lg:block relative">
                 <button
                   ref={profileButtonRef}
+                  type="button"
                   onClick={handleProfileButtonClick}
+                  aria-label={t('profile')}
+                  aria-haspopup="menu"
+                  aria-expanded={isProfileMenuOpen}
                   className="flex items-center space-x-2 p-2 rounded-full hover:bg-muted transition-colors group"
                 >
                   {user ? (
@@ -289,9 +331,12 @@ const TopAppBar = () => {
               {/* BOUTON MENU BURGER (Visible Uniquement sur Mobile) */}
               <div className="lg:hidden flex items-center">
                 <button
+                  type="button"
                   onClick={() => {
                     setIsMobileMenuOpen(!isMobileMenuOpen);
                   }}
+                  aria-label={isMobileMenuOpen ? t('closeMenu') : t('openMenu')}
+                  aria-expanded={isMobileMenuOpen}
                   className="p-2 rounded-md text-muted-foreground hover:bg-muted transition-colors"
                 >
                   {isMobileMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
@@ -347,6 +392,18 @@ const TopAppBar = () => {
                     </p>
                   </div>
                 </div>
+              )}
+
+              {modeAction && (
+                <button
+                  type="button"
+                  onClick={() => { modeAction.run(); setIsMobileMenuOpen(false); }}
+                  disabled={modePending}
+                  className="flex items-center space-x-3 w-full px-4 py-3 rounded-lg border border-border text-foreground hover:bg-primary/10 transition-colors text-left font-semibold"
+                >
+                  <modeAction.icon className="h-5 w-5 text-primary" />
+                  <span>{modeAction.label}</span>
+                </button>
               )}
 
               {/* Tous les autres liens (Mon Profil, Login, Langue, Thème...) injectés automatiquement */}

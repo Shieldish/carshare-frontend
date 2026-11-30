@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/apiClient';
+import { useAuth } from '@/context/AuthContext';
+import { savePreferredMode } from '@/lib/mode';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
@@ -59,6 +61,7 @@ export default function AddVehicleForm() {
   const tFilters = useTranslations('filters.vehicleTypes');
   const tf = useTranslations('forms.errors');
   const router = useRouter();
+  const { user, refreshUser } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } = useFieldErrors<Field>();
   // Classe d'un champ : bordure rouge quand il est en erreur.
@@ -273,6 +276,12 @@ export default function AddVehicleForm() {
         await apiClient.put(`/api/vehicles/${vehicleId}`, vehicleData);
       } else {
         const newVehicle = await apiClient.post('/api/vehicles', vehicleData);
+        // Première voiture : le serveur fait de vous un propriétaire ; le site passe en mode
+        // propriétaire (comme après « Mettre mon logement » chez Airbnb), sur le site comme dans l'app.
+        if (!user?.isHost || user?.preferredMode !== 'HOST') {
+          await savePreferredMode('HOST').catch(() => undefined);
+          await refreshUser();
+        }
         vehicleId = newVehicle?.id || newVehicle?.data?.id || newVehicle?.vehicleId;
         createdVehicleIdRef.current = vehicleId;
       }

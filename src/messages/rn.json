@@ -55,7 +55,13 @@
     "closeMenu": "Ugara",
     "openMenu": "Urutonde",
     "payouts": "Amafaranga nahawe",
-    "receipts": "Inyemezamwishu zanje"
+    "receipts": "Inyemezamwishu zanje",
+    "switchToHost": "Hindukira mu buryo bwa nyen'imodoka",
+    "switchToRenter": "Hindukira mu buryo bwo gukodesha",
+    "becomeHost": "Ba nyen'imodoka",
+    "hostModeBadge": "Nyen'imodoka",
+    "today": "Uyu munsi",
+    "myTrips": "Ingendo zanje"
   },
   "footer": {
     "tagline": "Ukodesha ibinyabiziga hagati y'abantu ku giti cabo mu Burundi. Vyoroshe, biizigirwa kandi bihendutse.",
@@ -3004,5 +3010,33 @@
       "gpsRequired": "Ikibanza ca GPS kirakenewe: emera ukumenya aho uri hanyuma usubire ugerageze.",
       "ratingRequired": "Hitamwo amanota kuva ku nyenyeri 1 gushika 5."
     }
+  },
+  "becomeHost": {
+    "title": "Kodesha imodoka yawe",
+    "intro": "Guma ufise konte imwe: urashobora guhindukira hagati yo gukodesha no gutanga imodoka igihe cose, ku rubuga no kuri porogarama.",
+    "steps": {
+      "identity": {
+        "title": "Emeza uwo uri we",
+        "text": "Ikarata karangamuntu, uruhusha rwo gutwara n'ifoto yawe: abakodesha bakodesha bizeye."
+      },
+      "vehicle": {
+        "title": "Shira imodoka yawe ku rubuga",
+        "text": "Amafoto, igiciro ku musi, aho izotangirwa n'impapuro (ikarata y'imodoka, ubwishingizi, igenzura). Abakozi bacu bemeza itangazo."
+      },
+      "payout": {
+        "title": "Hitamwo aho uzoronkera amahera",
+        "text": "Lumicash, EcoCash canke konte y'ibanki."
+      },
+      "secure": {
+        "title": "Kodesha mu mutekano",
+        "text": "Ukodesha ariha igihe yiyandikisha; amahera abikwa gushika ikodeshwa rirangiye, hanyuma ukayaronka."
+      }
+    },
+    "cta": "Shira imodoka yanje ku rubuga",
+    "ctaLogin": "Injira ngo utangure",
+    "sameAccount": "Konte yawe iba iya nyen'imodoka ukimara gushira imodoka yawe ya mbere.",
+    "loginFirst": "Injira canke wugurure konte, hanyuma ushire imodoka yawe.",
+    "alreadyHost": "Usanzwe uri nyen'imodoka.",
+    "switchToHost": "Hindukira mu buryo bwa nyen'imodoka"
   }
 }

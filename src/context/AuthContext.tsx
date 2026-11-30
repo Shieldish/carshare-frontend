@@ -45,6 +45,13 @@ interface User {
   premiumEndDate?: string;
   identityDocumentUrl?: string;
   drivingLicenseUrl?: string;
+  // Compte (serveur récent ; sinon déduits de role) : même modèle que l'app.
+  isHost?: boolean;
+  hostStatus?: 'NONE' | 'ONBOARDING' | 'ACTIVE';
+  isStaff?: boolean;
+  preferredMode?: 'RENTER' | 'HOST';
+  accountType?: 'PERSONAL' | 'COMPANY';
+  locale?: string;
 }
 
 interface AuthContextType {
@@ -158,6 +165,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           premiumEndDate: profileData.premiumEndDate,
           identityDocumentUrl: profileData.identityDocumentUrl,
           drivingLicenseUrl: profileData.drivingLicenseUrl,
+          isHost: profileData.isHost ?? profileData.role === 'OWNER',
+          hostStatus: profileData.hostStatus,
+          isStaff: profileData.isStaff ?? profileData.role === 'ADMIN',
+          preferredMode: profileData.preferredMode ?? (profileData.role === 'OWNER' ? 'HOST' : 'RENTER'),
+          accountType: profileData.accountType,
+          locale: profileData.locale,
         };
 
         setUser(userData);

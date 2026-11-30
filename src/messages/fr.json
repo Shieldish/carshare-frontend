@@ -53,7 +53,13 @@
     "closeMenu": "Fermer",
     "openMenu": "Menu",
     "payouts": "Mes versements",
-    "receipts": "Mes reçus"
+    "receipts": "Mes reçus",
+    "switchToHost": "Passer en mode propriétaire",
+    "switchToRenter": "Passer en mode locataire",
+    "becomeHost": "Devenir propriétaire",
+    "hostModeBadge": "Propriétaire",
+    "today": "Aujourd'hui",
+    "myTrips": "Mes voyages"
   },
   "footer": {
     "tagline": "Location de voitures entre particuliers au Burundi. Simple, sécurisé et abordable.",
@@ -3002,5 +3008,33 @@
       "gpsRequired": "Position GPS requise : autorisez la localisation puis réessayez.",
       "ratingRequired": "Choisissez une note de 1 à 5 étoiles."
     }
+  },
+  "becomeHost": {
+    "title": "Mettez votre voiture en location",
+    "intro": "Gardez le même compte : vous passez du mode locataire au mode propriétaire à tout moment, sur le site comme dans l'app.",
+    "steps": {
+      "identity": {
+        "title": "Vérifiez votre identité",
+        "text": "Pièce d'identité, permis de conduire et selfie : les locataires louent en confiance."
+      },
+      "vehicle": {
+        "title": "Publiez votre voiture",
+        "text": "Photos, prix par jour, lieu de remise et documents (carte grise, assurance, contrôle technique). Notre équipe valide l'annonce."
+      },
+      "payout": {
+        "title": "Indiquez où recevoir votre argent",
+        "text": "Lumicash, EcoCash ou compte bancaire."
+      },
+      "secure": {
+        "title": "Louez en sécurité",
+        "text": "Le locataire paie à la réservation ; l'argent est gardé jusqu'à la fin de la location, puis versé chez vous."
+      }
+    },
+    "cta": "Publier ma voiture",
+    "ctaLogin": "Me connecter pour commencer",
+    "sameAccount": "Votre compte devient propriétaire dès votre première voiture publiée.",
+    "loginFirst": "Connectez-vous ou créez un compte, puis publiez votre voiture.",
+    "alreadyHost": "Vous êtes déjà propriétaire.",
+    "switchToHost": "Passer en mode propriétaire"
   }
 }

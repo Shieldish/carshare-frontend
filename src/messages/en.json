@@ -53,7 +53,13 @@
     "closeMenu": "Close",
     "openMenu": "Menu",
     "payouts": "My payouts",
-    "receipts": "My receipts"
+    "receipts": "My receipts",
+    "switchToHost": "Switch to hosting",
+    "switchToRenter": "Switch to renting",
+    "becomeHost": "Become a host",
+    "hostModeBadge": "Host",
+    "today": "Today",
+    "myTrips": "My trips"
   },
   "footer": {
     "tagline": "Car sharing between individuals in Burundi. Simple, secure and affordable.",
@@ -3002,5 +3008,33 @@
       "gpsRequired": "GPS position required: allow location access and try again.",
       "ratingRequired": "Choose a rating from 1 to 5 stars."
     }
+  },
+  "becomeHost": {
+    "title": "Rent out your car",
+    "intro": "Keep the same account: switch between renting and hosting at any time, on the website and in the app.",
+    "steps": {
+      "identity": {
+        "title": "Verify your identity",
+        "text": "ID card, driving licence and selfie, so renters book with confidence."
+      },
+      "vehicle": {
+        "title": "List your car",
+        "text": "Photos, daily price, pick-up place and documents (registration, insurance, roadworthiness). Our team approves the listing."
+      },
+      "payout": {
+        "title": "Choose where to get paid",
+        "text": "Lumicash, EcoCash or bank account."
+      },
+      "secure": {
+        "title": "Rent safely",
+        "text": "Renters pay when they book; the money is held until the rental ends, then paid out to you."
+      }
+    },
+    "cta": "List my car",
+    "ctaLogin": "Sign in to start",
+    "sameAccount": "Your account becomes a host account as soon as you list your first car.",
+    "loginFirst": "Sign in or create an account, then list your car.",
+    "alreadyHost": "You are already a host.",
+    "switchToHost": "Switch to hosting"
   }
 }

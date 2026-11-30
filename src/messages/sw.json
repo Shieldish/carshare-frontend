@@ -55,7 +55,13 @@
     "closeMenu": "Funga",
     "openMenu": "Menyu",
     "payouts": "Malipo yangu",
-    "receipts": "Risiti zangu"
+    "receipts": "Risiti zangu",
+    "switchToHost": "Badili kwenda hali ya mmiliki",
+    "switchToRenter": "Badili kwenda hali ya mkodishaji",
+    "becomeHost": "Kuwa mmiliki",
+    "hostModeBadge": "Mmiliki",
+    "today": "Leo",
+    "myTrips": "Safari zangu"
   },
   "footer": {
     "tagline": "Ukodishaji wa magari kati ya watu binafsi nchini Burundi. Rahisi, salama na kwa bei nafuu.",
@@ -3004,5 +3010,33 @@
       "gpsRequired": "Mahali pa GPS panahitajika: ruhusu eneo kisha ujaribu tena.",
       "ratingRequired": "Chagua alama kutoka nyota 1 hadi 5."
     }
+  },
+  "becomeHost": {
+    "title": "Kodisha gari lako",
+    "intro": "Endelea na akaunti ileile: badilisha kati ya kukodi na kukodisha wakati wowote, kwenye tovuti na kwenye programu.",
+    "steps": {
+      "identity": {
+        "title": "Thibitisha utambulisho wako",
+        "text": "Kitambulisho, leseni ya udereva na picha yako: wakodishaji wanakodi kwa kuaminiana."
+      },
+      "vehicle": {
+        "title": "Weka gari lako",
+        "text": "Picha, bei kwa siku, mahali pa kukabidhi na nyaraka (kadi ya usajili, bima, ukaguzi wa kiufundi). Timu yetu inaidhinisha tangazo."
+      },
+      "payout": {
+        "title": "Chagua mahali pa kupokea pesa",
+        "text": "Lumicash, EcoCash au akaunti ya benki."
+      },
+      "secure": {
+        "title": "Kodisha kwa usalama",
+        "text": "Mkodishaji analipa anapohifadhi; pesa inahifadhiwa hadi mwisho wa ukodishaji, kisha unalipwa."
+      }
+    },
+    "cta": "Weka gari langu",
+    "ctaLogin": "Ingia ili kuanza",
+    "sameAccount": "Akaunti yako inakuwa ya mmiliki mara tu unapoweka gari lako la kwanza.",
+    "loginFirst": "Ingia au fungua akaunti, kisha weka gari lako.",
+    "alreadyHost": "Tayari wewe ni mmiliki.",
+    "switchToHost": "Badili kwenda hali ya mmiliki"
   }
 }
