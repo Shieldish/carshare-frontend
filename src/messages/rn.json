@@ -1561,7 +1561,8 @@
         "team": "Abakozi n’uburenganzira",
         "approvals": "Ivyo kwemeza",
         "audit": "Igitabu c’ibikorwa",
-        "settings": "Ingene bitunganijwe"
+        "settings": "Ingene bitunganijwe",
+        "reports": "Ivyegeranyo"
       },
       "sections": {
         "today": "Uyu musi",
@@ -2184,6 +2185,29 @@
       "recoveryWarning": "Ntizizosubira kwerekanwa. Utagira terefone canke kode y’ingoboka, uwucungera uburenganzira azotegerezwa kubisubiramwo.",
       "recoverySaved": "Nanditse kode zanje, bandanya",
       "error": "Ntivyakunze kugenzura."
+    },
+    "reports": {
+      "title": "Ivyegeranyo",
+      "description": "Amatangazo, abakoresha n'ibiganiro vyamenyeshejwe n'abakoresha. Ingingo yose irandikwa.",
+      "loadError": "Ntibishoboka kwerekana ivyegeranyo.",
+      "empty": "Nta cegeranyo ng'aha.",
+      "saved": "Ingingo yabitswe.",
+      "error": "Ingingo ntiyabitswe.",
+      "notePlaceholder": "Icitonderwa (ingingo yafashwe, imvo yo kwugara…)",
+      "actionTaken": "Ingingo yafashwe",
+      "dismiss": "Ugara ata ngingo",
+      "by": "Vyamenyeshejwe na {name}, {date}",
+      "openOnTarget": "Ivyegeranyo {count} vyuguruye",
+      "status": {
+        "OPEN": "Ivyo gusuzuma",
+        "ACTION_TAKEN": "Ingingo yafashwe",
+        "DISMISSED": "Vyugawe"
+      },
+      "target": {
+        "VEHICLE": "Itangazo",
+        "USER": "Umukoresha",
+        "CONVERSATION": "Ikiganiro"
+      }
     }
   },
   "about": {
@@ -2664,7 +2688,8 @@
     "BOOKING_AWAITING_OWNER": "Ukwishura kwakiriwe! Nyen'imodoka afise amasaha {hours} yo kwemera ipangwa ryawe rya {vehicleMake} {vehicleModel}. Ahandiho, urasubizwa amafaranga yose.",
     "BOOKING_REQUEST_TO_ACCEPT": "Isaba rishasha ryishuwe ku {vehicleMake} {vehicleModel} yawe: ryemere mu masaha {hours}.",
     "BOOKING_REQUEST_EXPIRED": "Nyen'imodoka ntiyishuye ku gihe: ipangwa ryawe rya {vehicleMake} {vehicleModel} ryahagaritswe kandi urasubizwa amafaranga yose.",
-    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} yagusigiye iciyumviro ({rating}/5) inyuma y'ikodeshwa ryawe."
+    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} yagusigiye iciyumviro ({rating}/5) inyuma y'ikodeshwa ryawe.",
+    "REPORT_RECEIVED": "Icegeranyo gishasha co gusuzuma ({targetType} #{targetId})."
   },
   "hosts": {
     "metaTitle": "{name} — Umukiriya wa BudaxDrive",
@@ -3108,5 +3133,28 @@
     "placeholder": "Andika ubutumwa…",
     "sendHint": "Enter kurungika, Shift + Enter ku murongo mushasha.",
     "send": "Rungika"
+  },
+  "report": {
+    "action": {
+      "VEHICLE": "Menyesha iri tangazo",
+      "USER": "Menyesha uyu mukoresha",
+      "CONVERSATION": "Menyesha iki kiganiro"
+    },
+    "intro": "Icegeranyo cawe ni ibanga: uwo bivuga ntazomenya ko kivuye kuri wewe. Abakozi bacu baragisuzuma vuba.",
+    "reasonLabel": "Imvo",
+    "detailsLabel": "Ibisobanuro (si itegeko)",
+    "send": "Rungika icegeranyo",
+    "cancel": "Kureka",
+    "sent": "Urakoze. Abakozi bacu bazosuzuma iki cegeranyo.",
+    "error": "Icegeranyo ntivyashobotse kurungikwa. Subira ugerageze.",
+    "reasons": {
+      "SCAM": "Ubusambo canke ukugerageza kwiba",
+      "OFF_PLATFORM_PAYMENT": "Yasavye kwishura hanze ya BudaxDrive",
+      "INAPPROPRIATE": "Ibirimwo canke inyifato bitabereye",
+      "FAKE_LISTING": "Itangazo ry'ikinyoma",
+      "SAFETY": "Ingorane y'umutekano",
+      "SPAM": "Ubutumwa butakenewe",
+      "OTHER": "Ibindi"
+    }
   }
 }

@@ -27,6 +27,7 @@ import {
   UserCog,
   Wallet,
   X,
+  Flag,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useIsClient } from '@/hooks/useIsClient';
@@ -188,6 +189,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { icon: UserCog, label: t('nav.users'), href: '/admin/users', count: 'users' },
         { icon: Car, label: t('nav.vehicles'), href: '/admin/vehicles' },
         { icon: Star, label: t('nav.reviews'), href: '/admin/reviews' },
+        { icon: Flag, label: t('nav.reports'), href: '/admin/reports' },
       ],
     },
     {

@@ -1559,7 +1559,8 @@
         "team": "Équipe et accès",
         "approvals": "À approuver",
         "audit": "Journal",
-        "settings": "Réglages"
+        "settings": "Réglages",
+        "reports": "Signalements"
       },
       "sections": {
         "today": "Aujourd'hui",
@@ -2182,6 +2183,29 @@
       "recoveryWarning": "Ils ne seront plus jamais affichés. Sans téléphone ni code de secours, une personne qui gère les accès devra réinitialiser votre double authentification.",
       "recoverySaved": "J'ai noté mes codes, continuer",
       "error": "La double authentification n'a pas pu être vérifiée."
+    },
+    "reports": {
+      "title": "Signalements",
+      "description": "Annonces, utilisateurs et conversations signalés par les utilisateurs. Chaque décision est inscrite au journal.",
+      "loadError": "Impossible de charger les signalements.",
+      "empty": "Aucun signalement ici.",
+      "saved": "Décision enregistrée.",
+      "error": "La décision n'a pas été enregistrée.",
+      "notePlaceholder": "Note (mesure prise, raison du classement…)",
+      "actionTaken": "Mesure prise",
+      "dismiss": "Classer sans suite",
+      "by": "Signalé par {name}, le {date}",
+      "openOnTarget": "{count} signalements ouverts",
+      "status": {
+        "OPEN": "À traiter",
+        "ACTION_TAKEN": "Mesure prise",
+        "DISMISSED": "Classés"
+      },
+      "target": {
+        "VEHICLE": "Annonce",
+        "USER": "Utilisateur",
+        "CONVERSATION": "Conversation"
+      }
     }
   },
   "about": {
@@ -2662,7 +2686,8 @@
     "BOOKING_AWAITING_OWNER": "Paiement reçu ! Le propriétaire a {hours} h pour accepter votre réservation du {vehicleMake} {vehicleModel}. Sinon, vous êtes intégralement remboursé.",
     "BOOKING_REQUEST_TO_ACCEPT": "Nouvelle demande payée pour votre {vehicleMake} {vehicleModel} : acceptez-la dans les {hours} h.",
     "BOOKING_REQUEST_EXPIRED": "Le propriétaire n'a pas répondu à temps : votre réservation du {vehicleMake} {vehicleModel} est annulée et vous êtes intégralement remboursé.",
-    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} vous a laissé un avis ({rating}/5) après votre location."
+    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} vous a laissé un avis ({rating}/5) après votre location.",
+    "REPORT_RECEIVED": "Nouveau signalement à traiter ({targetType} #{targetId})."
   },
   "hosts": {
     "metaTitle": "{name} — Hôte BudaxDrive",
@@ -3106,5 +3131,28 @@
     "placeholder": "Écrire un message…",
     "sendHint": "Entrée pour envoyer, Maj + Entrée pour aller à la ligne.",
     "send": "Envoyer"
+  },
+  "report": {
+    "action": {
+      "VEHICLE": "Signaler l'annonce",
+      "USER": "Signaler cet utilisateur",
+      "CONVERSATION": "Signaler la conversation"
+    },
+    "intro": "Votre signalement est confidentiel : la personne concernée ne saura pas qu'il vient de vous. Notre équipe l'examine rapidement.",
+    "reasonLabel": "Motif",
+    "detailsLabel": "Détails (facultatif)",
+    "send": "Envoyer le signalement",
+    "cancel": "Annuler",
+    "sent": "Merci. Notre équipe va examiner ce signalement.",
+    "error": "Le signalement n'a pas pu être envoyé. Réessayez.",
+    "reasons": {
+      "SCAM": "Arnaque ou tentative de fraude",
+      "OFF_PLATFORM_PAYMENT": "Demande de payer hors de BudaxDrive",
+      "INAPPROPRIATE": "Contenu ou comportement déplacé",
+      "FAKE_LISTING": "Fausse annonce",
+      "SAFETY": "Problème de sécurité",
+      "SPAM": "Spam",
+      "OTHER": "Autre"
+    }
   }
 }

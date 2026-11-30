@@ -1561,7 +1561,8 @@
         "team": "Timu na ruhusa",
         "approvals": "Za kuidhinisha",
         "audit": "Kumbukumbu",
-        "settings": "Mipangilio"
+        "settings": "Mipangilio",
+        "reports": "Ripoti"
       },
       "sections": {
         "today": "Leo",
@@ -2184,6 +2185,29 @@
       "recoveryWarning": "Haitaonyeshwa tena kamwe. Bila simu wala msimbo wa dharura, mtu anayesimamia ruhusa atalazimika kuweka upya uthibitishaji wako.",
       "recoverySaved": "Nimehifadhi misimbo yangu, endelea",
       "error": "Uthibitishaji haukuweza kukaguliwa."
+    },
+    "reports": {
+      "title": "Ripoti",
+      "description": "Matangazo, watumiaji na mazungumzo yaliyoripotiwa na watumiaji. Kila uamuzi unarekodiwa.",
+      "loadError": "Haiwezekani kupakia ripoti.",
+      "empty": "Hakuna ripoti hapa.",
+      "saved": "Uamuzi umehifadhiwa.",
+      "error": "Uamuzi haukuhifadhiwa.",
+      "notePlaceholder": "Kumbukumbu (hatua iliyochukuliwa, sababu ya kufunga…)",
+      "actionTaken": "Hatua imechukuliwa",
+      "dismiss": "Funga bila hatua",
+      "by": "Imeripotiwa na {name}, {date}",
+      "openOnTarget": "Ripoti {count} zilizo wazi",
+      "status": {
+        "OPEN": "Za kushughulikia",
+        "ACTION_TAKEN": "Hatua imechukuliwa",
+        "DISMISSED": "Zilizofungwa"
+      },
+      "target": {
+        "VEHICLE": "Tangazo",
+        "USER": "Mtumiaji",
+        "CONVERSATION": "Mazungumzo"
+      }
     }
   },
   "about": {
@@ -2664,7 +2688,8 @@
     "BOOKING_AWAITING_OWNER": "Malipo yamepokelewa! Mmiliki ana saa {hours} kukubali uhifadhi wako wa {vehicleMake} {vehicleModel}. La sivyo, utarejeshewa pesa yote.",
     "BOOKING_REQUEST_TO_ACCEPT": "Ombi jipya lililolipwa kwa {vehicleMake} {vehicleModel} yako: likubali ndani ya saa {hours}.",
     "BOOKING_REQUEST_EXPIRED": "Mmiliki hakujibu kwa wakati: uhifadhi wako wa {vehicleMake} {vehicleModel} umeghairiwa na utarejeshewa pesa yote.",
-    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} amekuachia maoni ({rating}/5) baada ya ukodishaji wako."
+    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} amekuachia maoni ({rating}/5) baada ya ukodishaji wako.",
+    "REPORT_RECEIVED": "Ripoti mpya ya kushughulikia ({targetType} #{targetId})."
   },
   "hosts": {
     "metaTitle": "{name} — Mwenyeji wa BudaxDrive",
@@ -3108,5 +3133,28 @@
     "placeholder": "Andika ujumbe…",
     "sendHint": "Enter kutuma, Shift + Enter kwa mstari mpya.",
     "send": "Tuma"
+  },
+  "report": {
+    "action": {
+      "VEHICLE": "Ripoti tangazo hili",
+      "USER": "Ripoti mtumiaji huyu",
+      "CONVERSATION": "Ripoti mazungumzo haya"
+    },
+    "intro": "Ripoti yako ni ya siri: mhusika hatajua imetoka kwako. Timu yetu inaikagua haraka.",
+    "reasonLabel": "Sababu",
+    "detailsLabel": "Maelezo (si lazima)",
+    "send": "Tuma ripoti",
+    "cancel": "Ghairi",
+    "sent": "Asante. Timu yetu itakagua ripoti hii.",
+    "error": "Ripoti haikuweza kutumwa. Jaribu tena.",
+    "reasons": {
+      "SCAM": "Utapeli au jaribio la ulaghai",
+      "OFF_PLATFORM_PAYMENT": "Ameomba kulipa nje ya BudaxDrive",
+      "INAPPROPRIATE": "Maudhui au tabia isiyofaa",
+      "FAKE_LISTING": "Tangazo bandia",
+      "SAFETY": "Tatizo la usalama",
+      "SPAM": "Barua taka",
+      "OTHER": "Nyingine"
+    }
   }
 }

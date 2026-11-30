@@ -16,6 +16,7 @@ import {
   type ConversationMessage,
   type ConversationSummary,
 } from '@/lib/messaging';
+import ReportButton from '@/app/components/ReportButton';
 
 /**
  * Boîte de réception (comme Airbnb) : les conversations à gauche, la conversation ouverte à
@@ -332,6 +333,12 @@ function Thread({ conversationId, summary: listSummary, onOpened, onRead, onMess
           </Link>
         )}
       </header>
+
+      {summary && (
+        <div className="flex justify-end border-b border-border px-4 py-1">
+          <ReportButton targetType="CONVERSATION" targetId={summary.id} />
+        </div>
+      )}
 
       {summary?.contactsMasked && (
         <p className="flex items-start gap-2 border-b border-border bg-muted/60 px-4 py-2 text-xs text-muted-foreground">

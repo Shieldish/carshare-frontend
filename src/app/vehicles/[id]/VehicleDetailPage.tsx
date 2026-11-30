@@ -15,6 +15,7 @@ import VehicleReviews, { StarRating } from '@/app/components/reviews/VehicleRevi
 import { Badge, Button } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
 import { messagingApi } from '@/lib/messaging';
+import ReportButton from '@/app/components/ReportButton';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 
 async function getVehicleDetails(id: string): Promise<Vehicle> {
@@ -525,6 +526,11 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
                 <Button variant="outline" size="lg" onClick={() => router.push('/')} className="w-full">
                   {t('seeOtherVehicles')}
                 </Button>
+                {vehicle.ownerId !== user?.id && (
+                  <div className="text-center pt-1">
+                    <ReportButton targetType="VEHICLE" targetId={vehicle.id} />
+                  </div>
+                )}
               </div>
             </div>
           </div>

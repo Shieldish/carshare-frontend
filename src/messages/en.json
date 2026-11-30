@@ -1559,7 +1559,8 @@
         "team": "Team and access",
         "approvals": "To approve",
         "audit": "Log",
-        "settings": "Settings"
+        "settings": "Settings",
+        "reports": "Reports"
       },
       "sections": {
         "today": "Today",
@@ -2182,6 +2183,29 @@
       "recoveryWarning": "They will never be shown again. Without your phone or a recovery code, a person who manages access will have to reset your two-factor authentication.",
       "recoverySaved": "I have saved my codes, continue",
       "error": "Two-factor authentication could not be checked."
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "Listings, users and conversations reported by users. Every decision is logged.",
+      "loadError": "Reports can't be loaded.",
+      "empty": "No reports here.",
+      "saved": "Decision saved.",
+      "error": "The decision was not saved.",
+      "notePlaceholder": "Note (action taken, reason for dismissal…)",
+      "actionTaken": "Action taken",
+      "dismiss": "Dismiss",
+      "by": "Reported by {name} on {date}",
+      "openOnTarget": "{count} open reports",
+      "status": {
+        "OPEN": "To review",
+        "ACTION_TAKEN": "Action taken",
+        "DISMISSED": "Dismissed"
+      },
+      "target": {
+        "VEHICLE": "Listing",
+        "USER": "User",
+        "CONVERSATION": "Conversation"
+      }
     }
   },
   "about": {
@@ -2662,7 +2686,8 @@
     "BOOKING_AWAITING_OWNER": "Payment received! The owner has {hours} h to accept your booking of the {vehicleMake} {vehicleModel}. Otherwise you get a full refund.",
     "BOOKING_REQUEST_TO_ACCEPT": "New paid request for your {vehicleMake} {vehicleModel}: accept it within {hours} h.",
     "BOOKING_REQUEST_EXPIRED": "The owner did not reply in time: your booking of the {vehicleMake} {vehicleModel} is cancelled and fully refunded.",
-    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} left you a review ({rating}/5) after your rental."
+    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} left you a review ({rating}/5) after your rental.",
+    "REPORT_RECEIVED": "New report to review ({targetType} #{targetId})."
   },
   "hosts": {
     "metaTitle": "{name} — BudaxDrive Host",
@@ -3106,5 +3131,28 @@
     "placeholder": "Write a message…",
     "sendHint": "Enter to send, Shift + Enter for a new line.",
     "send": "Send"
+  },
+  "report": {
+    "action": {
+      "VEHICLE": "Report this listing",
+      "USER": "Report this user",
+      "CONVERSATION": "Report this conversation"
+    },
+    "intro": "Your report is confidential: the person will not know it came from you. Our team reviews it quickly.",
+    "reasonLabel": "Reason",
+    "detailsLabel": "Details (optional)",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thank you. Our team will review this report.",
+    "error": "The report could not be sent. Please try again.",
+    "reasons": {
+      "SCAM": "Scam or fraud attempt",
+      "OFF_PLATFORM_PAYMENT": "Asked to pay outside BudaxDrive",
+      "INAPPROPRIATE": "Inappropriate content or behaviour",
+      "FAKE_LISTING": "Fake listing",
+      "SAFETY": "Safety issue",
+      "SPAM": "Spam",
+      "OTHER": "Other"
+    }
   }
 }
