@@ -667,6 +667,27 @@
         "IOS": "Programu ya iPhone",
         "OTHER": "Kifaa kingine"
       }
+    },
+    "notificationSettings": {
+      "title": "Arifa",
+      "description": "Chagua unachopokea nje ya tovuti. Kengele huonyesha arifa zako zote kila wakati.",
+      "loading": "Inapakia…",
+      "loadError": "Haiwezekani kupakia mapendeleo yako kwa sasa.",
+      "error": "Mabadiliko hayajahifadhiwa. Jaribu tena.",
+      "pushTitle": "Kwenye simu yako (programu ya BudaxDrive)",
+      "pushSoon": "Arifa za simu zinakuja hivi karibuni; chaguo zako zitatumika mara zitakapowashwa.",
+      "messages": "Ujumbe",
+      "messagesHint": "Ujumbe mpya na maswali kuhusu magari yako.",
+      "bookings": "Uhifadhi",
+      "bookingsHint": "Maombi, uthibitisho, kughairi, ukaguzi, matukio.",
+      "payments": "Malipo",
+      "paymentsHint": "Malipo, marejesho, malipo kwa mmiliki, boost.",
+      "account": "Akaunti na magari",
+      "accountHint": "Uthibitisho, hati zinazoisha muda, matangazo.",
+      "smsTitle": "Kwa SMS",
+      "smsSoon": "SMS bado hazijawashwa.",
+      "sms": "Matukio muhimu",
+      "smsHint": "Uhifadhi umethibitishwa au kughairiwa, malipo yameidhinishwa, malipo yametumwa."
     }
   },
   "vehicles": {
@@ -2081,7 +2102,8 @@
         "FEATURE_DIASPORA_PAGE": "Diaspora page",
         "SUPPORT_PHONE": "Support phone",
         "SUPPORT_WHATSAPP": "Support WhatsApp",
-        "SUPPORT_EMAIL": "Support email"
+        "SUPPORT_EMAIL": "Support email",
+        "FEATURE_SMS_NOTIFICATIONS": "SMS (matukio muhimu)"
       },
       "hints": {
         "COMMISSION_STANDARD_PERCENT": "Paid by the customer, on top of the rental.",
@@ -2103,7 +2125,8 @@
         "FEATURE_DIASPORA_PAGE": "Advice for paying from abroad.",
         "SUPPORT_PHONE": "E.g. +257 79 00 00 00",
         "SUPPORT_WHATSAPP": "Number that receives WhatsApp messages.",
-        "SUPPORT_EMAIL": ""
+        "SUPPORT_EMAIL": "",
+        "FEATURE_SMS_NOTIFICATIONS": "Hutuma SMS kwa uhifadhi uliothibitishwa au kughairiwa, malipo yaliyoidhinishwa na malipo kwa wamiliki. Inahitaji mtoa huduma wa SMS."
       },
       "on": "Kimewashwa",
       "off": "Kimezimwa",
@@ -2624,7 +2647,8 @@
     "STAFF_CHANGE_REQUESTED": "Ombi la kubadilisha majukumu ya {target}, la kuidhinisha.",
     "STAFF_CHANGE_APPLIED": "Majukumu ya {target} yamebadilishwa na {approver}.",
     "SETTING_CHANGE_REQUESTED": "Badiliko la mpangilio ({setting}) linasubiri idhini yako.",
-    "SETTING_CHANGE_APPLIED": "Mpangilio umebadilishwa: {setting}."
+    "SETTING_CHANGE_APPLIED": "Mpangilio umebadilishwa: {setting}.",
+    "NEW_INQUIRY_MESSAGE": "Swali jipya kutoka kwa {senderFirstName} kuhusu {vehicleName} yako"
   },
   "hosts": {
     "metaTitle": "{name} — Mwenyeji wa BudaxDrive",

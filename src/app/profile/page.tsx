@@ -14,6 +14,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
 import ConfirmDeleteAccountModal from './ConfirmDeleteAccountModal';
 import ConnectedDevices from './ConnectedDevices';
+import NotificationSettings from './NotificationSettings';
 import { Dialog, DialogHeader, DialogTitle, DialogBody, Button, Badge, FieldError, FormAlert, type BadgeVariant } from '@/app/components/ui';
 import { useFieldErrors, serverErrorField, focusFirstError, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { cn } from '@/lib/cn';
@@ -1184,6 +1185,7 @@ export default function ProfilePage() {
         {/* ======================================= */}
         {/* APPAREILS CONNECTÉS (sessions)           */}
         {/* ======================================= */}
+        <NotificationSettings />
         <ConnectedDevices />
 
         {/* ======================================= */}

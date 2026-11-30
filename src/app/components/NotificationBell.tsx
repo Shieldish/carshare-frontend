@@ -45,6 +45,7 @@ const NOTIFICATION_ICONS: Record<string, IconComponent> = {
   INCIDENT_RESOLVED_RENTER: ShieldCheck,
   CHECKOUT_VALIDATED: ClipboardCheck,
   NEW_CHAT_MESSAGE: MessageSquare,
+  NEW_INQUIRY_MESSAGE: MessageSquare,
   PAYMENT_SUCCESS_BOOKING: CheckCircle,
   PAYMENT_SUCCESS_BOOST: Rocket,
   PAYMENT_VALIDATED_RENTER: CheckCircle,

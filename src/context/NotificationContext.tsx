@@ -137,7 +137,8 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
         heartbeatOutgoing: 4000,
 
         onConnect: () => {
-          newClient.subscribe(`/topic/notifications/${userId}`, (message) => {
+          // File privée du compte (le serveur garde l'ancien canal pour les versions précédentes).
+          newClient.subscribe('/user/queue/notifications', (message) => {
             try {
               const newNotification: Notification = JSON.parse(message.body);
               setNotifications(prev => [newNotification, ...prev]);

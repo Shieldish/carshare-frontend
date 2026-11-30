@@ -667,6 +667,27 @@
         "IOS": "Porogarama ya iPhone",
         "OTHER": "Ikindi gikoresho"
       }
+    },
+    "notificationSettings": {
+      "title": "Amamenyesha",
+      "description": "Hitamwo ivyo wakira hanze y'urubuga. Inzogera yama yerekana amamenyesha yawe yose.",
+      "loading": "Birapakira…",
+      "loadError": "Ntibishoboka kwerekana ivyo wahisemwo ubu.",
+      "error": "Ihinduka ntiryabitswe. Subira ugerageze.",
+      "pushTitle": "Kuri terefone yawe (porogarama ya BudaxDrive)",
+      "pushSoon": "Amamenyesha kuri terefone araza vuba; ivyo wahisemwo bizokurikizwa bigitangura.",
+      "messages": "Ubutumwa",
+      "messagesHint": "Ubutumwa bushasha n'ibibazo ku binyabiziga vyawe.",
+      "bookings": "Amapangwa",
+      "bookingsHint": "Amasaba, ivyemezo, uguhagarika, isuzuma, ingorane.",
+      "payments": "Ukwishura",
+      "paymentsHint": "Ukwishura, ugusubizwa, ukwishurwa, boost.",
+      "account": "Konti n'ibinyabiziga",
+      "accountHint": "Kwemeza, impapuro zirangira, amatangazo.",
+      "smsTitle": "Kuri SMS",
+      "smsSoon": "SMS ntirazotangura.",
+      "sms": "Ibintu nyamukuru",
+      "smsHint": "Ipangwa ryemejwe canke ryahagaritswe, ukwishura kwemejwe, amafaranga yarungitswe."
     }
   },
   "vehicles": {
@@ -2081,7 +2102,8 @@
         "FEATURE_DIASPORA_PAGE": "Diaspora page",
         "SUPPORT_PHONE": "Support phone",
         "SUPPORT_WHATSAPP": "Support WhatsApp",
-        "SUPPORT_EMAIL": "Support email"
+        "SUPPORT_EMAIL": "Support email",
+        "FEATURE_SMS_NOTIFICATIONS": "SMS (ibintu nyamukuru)"
       },
       "hints": {
         "COMMISSION_STANDARD_PERCENT": "Paid by the customer, on top of the rental.",
@@ -2103,7 +2125,8 @@
         "FEATURE_DIASPORA_PAGE": "Advice for paying from abroad.",
         "SUPPORT_PHONE": "E.g. +257 79 00 00 00",
         "SUPPORT_WHATSAPP": "Number that receives WhatsApp messages.",
-        "SUPPORT_EMAIL": ""
+        "SUPPORT_EMAIL": "",
+        "FEATURE_SMS_NOTIFICATIONS": "Irungika SMS ku mapangwa yemejwe canke yahagaritswe, ukwishura kwemejwe n'amafaranga yarungitswe. Bisaba uwutanga SMS."
       },
       "on": "Kirakora",
       "off": "Cahagaritswe",
@@ -2624,7 +2647,8 @@
     "STAFF_CHANGE_REQUESTED": "Isaba ryo guhindura ibikorwa vya {target}, ryo kwemeza.",
     "STAFF_CHANGE_APPLIED": "Ibikorwa vya {target} vyahinduwe na {approver}.",
     "SETTING_CHANGE_REQUESTED": "Ihinduka ({setting}) ririnze ko uryemeza.",
-    "SETTING_CHANGE_APPLIED": "Vyahinduwe: {setting}."
+    "SETTING_CHANGE_APPLIED": "Vyahinduwe: {setting}.",
+    "NEW_INQUIRY_MESSAGE": "Ikibazo gishasha ca {senderFirstName} ku {vehicleName} yawe"
   },
   "hosts": {
     "metaTitle": "{name} — Umukiriya wa BudaxDrive",

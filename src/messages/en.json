@@ -665,6 +665,27 @@
         "IOS": "iPhone app",
         "OTHER": "Other device"
       }
+    },
+    "notificationSettings": {
+      "title": "Notifications",
+      "description": "Choose what you receive outside the website. The bell always shows all your notifications.",
+      "loading": "Loading…",
+      "loadError": "Your preferences can't be loaded right now.",
+      "error": "The change was not saved. Please try again.",
+      "pushTitle": "On your phone (BudaxDrive app)",
+      "pushSoon": "Phone notifications are coming soon; your choices will apply as soon as they are turned on.",
+      "messages": "Messages",
+      "messagesHint": "New messages and questions about your vehicles.",
+      "bookings": "Bookings",
+      "bookingsHint": "Requests, confirmations, cancellations, inspections, incidents.",
+      "payments": "Payments",
+      "paymentsHint": "Payments, refunds, payouts, boosts.",
+      "account": "Account and vehicles",
+      "accountHint": "Verification, expiring documents, listings.",
+      "smsTitle": "By SMS",
+      "smsSoon": "SMS are not turned on yet.",
+      "sms": "Important events",
+      "smsHint": "Booking confirmed or cancelled, payment approved, payout sent."
     }
   },
   "vehicles": {
@@ -2079,7 +2100,8 @@
         "FEATURE_DIASPORA_PAGE": "Diaspora page",
         "SUPPORT_PHONE": "Support phone",
         "SUPPORT_WHATSAPP": "Support WhatsApp",
-        "SUPPORT_EMAIL": "Support email"
+        "SUPPORT_EMAIL": "Support email",
+        "FEATURE_SMS_NOTIFICATIONS": "SMS (important events)"
       },
       "hints": {
         "COMMISSION_STANDARD_PERCENT": "Paid by the customer, on top of the rental.",
@@ -2101,7 +2123,8 @@
         "FEATURE_DIASPORA_PAGE": "Advice for paying from abroad.",
         "SUPPORT_PHONE": "E.g. +257 79 00 00 00",
         "SUPPORT_WHATSAPP": "Number that receives WhatsApp messages.",
-        "SUPPORT_EMAIL": ""
+        "SUPPORT_EMAIL": "",
+        "FEATURE_SMS_NOTIFICATIONS": "Sends an SMS for confirmed or cancelled bookings, approved payments and payouts. Requires an SMS provider."
       },
       "on": "On",
       "off": "Off",
@@ -2622,7 +2645,8 @@
     "STAFF_CHANGE_REQUESTED": "Role change requested for {target}, to approve.",
     "STAFF_CHANGE_APPLIED": "{target}'s roles changed by {approver}.",
     "SETTING_CHANGE_REQUESTED": "A setting change ({setting}) is waiting for your approval.",
-    "SETTING_CHANGE_APPLIED": "Setting changed: {setting}."
+    "SETTING_CHANGE_APPLIED": "Setting changed: {setting}.",
+    "NEW_INQUIRY_MESSAGE": "New question from {senderFirstName} about your {vehicleName}"
   },
   "hosts": {
     "metaTitle": "{name} — BudaxDrive Host",

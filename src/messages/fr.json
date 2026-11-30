@@ -665,6 +665,27 @@
         "IOS": "Application iPhone",
         "OTHER": "Autre appareil"
       }
+    },
+    "notificationSettings": {
+      "title": "Notifications",
+      "description": "Choisissez ce que vous recevez hors du site. La cloche affiche toujours toutes vos notifications.",
+      "loading": "Chargement…",
+      "loadError": "Impossible de charger vos préférences pour le moment.",
+      "error": "Le changement n'a pas été enregistré. Réessayez.",
+      "pushTitle": "Sur votre téléphone (app BudaxDrive)",
+      "pushSoon": "Les notifications sur le téléphone arrivent bientôt ; vos choix seront appliqués dès leur activation.",
+      "messages": "Messages",
+      "messagesHint": "Nouveaux messages et questions sur vos véhicules.",
+      "bookings": "Réservations",
+      "bookingsHint": "Demandes, confirmations, annulations, états des lieux, incidents.",
+      "payments": "Paiements",
+      "paymentsHint": "Paiements, remboursements, versements, boosts.",
+      "account": "Compte et véhicules",
+      "accountHint": "Vérification, documents qui expirent, annonces.",
+      "smsTitle": "Par SMS",
+      "smsSoon": "Les SMS ne sont pas encore activés.",
+      "sms": "Événements importants",
+      "smsHint": "Réservation confirmée ou annulée, paiement validé, versement effectué."
     }
   },
   "vehicles": {
@@ -2079,7 +2100,8 @@
         "FEATURE_DIASPORA_PAGE": "Page diaspora",
         "SUPPORT_PHONE": "Téléphone du support",
         "SUPPORT_WHATSAPP": "WhatsApp du support",
-        "SUPPORT_EMAIL": "Email du support"
+        "SUPPORT_EMAIL": "Email du support",
+        "FEATURE_SMS_NOTIFICATIONS": "SMS (événements importants)"
       },
       "hints": {
         "COMMISSION_STANDARD_PERCENT": "Payée par le client, en plus de la location.",
@@ -2101,7 +2123,8 @@
         "FEATURE_DIASPORA_PAGE": "Conseils pour payer depuis l’étranger.",
         "SUPPORT_PHONE": "Ex. +257 79 00 00 00",
         "SUPPORT_WHATSAPP": "Numéro qui reçoit les messages WhatsApp.",
-        "SUPPORT_EMAIL": ""
+        "SUPPORT_EMAIL": "",
+        "FEATURE_SMS_NOTIFICATIONS": "Envoie un SMS pour les réservations confirmées ou annulées, paiements validés et versements. Nécessite un fournisseur de SMS."
       },
       "on": "Activée",
       "off": "Coupée",
@@ -2622,7 +2645,8 @@
     "STAFF_CHANGE_REQUESTED": "Demande de changement de rôles pour {target}, à approuver.",
     "STAFF_CHANGE_APPLIED": "Rôles de {target} modifiés par {approver}.",
     "SETTING_CHANGE_REQUESTED": "Un changement de réglage ({setting}) attend votre approbation.",
-    "SETTING_CHANGE_APPLIED": "Réglage modifié : {setting}."
+    "SETTING_CHANGE_APPLIED": "Réglage modifié : {setting}.",
+    "NEW_INQUIRY_MESSAGE": "Nouvelle question de {senderFirstName} à propos de votre {vehicleName}"
   },
   "hosts": {
     "metaTitle": "{name} — Hôte BudaxDrive",
