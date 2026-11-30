@@ -7,6 +7,7 @@ import OfflineBanner from "./components/OfflineBanner";
 import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
 import { AuthProvider } from '@/context/AuthContext';
 import { AccountLocaleSync } from '@/lib/accountLocale';
+import { ErrorReporting } from '@/lib/errorReporting';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { ChatProvider } from '@/context/ChatContext';
 import { ThemeProvider } from 'next-themes';
@@ -55,6 +56,7 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AuthProvider>
             <AccountLocaleSync />
+            <ErrorReporting />
             <NotificationProvider>
               <ChatProvider>
                 <ThemeProvider
