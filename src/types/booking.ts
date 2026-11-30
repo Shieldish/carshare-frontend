@@ -27,6 +27,13 @@ export type BookingStatus =
   | 'PENDING_CONFIRMATION';
 
 export interface Booking {
+  /** Ce que l'utilisateur connecté peut faire (même liste que l'app) : PAY, CANCEL, ACCEPT, DECLINE, CHECK_IN, CHECK_OUT, REVIEW_VEHICLE, REVIEW_RENTER, REPORT_INCIDENT, MESSAGE, SHOW_CHECKIN_CODE. */
+  allowedActions?: string[];
+  /** Réservation sur demande : le propriétaire doit répondre avant. */
+  ownerResponseDeadline?: string | null;
+  /** Vue propriétaire : note moyenne du locataire et nombre d'avis. */
+  renterRating?: number | null;
+  renterReviewCount?: number;
   id: number;
   startDate: string; // ISO date string
   endDate: string;   // ISO date string

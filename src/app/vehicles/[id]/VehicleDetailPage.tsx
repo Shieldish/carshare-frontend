@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Calendar, MapPin, Fuel, Settings, Users, Car, Building2, CheckCircle, XCircle, User, ShieldAlert, MessageCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, MapPin, Fuel, Settings, Users, Car, Building2, CheckCircle, XCircle, User, ShieldAlert, MessageCircle, Zap, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Vehicle } from '@/types/vehicle';
 import { useAuth } from '@/context/AuthContext';
@@ -476,6 +476,13 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
                   </div>
                 </div>
               )}
+
+              {/* Réservation instantanée ou sur demande (le propriétaire répond sous 24 h). */}
+              <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground">
+                {vehicle.instantBook === false
+                  ? <><Clock className="w-4 h-4 mt-0.5 shrink-0 text-accent" />{t('requestToBook')}</>
+                  : <><Zap className="w-4 h-4 mt-0.5 shrink-0 text-primary" />{t('instantBook')}</>}
+              </p>
 
               {/* Boutons d'action */}
               <div className="mt-6 space-y-3">

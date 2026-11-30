@@ -17,13 +17,16 @@ import {
   ClipboardCheck,
   AlertTriangle,
   Lock,
-  Loader2
+  Loader2,
+  Star,
 } from 'lucide-react'; // ✅ AlertCircle supprimé (inutilisé), Lock ajouté
 import { useChat } from '@/context/ChatContext';
 import { useTranslations, useLocale } from 'next-intl';
 import { Button } from '@/app/components/ui';
 import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/formatNumber';
+import toast from 'react-hot-toast';
+import { apiErrorText } from '@/lib/apiErrorMessages';
 
 type StatusTone = 'warning' | 'success' | 'destructive' | 'primary' | 'info' | 'neutral';
 
@@ -118,14 +121,17 @@ export default function OwnerBookingCard({ booking, onUpdate }: OwnerBookingCard
     }
   };
 
-  const needsAction = booking.status === 'PENDING_CONFIRMATION';
+  // Actions envoyées par le serveur (les mêmes que dans l'app) ; repli sur le statut pour un ancien serveur.
+  const can = (action: string, fallback: boolean) => (booking.allowedActions ? booking.allowedActions.includes(action) : fallback);
+  const needsAction = can('ACCEPT', booking.status === 'PENDING_CONFIRMATION');
+  const canReviewRenter = can('REVIEW_RENTER', false);
 
   // Déterminer si le bouton d'inspection doit être affiché
   const canInspect = booking.status === 'CONFIRMED' || booking.status === 'IN_PROGRESS';
   const isCompleted = booking.status === 'COMPLETED';
 
   // Conditions pour les incidents
-  const canReportIncident = booking.status === 'IN_PROGRESS' || booking.status === 'COMPLETED';
+  const canReportIncident = can('REPORT_INCIDENT', booking.status === 'IN_PROGRESS' || booking.status === 'COMPLETED');
   const canViewIncidents = ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].includes(booking.status);
 
   const statusInfo = getStatusInfo(booking.status);
@@ -235,9 +241,18 @@ export default function OwnerBookingCard({ booking, onUpdate }: OwnerBookingCard
                     </div>
                   </div>
 
-                  <p className="text-sm text-muted-foreground mb-4">
+                  <p className="text-sm text-muted-foreground mb-2">
                     {t('actionRequiredText', { amount: formatNumber(ownerShare) })}
                   </p>
+                  {booking.ownerResponseDeadline && (
+                    <p className="text-sm font-medium text-foreground mb-2">
+                      {t('respondBefore', {
+                        date: new Intl.DateTimeFormat(locale === 'rn' ? 'fr' : locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+                          .format(new Date(booking.ownerResponseDeadline)),
+                      })}
+                    </p>
+                  )}
+                  <RenterRatingLine booking={booking} />
 
                   {/* flex-wrap plutôt qu'un point de rupture fixe : la colonne fait à peine 300px en
                       lg, où les deux boutons côte à côte dépassaient de la carte. */}
@@ -291,8 +306,12 @@ export default function OwnerBookingCard({ booking, onUpdate }: OwnerBookingCard
                 </>
               )}
 
+              {!needsAction && <RenterRatingLine booking={booking} />}
+
               {/* Section Actions - Chat, Inspection et Incidents */}
               <div className="mt-4 space-y-3">
+                {canReviewRenter && <RenterReviewForm bookingId={booking.id} onDone={onUpdate} />}
+
                 {/* Bouton Chat - visible pour toutes les réservations */}
                 <Button variant="outline" onClick={handleOpenChat} className="w-full">
                   <MessageSquare className="w-4 h-4 mr-2" />
@@ -337,6 +356,65 @@ export default function OwnerBookingCard({ booking, onUpdate }: OwnerBookingCard
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+
+/** Note du locataire (avis des propriétaires) : aide à décider d'une demande. */
+function RenterRatingLine({ booking }: { booking: Booking }) {
+  const t = useTranslations('bookings.ownerCard');
+  if (booking.renterReviewCount === undefined) return null;
+  return (
+    <p className="text-sm text-muted-foreground mb-4 flex items-center gap-1.5">
+      <Star className="w-4 h-4 text-accent" aria-hidden />
+      {booking.renterReviewCount && booking.renterRating
+        ? t('renterRating', { rating: booking.renterRating, count: booking.renterReviewCount })
+        : t('newRenter')}
+    </p>
+  );
+}
+
+/** Avis du propriétaire sur le locataire, après la location (avis dans les deux sens). */
+function RenterReviewForm({ bookingId, onDone }: { bookingId: number; onDone: () => void }) {
+  const t = useTranslations('bookings.ownerCard');
+  const tToast = useTranslations('toast.errors');
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [sending, setSending] = useState(false);
+
+  const submit = async () => {
+    if (rating < 1) return;
+    setSending(true);
+    try {
+      await apiClient.post(`/api/bookings/${bookingId}/renter-review`, { rating, comment: comment.trim() || undefined });
+      toast.success(t('reviewRenterThanks'));
+      onDone();
+    } catch (error) {
+      toast.error(apiErrorText(error, tToast, t('genericError')));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="rounded-lg border border-border p-3">
+      <p className="text-sm font-semibold text-foreground">{t('reviewRenterTitle')}</p>
+      <div className="mt-2 flex gap-1" role="radiogroup" aria-label={t('reviewRenterTitle')}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={t('stars', { count: n })}
+            onClick={() => setRating(n)} className="p-1 rounded hover:bg-muted">
+            <Star className={cn('w-6 h-6', n <= rating ? 'fill-accent text-accent' : 'text-muted-foreground')} />
+          </button>
+        ))}
+      </div>
+      <textarea value={comment} onChange={(e) => setComment(e.target.value.slice(0, 1000))} rows={2}
+        placeholder={t('reviewRenterPlaceholder')} aria-label={t('reviewRenterPlaceholder')}
+        className="mt-2 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+      <Button onClick={submit} disabled={rating < 1 || sending} className="mt-2 w-full">
+        {sending && <Loader2 size={16} className="mr-2 animate-spin" />}
+        {t('reviewRenterSubmit')}
+      </Button>
     </div>
   );
 }

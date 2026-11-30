@@ -854,7 +854,9 @@
         "Manuelle": "Manual",
         "Automatique": "Automatic",
         "Semi-automatique": "Semi-automatic"
-      }
+      },
+      "instantBookLabel": "Instant booking",
+      "instantBookHelp": "Checked: a paid booking is confirmed right away. Unchecked: you accept each request within 24 h (otherwise it is cancelled and refunded)."
     },
     "detail": {
       "back": "Back",
@@ -907,7 +909,9 @@
       "imageAria": "Image {index}",
       "rentedBy": "Rented by",
       "contactOwner": "Contact the owner",
-      "contactOwnerError": "The conversation could not be opened. Try again."
+      "contactOwnerError": "The conversation could not be opened. Try again.",
+      "instantBook": "Instant booking: confirmed as soon as you pay.",
+      "requestToBook": "On request: the owner replies within 24 h of your payment, otherwise you get a full refund."
     },
     "reviews": {
       "title": "Customer reviews",
@@ -1317,7 +1321,15 @@
       "checkOut": "Do Check-out",
       "viewInspection": "View Inspection",
       "reportIncident": "Report Incident",
-      "viewIncidentReports": "View incident reports"
+      "viewIncidentReports": "View incident reports",
+      "respondBefore": "Reply before {date}: otherwise the request is cancelled and the renter refunded.",
+      "renterRating": "Renter rated {rating}/5 ({count} reviews)",
+      "newRenter": "New renter: no reviews yet.",
+      "reviewRenterTitle": "Rate the renter",
+      "reviewRenterPlaceholder": "Your review (optional): punctuality, care of the vehicle…",
+      "reviewRenterSubmit": "Post review",
+      "reviewRenterThanks": "Thank you! Your review helps other owners.",
+      "stars": "{count, plural, one {# star} other {# stars}}"
     },
     "formWithPayment": {
       "errorSelectDates": "Please select the start and end dates",
@@ -2646,7 +2658,11 @@
     "STAFF_CHANGE_APPLIED": "{target}'s roles changed by {approver}.",
     "SETTING_CHANGE_REQUESTED": "A setting change ({setting}) is waiting for your approval.",
     "SETTING_CHANGE_APPLIED": "Setting changed: {setting}.",
-    "NEW_INQUIRY_MESSAGE": "New question from {senderFirstName} about your {vehicleName}"
+    "NEW_INQUIRY_MESSAGE": "New question from {senderFirstName} about your {vehicleName}",
+    "BOOKING_AWAITING_OWNER": "Payment received! The owner has {hours} h to accept your booking of the {vehicleMake} {vehicleModel}. Otherwise you get a full refund.",
+    "BOOKING_REQUEST_TO_ACCEPT": "New paid request for your {vehicleMake} {vehicleModel}: accept it within {hours} h.",
+    "BOOKING_REQUEST_EXPIRED": "The owner did not reply in time: your booking of the {vehicleMake} {vehicleModel} is cancelled and fully refunded.",
+    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} left you a review ({rating}/5) after your rental."
   },
   "hosts": {
     "metaTitle": "{name} — BudaxDrive Host",

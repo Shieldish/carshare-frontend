@@ -73,6 +73,8 @@ export interface Vehicle {
 
   // ✅ CHAMP POUR LE CHAUFFEUR (sans le prix)
   supportsDriver?: boolean;
+  /** Réservation instantanée (sinon : sur demande, réponse du propriétaire sous 24 h). */
+  instantBook?: boolean;
 
   // ==========================================
   // ✅ DOCUMENTS LÉGAUX ET DATES D'EXPIRATION

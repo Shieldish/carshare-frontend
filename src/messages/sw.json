@@ -856,7 +856,9 @@
         "Manuelle": "Ya mkono",
         "Automatique": "Otomatiki",
         "Semi-automatique": "Nusu-otomatiki"
-      }
+      },
+      "instantBookLabel": "Uhifadhi wa papo hapo",
+      "instantBookHelp": "Ikiwa imewekwa: uhifadhi uliolipwa unathibitishwa mara moja. Ikiwa haijawekwa: unakubali kila ombi ndani ya saa 24 (la sivyo linaghairiwa na pesa kurejeshwa)."
     },
     "detail": {
       "back": "Rudi",
@@ -909,7 +911,9 @@
       "imageAria": "Picha {index}",
       "rentedBy": "Inakodishwa na",
       "contactOwner": "Wasiliana na mmiliki",
-      "contactOwnerError": "Haiwezekani kufungua mazungumzo. Jaribu tena."
+      "contactOwnerError": "Haiwezekani kufungua mazungumzo. Jaribu tena.",
+      "instantBook": "Uhifadhi wa papo hapo: unathibitishwa mara unapolipa.",
+      "requestToBook": "Kwa ombi: mmiliki anajibu ndani ya saa 24 baada ya malipo yako, la sivyo utarejeshewa pesa yote."
     },
     "reviews": {
       "title": "Maoni ya wateja",
@@ -1319,7 +1323,15 @@
       "checkOut": "Fanya Check-out",
       "viewInspection": "Angalia Ukaguzi",
       "reportIncident": "Ripoti Tukio",
-      "viewIncidentReports": "Angalia ripoti za matukio"
+      "viewIncidentReports": "Angalia ripoti za matukio",
+      "respondBefore": "Jibu kabla ya {date}: la sivyo ombi litaghairiwa na mkodishaji atarejeshewa pesa.",
+      "renterRating": "Mkodishaji amepewa {rating}/5 (maoni {count})",
+      "newRenter": "Mkodishaji mpya: bado hana maoni.",
+      "reviewRenterTitle": "Mpe alama mkodishaji",
+      "reviewRenterPlaceholder": "Maoni yako (si lazima): kufika kwa wakati, utunzaji wa gari…",
+      "reviewRenterSubmit": "Chapisha maoni",
+      "reviewRenterThanks": "Asante! Maoni yako yanasaidia wamiliki wengine.",
+      "stars": "{count, plural, one {nyota #} other {nyota #}}"
     },
     "formWithPayment": {
       "errorSelectDates": "Tafadhali chagua tarehe za kuanza na kumaliza",
@@ -2648,7 +2660,11 @@
     "STAFF_CHANGE_APPLIED": "Majukumu ya {target} yamebadilishwa na {approver}.",
     "SETTING_CHANGE_REQUESTED": "Badiliko la mpangilio ({setting}) linasubiri idhini yako.",
     "SETTING_CHANGE_APPLIED": "Mpangilio umebadilishwa: {setting}.",
-    "NEW_INQUIRY_MESSAGE": "Swali jipya kutoka kwa {senderFirstName} kuhusu {vehicleName} yako"
+    "NEW_INQUIRY_MESSAGE": "Swali jipya kutoka kwa {senderFirstName} kuhusu {vehicleName} yako",
+    "BOOKING_AWAITING_OWNER": "Malipo yamepokelewa! Mmiliki ana saa {hours} kukubali uhifadhi wako wa {vehicleMake} {vehicleModel}. La sivyo, utarejeshewa pesa yote.",
+    "BOOKING_REQUEST_TO_ACCEPT": "Ombi jipya lililolipwa kwa {vehicleMake} {vehicleModel} yako: likubali ndani ya saa {hours}.",
+    "BOOKING_REQUEST_EXPIRED": "Mmiliki hakujibu kwa wakati: uhifadhi wako wa {vehicleMake} {vehicleModel} umeghairiwa na utarejeshewa pesa yote.",
+    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} amekuachia maoni ({rating}/5) baada ya ukodishaji wako."
   },
   "hosts": {
     "metaTitle": "{name} — Mwenyeji wa BudaxDrive",

@@ -323,7 +323,9 @@ function Thread({ conversationId, summary: listSummary, onOpened, onRead, onMess
         </div>
         {summary && (
           <Link
-            href={summary.bookingId ? `/bookings/${summary.bookingId}` : `/vehicles/${summary.vehicleId}`}
+            href={summary.bookingId
+              ? (summary.myRole === 'HOST' ? `/dashboard/owner?highlight=${summary.bookingId}` : `/bookings/my-bookings?highlight=${summary.bookingId}`)
+              : `/vehicles/${summary.vehicleId}`}
             className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
           >
             {summary.bookingId ? t('viewBooking') : t('viewVehicle')}

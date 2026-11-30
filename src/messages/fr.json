@@ -854,7 +854,9 @@
         "Manuelle": "Manuelle",
         "Automatique": "Automatique",
         "Semi-automatique": "Semi-automatique"
-      }
+      },
+      "instantBookLabel": "Réservation instantanée",
+      "instantBookHelp": "Cochée : une réservation payée est confirmée tout de suite. Décochée : vous acceptez chaque demande sous 24 h (sinon elle est annulée et remboursée)."
     },
     "detail": {
       "back": "Retour",
@@ -907,7 +909,9 @@
       "imageAria": "Image {index}",
       "rentedBy": "Loué par",
       "contactOwner": "Contacter le propriétaire",
-      "contactOwnerError": "Impossible d'ouvrir la conversation. Réessayez."
+      "contactOwnerError": "Impossible d'ouvrir la conversation. Réessayez.",
+      "instantBook": "Réservation instantanée : confirmée dès le paiement.",
+      "requestToBook": "Sur demande : le propriétaire répond sous 24 h après votre paiement, sinon vous êtes intégralement remboursé."
     },
     "reviews": {
       "title": "Avis clients",
@@ -1317,7 +1321,15 @@
       "checkOut": "Effectuer Check-out",
       "viewInspection": "Voir Inspection",
       "reportIncident": "Signaler Incident",
-      "viewIncidentReports": "Voir rapports d'incidents"
+      "viewIncidentReports": "Voir rapports d'incidents",
+      "respondBefore": "Répondez avant le {date} : sinon la demande est annulée et le locataire remboursé.",
+      "renterRating": "Locataire noté {rating}/5 ({count} avis)",
+      "newRenter": "Nouveau locataire : pas encore d'avis.",
+      "reviewRenterTitle": "Notez le locataire",
+      "reviewRenterPlaceholder": "Votre avis (facultatif) : ponctualité, soin du véhicule…",
+      "reviewRenterSubmit": "Publier l'avis",
+      "reviewRenterThanks": "Merci ! Votre avis aide les autres propriétaires.",
+      "stars": "{count, plural, one {# étoile} other {# étoiles}}"
     },
     "formWithPayment": {
       "errorSelectDates": "Veuillez sélectionner les dates de début et de fin",
@@ -2646,7 +2658,11 @@
     "STAFF_CHANGE_APPLIED": "Rôles de {target} modifiés par {approver}.",
     "SETTING_CHANGE_REQUESTED": "Un changement de réglage ({setting}) attend votre approbation.",
     "SETTING_CHANGE_APPLIED": "Réglage modifié : {setting}.",
-    "NEW_INQUIRY_MESSAGE": "Nouvelle question de {senderFirstName} à propos de votre {vehicleName}"
+    "NEW_INQUIRY_MESSAGE": "Nouvelle question de {senderFirstName} à propos de votre {vehicleName}",
+    "BOOKING_AWAITING_OWNER": "Paiement reçu ! Le propriétaire a {hours} h pour accepter votre réservation du {vehicleMake} {vehicleModel}. Sinon, vous êtes intégralement remboursé.",
+    "BOOKING_REQUEST_TO_ACCEPT": "Nouvelle demande payée pour votre {vehicleMake} {vehicleModel} : acceptez-la dans les {hours} h.",
+    "BOOKING_REQUEST_EXPIRED": "Le propriétaire n'a pas répondu à temps : votre réservation du {vehicleMake} {vehicleModel} est annulée et vous êtes intégralement remboursé.",
+    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} vous a laissé un avis ({rating}/5) après votre location."
   },
   "hosts": {
     "metaTitle": "{name} — Hôte BudaxDrive",

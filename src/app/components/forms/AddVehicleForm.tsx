@@ -30,7 +30,7 @@ interface VehicleData {
   provinceId: number | null; communeId: number | null; address?: string;
   description?: string; locationGps: string; mileage?: number; fuelType?: string;
   transmission?: string; type?: string; equipment?: string; seats?: number;
-  ratePerWeek?: number; supportsDriver: boolean;
+  ratePerWeek?: number; supportsDriver: boolean; instantBook?: boolean;
   insuranceDeclarationConfirmed: boolean;
   // ✅ NOUVEAU : On s'attend à recevoir les dates d'expiration
   insuranceExpiryDate: string;
@@ -265,6 +265,7 @@ export default function AddVehicleForm() {
       equipment: equipmentText || undefined, seats: formData.get('seats') ? Number(formData.get('seats')) : undefined,
       ratePerWeek: formData.get('ratePerWeek') ? Number(formData.get('ratePerWeek')) : undefined,
       supportsDriver: formData.get('supportsDriver') === 'on',
+      instantBook: formData.get('instantBook') === 'on',
       insuranceDeclarationConfirmed: insuranceConfirmed,
       insuranceExpiryDate: insuranceExpiryDateValue,
       technicalControlExpiryDate: technicalControlExpiryDateValue,
@@ -353,6 +354,12 @@ export default function AddVehicleForm() {
             <div className="flex items-start">
               <input id="supportsDriver" name="supportsDriver" type="checkbox" className="focus:ring-primary h-4 w-4 mt-1 text-primary border-gray-300 rounded cursor-pointer" />
               <div className="ml-3 text-sm"><label htmlFor="supportsDriver" className="font-medium cursor-pointer">{t('supportsDriverLabel')}</label><p className="text-gray-500">{t('supportsDriverHelp')}</p></div>
+            </div>
+          </div>
+          <div className="mt-4 p-4 bg-primary/5 dark:bg-primary/20 rounded-lg border border-primary/10 dark:border-primary/30">
+            <div className="flex items-start">
+              <input id="instantBook" name="instantBook" type="checkbox" defaultChecked className="focus:ring-primary h-4 w-4 mt-1 text-primary border-gray-300 rounded cursor-pointer" />
+              <div className="ml-3 text-sm"><label htmlFor="instantBook" className="font-medium cursor-pointer">{t('instantBookLabel')}</label><p className="text-gray-500">{t('instantBookHelp')}</p></div>
             </div>
           </div>
         </div>

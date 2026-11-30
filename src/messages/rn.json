@@ -856,7 +856,9 @@
         "Manuelle": "Iy'intoke",
         "Automatique": "Yikora",
         "Semi-automatique": "Igice cikora"
-      }
+      },
+      "instantBookLabel": "Ipangwa rya buno nyene",
+      "instantBookHelp": "Bishizweko: ipangwa ryishuwe ryemezwa ubwo nyene. Bitashizweko: wemera isaba ryose mu masaha 24 (ahandiho rirahagarikwa amafaranga agasubizwa)."
     },
     "detail": {
       "back": "Subira inyuma",
@@ -909,7 +911,9 @@
       "imageAria": "Ifoto {index}",
       "rentedBy": "Gukodeshwa na",
       "contactOwner": "Vugana na nyen'imodoka",
-      "contactOwnerError": "Ntibishoboka kwugurura ikiganiro. Subira ugerageze."
+      "contactOwnerError": "Ntibishoboka kwugurura ikiganiro. Subira ugerageze.",
+      "instantBook": "Ipangwa rya buno nyene: ryemezwa ukimara kwishura.",
+      "requestToBook": "Ku isaba: nyen'imodoka yishura mu masaha 24 inyuma yo kwishura kwawe, ahandiho urasubizwa amafaranga yose."
     },
     "reviews": {
       "title": "Ivyiyumviro vy'abakiriya",
@@ -1319,7 +1323,15 @@
       "checkOut": "Kora Check-out",
       "viewInspection": "Raba Isuzuma",
       "reportIncident": "Menyesha Ikibazo",
-      "viewIncidentReports": "Raba raporo z'ibibazo"
+      "viewIncidentReports": "Raba raporo z'ibibazo",
+      "respondBefore": "Ishura imbere ya {date}: ahandiho isaba rirahagarikwa ukodesha agasubizwa.",
+      "renterRating": "Ukodesha yahawe {rating}/5 (ivyiyumviro {count})",
+      "newRenter": "Ukodesha mushasha: nta civyiyumviro arahabwa.",
+      "reviewRenterTitle": "Ha amanota ukodesha",
+      "reviewRenterPlaceholder": "Iciyumviro cawe (si itegeko): ukuja ku gihe, ukwitwararika ikinyabiziga…",
+      "reviewRenterSubmit": "Shira iciyumviro",
+      "reviewRenterThanks": "Urakoze! Iciyumviro cawe gifasha abandi bafise imodoka.",
+      "stars": "{count, plural, one {inyenyeri #} other {inyenyeri #}}"
     },
     "formWithPayment": {
       "errorSelectDates": "Ntugire umwete uhitemwo itariki yo gutangura n'iyo kurangiza",
@@ -2648,7 +2660,11 @@
     "STAFF_CHANGE_APPLIED": "Ibikorwa vya {target} vyahinduwe na {approver}.",
     "SETTING_CHANGE_REQUESTED": "Ihinduka ({setting}) ririnze ko uryemeza.",
     "SETTING_CHANGE_APPLIED": "Vyahinduwe: {setting}.",
-    "NEW_INQUIRY_MESSAGE": "Ikibazo gishasha ca {senderFirstName} ku {vehicleName} yawe"
+    "NEW_INQUIRY_MESSAGE": "Ikibazo gishasha ca {senderFirstName} ku {vehicleName} yawe",
+    "BOOKING_AWAITING_OWNER": "Ukwishura kwakiriwe! Nyen'imodoka afise amasaha {hours} yo kwemera ipangwa ryawe rya {vehicleMake} {vehicleModel}. Ahandiho, urasubizwa amafaranga yose.",
+    "BOOKING_REQUEST_TO_ACCEPT": "Isaba rishasha ryishuwe ku {vehicleMake} {vehicleModel} yawe: ryemere mu masaha {hours}.",
+    "BOOKING_REQUEST_EXPIRED": "Nyen'imodoka ntiyishuye ku gihe: ipangwa ryawe rya {vehicleMake} {vehicleModel} ryahagaritswe kandi urasubizwa amafaranga yose.",
+    "RENTER_REVIEW_RECEIVED": "{ownerFirstName} yagusigiye iciyumviro ({rating}/5) inyuma y'ikodeshwa ryawe."
   },
   "hosts": {
     "metaTitle": "{name} — Umukiriya wa BudaxDrive",
