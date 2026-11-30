@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { User, BadgeCheck, Calendar, Building2 } from 'lucide-react';
+import { User, BadgeCheck, Calendar, Building2, MessageCircle, Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
 import type { PublicOwnerProfile } from '@/types/user';
@@ -28,6 +28,15 @@ function HeaderSkeleton() {
       </div>
     </div>
   );
+}
+
+/** Délai médian de réponse (minutes) → libellé, comme « Répond généralement en moins d'une heure ». */
+function responseTimeKey(minutes: number | null | undefined) {
+  if (minutes == null) return null;
+  if (minutes <= 60) return 'respondsWithinHour' as const;
+  if (minutes <= 6 * 60) return 'respondsWithinHours' as const;
+  if (minutes <= 24 * 60) return 'respondsWithinDay' as const;
+  return 'respondsFewDays' as const;
 }
 
 export default function HostProfilePage({ id }: HostProfilePageProps) {
@@ -58,13 +67,9 @@ export default function HostProfilePage({ id }: HostProfilePageProps) {
       }
 
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081'}/api/vehicles`);
-        if (response.ok) {
-          const data: Vehicle[] = await response.json();
-          if (!ignore) {
-            setVehicles(data.filter((v) => v.ownerId === Number(id)));
-          }
-        }
+        // Seulement les véhicules de cet hôte (avant : tout le catalogue, filtré ici).
+        const data: Vehicle[] = await apiClient.get(`/api/vehicles/by-owner/${id}`);
+        if (!ignore) setVehicles(data);
       } catch (err) {
         console.error('Erreur lors du chargement des véhicules de l\'hôte', err);
       } finally {
@@ -108,6 +113,7 @@ export default function HostProfilePage({ id }: HostProfilePageProps) {
   const displayName = `${profile.firstName} ${profile.lastInitial}`;
   const memberSinceYear = profile.memberSince ? new Date(profile.memberSince).getFullYear() : null;
   const hasReviews = profile.reviewCount > 0 && profile.averageRating != null;
+  const responseTime = responseTimeKey(profile.responseTimeMinutes);
 
   return (
     <div className="min-h-screen bg-background">
@@ -177,6 +183,24 @@ export default function HostProfilePage({ id }: HostProfilePageProps) {
               )}
             </div>
           </div>
+
+          {/* Réactivité (affichée à partir de 3 conversations sur 90 jours) */}
+          {(profile.responseRate != null || responseTime) && (
+            <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-sm text-muted-foreground">
+              {profile.responseRate != null && (
+                <span className="flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  {t('responseRate', { rate: profile.responseRate })}
+                </span>
+              )}
+              {responseTime && (
+                <span className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  {t(responseTime)}
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Bio */}
           {profile.bio && profile.bio.trim() !== '' && (

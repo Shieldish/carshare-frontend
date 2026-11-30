@@ -2708,7 +2708,12 @@
     "noVehiclesListed": "Mwenyeji huyu hana gari lolote lililoorodheshwa kwa sasa.",
     "notFoundTitle": "Wasifu haukupatikana",
     "notFoundText": "Wasifu huu haupo au haupatikani tena.",
-    "backToHome": "Rudi mwanzo"
+    "backToHome": "Rudi mwanzo",
+    "responseRate": "Kiwango cha kujibu: {rate}%",
+    "respondsWithinHour": "Kwa kawaida hujibu ndani ya saa moja",
+    "respondsWithinHours": "Kwa kawaida hujibu ndani ya saa chache",
+    "respondsWithinDay": "Kwa kawaida hujibu ndani ya siku moja",
+    "respondsFewDays": "Kwa kawaida hujibu ndani ya siku chache"
   },
   "money": {
     "modal": {

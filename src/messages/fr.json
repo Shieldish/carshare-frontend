@@ -2706,7 +2706,12 @@
     "noVehiclesListed": "Cet hôte n'a aucun véhicule en ligne pour le moment.",
     "notFoundTitle": "Profil introuvable",
     "notFoundText": "Ce profil n'existe pas ou n'est plus disponible.",
-    "backToHome": "Retour à l'accueil"
+    "backToHome": "Retour à l'accueil",
+    "responseRate": "Taux de réponse : {rate} %",
+    "respondsWithinHour": "Répond généralement en moins d'une heure",
+    "respondsWithinHours": "Répond généralement en quelques heures",
+    "respondsWithinDay": "Répond généralement dans la journée",
+    "respondsFewDays": "Répond généralement en quelques jours"
   },
   "money": {
     "modal": {

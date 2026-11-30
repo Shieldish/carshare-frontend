@@ -2706,7 +2706,12 @@
     "noVehiclesListed": "This host has no vehicles listed right now.",
     "notFoundTitle": "Profile not found",
     "notFoundText": "This profile doesn't exist or is no longer available.",
-    "backToHome": "Back to home"
+    "backToHome": "Back to home",
+    "responseRate": "Response rate: {rate}%",
+    "respondsWithinHour": "Usually responds within an hour",
+    "respondsWithinHours": "Usually responds within a few hours",
+    "respondsWithinDay": "Usually responds within a day",
+    "respondsFewDays": "Usually responds within a few days"
   },
   "money": {
     "modal": {

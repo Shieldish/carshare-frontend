@@ -16,4 +16,8 @@ export interface PublicOwnerProfile {
   vehicleCount: number;
   averageRating: number | null;
   reviewCount: number;
+  /** Part (0 à 100) des conversations auxquelles l'hôte répond en moins de 24 h ; vide avant 3 conversations. */
+  responseRate?: number | null;
+  /** Délai médian de la première réponse, en minutes. */
+  responseTimeMinutes?: number | null;
 }

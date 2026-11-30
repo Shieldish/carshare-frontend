@@ -2708,7 +2708,12 @@
     "noVehiclesListed": "Uyu mukiriya nta kinyabiziga afise kuri ubu.",
     "notFoundTitle": "Umwidondoro ntiboneka",
     "notFoundText": "Uyu mwidondoro ntabaho canke ntukiboneka.",
-    "backToHome": "Subira ku rupapuro rw'itangiriro"
+    "backToHome": "Subira ku rupapuro rw'itangiriro",
+    "responseRate": "Igipimo c'inyishu: {rate}%",
+    "respondsWithinHour": "Akenshi yishura mu isaha imwe",
+    "respondsWithinHours": "Akenshi yishura mu masaha make",
+    "respondsWithinDay": "Akenshi yishura mu musi umwe",
+    "respondsFewDays": "Akenshi yishura mu misi mike"
   },
   "money": {
     "modal": {
