@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import OfflineBanner from "./components/OfflineBanner";
 import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
 import { AuthProvider } from '@/context/AuthContext';
+import { AccountLocaleSync } from '@/lib/accountLocale';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { ChatProvider } from '@/context/ChatContext';
 import ChatWindow from './components/chat/ChatWindow';
@@ -54,6 +55,7 @@ export default async function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased min-h-screen flex flex-col transition-colors`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AuthProvider>
+            <AccountLocaleSync />
             <NotificationProvider>
               <ChatProvider>
                 <ThemeProvider

@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Check, Globe } from 'lucide-react';
 import { setLocale } from '@/app/actions/setLocale';
 import { locales, localeNames, type Locale } from '@/i18n/config';
+import { useAuth } from '@/context/AuthContext';
+import { saveAccountLocale } from '@/lib/accountLocale';
 
 interface LanguageSwitcherProps {
   variant?: 'desktop' | 'mobile';
@@ -16,6 +18,7 @@ export default function LanguageSwitcher({ variant = 'desktop', onSelect }: Lang
   const locale = useLocale() as Locale;
   const t = useTranslations('languageSwitcher');
   const router = useRouter();
+  const { user, refreshUser } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -43,6 +46,15 @@ export default function LanguageSwitcher({ variant = 'desktop', onSelect }: Lang
     onSelect?.();
     if (next === locale) return;
     startTransition(async () => {
+      // Connecté : la langue est enregistrée sur le compte (la même dans l'app et pour les notifications).
+      if (user) {
+        try {
+          await saveAccountLocale(next);
+          await refreshUser();
+        } catch {
+          // Hors connexion : la langue change sur ce navigateur seulement.
+        }
+      }
       await setLocale(next);
       router.refresh();
     });
