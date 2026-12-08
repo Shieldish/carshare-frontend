@@ -94,10 +94,21 @@ type NotifTranslator = {
 // ✅ i18n : résout le texte traduit d'une notification à partir de son `type`/`params`.
 // Retourne `null` si `type` est absent (historique) ou si la clé n'existe pas encore
 // pour cette langue — dans ce cas l'appelant se replie sur `notif.message` brut.
+// Montants (remboursement, retenue…) lisibles : « 242 000 » / « 242,000 » selon la langue
+// (avant : « 242000 »). Le kirundi suit les usages du français, comme dans l'app.
+const AMOUNT_PARAMS = new Set(['amount', 'penaltyAmount']);
+
+function formatAmount(value: unknown, locale: string): string | number {
+  const number = typeof value === 'number' ? value : Number(String(value));
+  if (!Number.isFinite(number)) return String(value);
+  return new Intl.NumberFormat(locale === 'rn' ? 'fr' : locale, { maximumFractionDigits: 2 }).format(number);
+}
+
 function resolveNotificationText(
   notif: { type?: string; params?: Record<string, unknown> },
   t: NotifTranslator,
-  tIncidentStatus: (key: string) => string
+  tIncidentStatus: (key: string) => string,
+  locale: string
 ): string | null {
   const type = notif.type;
   if (!type) return null;
@@ -160,7 +171,8 @@ function resolveNotificationText(
   if (!t.has(type)) return null;
   const stringParams: Record<string, string | number> = {};
   for (const [key, value] of Object.entries(params)) {
-    stringParams[key] = typeof value === 'number' ? value : String(value);
+    stringParams[key] = AMOUNT_PARAMS.has(key) ? formatAmount(value, locale)
+      : typeof value === 'number' ? value : String(value);
   }
   return t(type, stringParams);
 }
@@ -313,7 +325,7 @@ export default function NotificationBell({ onOpen }: NotificationBellProps) {
               displayedNotifications.map(notif => {
                 // ✅ i18n : préfère le rendu traduit via type/params, repli sur `message` brut
                 // (historique pré-migration, ou clé pas encore disponible dans cette langue)
-                const translatedText = resolveNotificationText(notif, tNotif, tIncidentStatus);
+                const translatedText = resolveNotificationText(notif, tNotif, tIncidentStatus, locale);
                 const NotifIcon = notif.type ? NOTIFICATION_ICONS[notif.type] : undefined;
 
                 return (
