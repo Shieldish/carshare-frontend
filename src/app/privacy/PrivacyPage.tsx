@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useSiteConfig } from '@/lib/siteConfig';
 import { Shield, Eye, Database, Lock, Users, Cookie, FileText, Mail, Clock, AlertCircle, Globe } from 'lucide-react';
 import { LegalSection, LegalSectionPlain } from '@/app/components/legal/LegalSection';
 import { Badge } from '@/app/components/ui';
@@ -192,6 +193,9 @@ const PrivacyPage = () => {
   const [docLang, setDocLang] = useState<DocLang>(siteLocale === 'en' ? 'en' : 'fr');
   const c = content[docLang];
   const needsNotice = siteLocale === 'sw' || siteLocale === 'rn';
+  // Adresse du support : celle des réglages de la plateforme (avant : écrite dans la page).
+  const { config } = useSiteConfig();
+  const supportEmail = config.contact.email || 'budaxdrive@gmail.com';
 
   return (
     <div className="min-h-screen bg-background">
@@ -403,7 +407,7 @@ const PrivacyPage = () => {
                   <div className="space-y-3">
                     <div className="bg-muted p-3 rounded-lg">
                       <h4 className="font-medium text-sm mb-1 text-foreground">{c.rights.byEmailTitle}</h4>
-                      <p className="text-xs text-muted-foreground">budaxdrive@gmail.com</p>
+                      <p className="text-xs text-muted-foreground">{supportEmail}</p>
                     </div>
                     <div className="bg-muted p-3 rounded-lg">
                       <h4 className="font-medium text-sm mb-1 text-foreground">{c.rights.fromAccountTitle}</h4>
@@ -463,7 +467,7 @@ const PrivacyPage = () => {
                     <Mail className="w-5 h-5 mr-2" />
                     {c.contact.questionsTitle}
                   </h3>
-                  <p className="mb-2">budaxdrive@gmail.com</p>
+                  <p className="mb-2">{supportEmail}</p>
                   <p className="text-green-100 text-sm">{c.contact.responseGuarantee}</p>
                 </div>
                 <div>

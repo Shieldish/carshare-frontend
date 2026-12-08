@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useSiteConfig } from '@/lib/siteConfig';
 import { Shield, Users, Car, CreditCard, AlertTriangle, FileText, Phone, Mail, Globe } from 'lucide-react';
 import { LegalSection, LegalSectionPlain, LegalList } from '@/app/components/legal/LegalSection';
 
@@ -181,6 +182,11 @@ const TermsPage = () => {
   const [docLang, setDocLang] = useState<DocLang>(siteLocale === 'en' ? 'en' : 'fr');
   const c = content[docLang];
   const needsNotice = siteLocale === 'sw' || siteLocale === 'rn';
+  // Contacts du support : ceux des réglages de la plateforme (avant : écrits dans la page,
+  // dont un numéro factice « +257 XX XX XX XX »).
+  const { config } = useSiteConfig();
+  const supportEmail = config.contact.email || 'budaxdrive@gmail.com';
+  const supportPhone = config.contact.phone || config.contact.whatsapp;
 
   return (
     <div className="min-h-screen bg-background">
@@ -343,7 +349,7 @@ const TermsPage = () => {
                     <Phone className="w-5 h-5 mr-2" />
                     {c.contact.phoneTitle}
                   </h3>
-                  <p className="mb-2">+257 XX XX XX XX</p>
+                  {supportPhone && <p className="mb-2">{supportPhone}</p>}
                   <p className="text-white/80 text-sm">{c.contact.phoneHours}</p>
                 </div>
                 <div>
@@ -351,7 +357,7 @@ const TermsPage = () => {
                     <Mail className="w-5 h-5 mr-2" />
                     {c.contact.emailTitle}
                   </h3>
-                  <p className="mb-2">budaxdrive@gmail.com</p>
+                  <p className="mb-2">{supportEmail}</p>
                   <p className="text-white/80 text-sm">{c.contact.emailResponse}</p>
                 </div>
               </div>
