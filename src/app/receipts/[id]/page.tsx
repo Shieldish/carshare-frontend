@@ -9,7 +9,7 @@ import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/context/AuthContext';
 import { formatNumber } from '@/lib/formatNumber';
 import { Button } from '@/app/components/ui';
-import { currencyLabel, type Receipt } from '@/lib/payments';
+import { currencyLabel, type Receipt, receiptTitle } from '@/lib/payments';
 
 /**
  * Reçu électronique (BRB 008/SP/2026, art. 20) : références complètes de la transaction.
@@ -19,6 +19,7 @@ export default function ReceiptPage() {
   const params = useParams();
   const id = params.id as string;
   const t = useTranslations('money.receipts');
+  const tMoney = useTranslations('money');
   const tl = useTranslations('money.labels');
   const router = useRouter();
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -83,7 +84,7 @@ export default function ReceiptPage() {
           </div>
         </header>
 
-        <p className="font-medium text-foreground mb-4 break-words">{receipt.description}</p>
+        <p className="font-medium text-foreground mb-4 break-words">{receiptTitle(receipt, tMoney)}</p>
 
         {receipt.lines && receipt.lines.length > 0 && (
           <div className="mb-4">

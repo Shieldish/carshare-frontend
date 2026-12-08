@@ -9,7 +9,7 @@ import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/context/AuthContext';
 import { formatNumber } from '@/lib/formatNumber';
 import { Badge, Card, type BadgeVariant } from '@/app/components/ui';
-import { currencyLabel, type Receipt } from '@/lib/payments';
+import { currencyLabel, type Receipt, receiptTitle } from '@/lib/payments';
 
 const TYPE_BADGE: Record<Receipt['type'], BadgeVariant> = {
   PAYMENT: 'info',
@@ -20,6 +20,7 @@ const TYPE_BADGE: Record<Receipt['type'], BadgeVariant> = {
 /** Tous mes reçus électroniques : paiements, versements reçus, remboursements. */
 export default function ReceiptsPage() {
   const t = useTranslations('money.receipts');
+  const tMoney = useTranslations('money');
   const router = useRouter();
   const { user, isLoading: isAuthLoading } = useAuth();
   const [receipts, setReceipts] = useState<Receipt[] | null>(null);
@@ -57,7 +58,7 @@ export default function ReceiptsPage() {
             <Link key={receipt.id} href={`/receipts/${receipt.id}`} className="flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors">
               <ReceiptIcon className="w-5 h-5 text-primary shrink-0" />
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-foreground break-words">{receipt.description}</p>
+                <p className="font-medium text-foreground break-words">{receiptTitle(receipt, tMoney)}</p>
                 <p className="text-xs text-muted-foreground">
                   {receipt.receiptNumber} · {new Date(receipt.issuedAt).toLocaleDateString()}
                 </p>

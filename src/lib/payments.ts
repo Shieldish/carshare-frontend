@@ -294,3 +294,31 @@ export function paymentErrorField(error: unknown): PaymentErrorField | null {
       || code === 'TRANSACTION_REFERENCE_ALREADY_USED') return 'code';
   return null;
 }
+
+/**
+ * Libellé d'un reçu dans la langue du site, à partir de son type et de ses informations (le texte
+ * enregistré par le serveur est en français) : « Booking #3 — Suzuki Vitara », « Refund — Booking #3 ».
+ * `t` : traductions du namespace « money ». Cas inconnu : le texte du serveur.
+ */
+export function receiptTitle(receipt: Receipt, t: (key: string) => string): string {
+  const meta = receipt.meta ?? {};
+  const booking = (meta.bookingId as number | null | undefined) ?? receipt.bookingId;
+  const vehicle = typeof meta.vehicle === 'string' && meta.vehicle ? meta.vehicle : null;
+  const withBooking = (base: string) => (booking != null ? `${base} — ${t('receipts.booking')} #${booking}` : base);
+  if (receipt.type === 'PAYMENT') {
+    switch (meta.purpose) {
+      case 'BOOKING':
+        return `${t('labels.purposes.BOOKING')}${booking != null ? ` #${booking}` : ''}${vehicle ? ` — ${vehicle}` : ''}`;
+      case 'BOOST':
+      case 'PREMIUM_SUBSCRIPTION':
+      case 'COMPANY_REGISTRATION_FEE':
+        return t(`labels.purposes.${meta.purpose}`);
+      default:
+        return receipt.description;
+    }
+  }
+  if (receipt.type === 'PAYOUT') return withBooking(t('labels.receiptLines.payout'));
+  if (receipt.type === 'REFUND') return withBooking(t('labels.receiptLines.refund'));
+  return receipt.description;
+}
+
