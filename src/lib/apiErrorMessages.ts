@@ -83,7 +83,9 @@ type ToastErrorKey =
   | 'bookingNotFound'
   | 'sessionNotFound'
   | 'invalidMode'
-  | 'invalidLocale';
+  | 'invalidLocale'
+  | 'currentPasswordInvalid'
+  | 'passwordTooShort';
 
 const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_CREDENTIALS: 'invalidCredentials',
@@ -171,6 +173,8 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   SESSION_NOT_FOUND: 'sessionNotFound',
   INVALID_MODE: 'invalidMode',
   INVALID_LOCALE: 'invalidLocale',
+  CURRENT_PASSWORD_INVALID: 'currentPasswordInvalid',
+  PASSWORD_TOO_SHORT: 'passwordTooShort',
 };
 
 // Traduit une erreur API en clé du namespace `toast.errors`, sans dépendre

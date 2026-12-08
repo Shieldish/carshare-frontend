@@ -359,7 +359,9 @@
       "bookingNotFound": "Uhifadhi haukupatikana.",
       "sessionNotFound": "Kifaa hiki hakijaingia tena.",
       "invalidMode": "Hali isiyojulikana.",
-      "invalidLocale": "Lugha haitumiki."
+      "invalidLocale": "Lugha haitumiki.",
+      "currentPasswordInvalid": "Nenosiri lako la sasa si sahihi.",
+      "passwordTooShort": "Nenosiri lazima liwe na angalau herufi 6."
     }
   },
   "dashboardOwner": {
@@ -688,6 +690,19 @@
       "smsSoon": "SMS bado hazijawashwa.",
       "sms": "Matukio muhimu",
       "smsHint": "Uhifadhi umethibitishwa au kughairiwa, malipo yameidhinishwa, malipo yametumwa."
+    },
+    "password": {
+      "title": "Nenosiri",
+      "description": "Badilisha nenosiri lako. Vifaa vyako vingine vitatolewa; hiki kitabaki kimeingia.",
+      "open": "Badilisha nenosiri",
+      "current": "Nenosiri la sasa",
+      "new": "Nenosiri jipya",
+      "confirm": "Thibitisha nenosiri",
+      "mismatch": "Manenosiri hayafanani",
+      "required": "Sehemu hii inahitajika",
+      "save": "Hifadhi",
+      "cancel": "Ghairi",
+      "changed": "Nenosiri limebadilishwa. Vifaa vyako vingine vimetolewa."
     }
   },
   "vehicles": {

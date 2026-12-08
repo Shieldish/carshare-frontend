@@ -357,7 +357,9 @@
       "bookingNotFound": "Booking not found.",
       "sessionNotFound": "This device is no longer signed in.",
       "invalidMode": "Unknown mode.",
-      "invalidLocale": "Language not supported."
+      "invalidLocale": "Language not supported.",
+      "currentPasswordInvalid": "Your current password is incorrect.",
+      "passwordTooShort": "The password must be at least 6 characters long."
     }
   },
   "dashboardOwner": {
@@ -686,6 +688,19 @@
       "smsSoon": "SMS are not turned on yet.",
       "sms": "Important events",
       "smsHint": "Booking confirmed or cancelled, payment approved, payout sent."
+    },
+    "password": {
+      "title": "Password",
+      "description": "Change your password. Your other devices will be signed out; this one stays signed in.",
+      "open": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm password",
+      "mismatch": "Passwords do not match",
+      "required": "Required field",
+      "save": "Save",
+      "cancel": "Cancel",
+      "changed": "Password changed. Your other devices have been signed out."
     }
   },
   "vehicles": {

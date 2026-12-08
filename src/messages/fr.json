@@ -357,7 +357,9 @@
       "bookingNotFound": "Réservation introuvable.",
       "sessionNotFound": "Cet appareil n'est plus connecté.",
       "invalidMode": "Mode inconnu.",
-      "invalidLocale": "Langue non prise en charge."
+      "invalidLocale": "Langue non prise en charge.",
+      "currentPasswordInvalid": "Le mot de passe actuel est incorrect.",
+      "passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères."
     }
   },
   "dashboardOwner": {
@@ -686,6 +688,19 @@
       "smsSoon": "Les SMS ne sont pas encore activés.",
       "sms": "Événements importants",
       "smsHint": "Réservation confirmée ou annulée, paiement validé, versement effectué."
+    },
+    "password": {
+      "title": "Mot de passe",
+      "description": "Changez votre mot de passe. Vos autres appareils seront déconnectés ; celui-ci reste connecté.",
+      "open": "Changer de mot de passe",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmer le mot de passe",
+      "mismatch": "Les mots de passe diffèrent",
+      "required": "Champ requis",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "changed": "Mot de passe modifié. Vos autres appareils ont été déconnectés."
     }
   },
   "vehicles": {

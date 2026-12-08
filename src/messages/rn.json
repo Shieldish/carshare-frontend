@@ -359,7 +359,9 @@
       "bookingNotFound": "Ipangwa ntiryabonetse.",
       "sessionNotFound": "Iki gikoresho ntikicinjiyemwo.",
       "invalidMode": "Uburyo ntibuzwi.",
-      "invalidLocale": "Uru rurimi ntirukoreshwa."
+      "invalidLocale": "Uru rurimi ntirukoreshwa.",
+      "currentPasswordInvalid": "Ijambo ry'ibanga ryawe ry'ubu si ryo.",
+      "passwordTooShort": "Ijambo ry'ibanga ritegerezwa kugira nibura indome 6."
     }
   },
   "dashboardOwner": {
@@ -688,6 +690,19 @@
       "smsSoon": "SMS ntirazotangura.",
       "sms": "Ibintu nyamukuru",
       "smsHint": "Ipangwa ryemejwe canke ryahagaritswe, ukwishura kwemejwe, amafaranga yarungitswe."
+    },
+    "password": {
+      "title": "Ijambo ry'ibanga",
+      "description": "Hindura ijambo ry'ibanga ryawe. Ibindi bikoresho vyawe bizosohorwamwo; iki kiguma cinjiye.",
+      "open": "Hindura ijambo ry'ibanga",
+      "current": "Ijambo ry'ibanga ry'ubu",
+      "new": "Ijambo ry'ibanga rishasha",
+      "confirm": "Emeza ijambo ry'ibanga",
+      "mismatch": "Amajambo y'ibanga ntahuye",
+      "required": "Birakenewe",
+      "save": "Bika",
+      "cancel": "Kureka",
+      "changed": "Ijambo ry'ibanga ryahinduwe. Ibindi bikoresho vyawe vyasohowemwo."
     }
   },
   "vehicles": {
