@@ -359,7 +359,9 @@
       "invalidMode": "Unknown mode.",
       "invalidLocale": "Language not supported.",
       "currentPasswordInvalid": "Your current password is incorrect.",
-      "passwordTooShort": "The password must be at least 6 characters long."
+      "passwordTooShort": "The password must be at least 6 characters long.",
+      "invalidFileType": "The file must be an image (JPG, PNG…).",
+      "uploadFailed": "The photo could not be saved. Please try again."
     }
   },
   "dashboardOwner": {

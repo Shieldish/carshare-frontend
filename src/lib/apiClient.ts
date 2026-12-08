@@ -201,22 +201,14 @@ export const apiClient = {
   // ===== UPLOADS =====
   upload: (path: string, formData: FormData) => authenticatedFetch(path, { method: 'POST', body: formData }),
   
-  uploadToCloudinary: async (file: File): Promise<{ secure_url: string }> => {
+  // Photo (état des lieux, incident, justificatif de dépense) envoyée par le serveur, connecté.
+  // Avant : directement à Cloudinary avec un préréglage public (n'importe qui pouvait y déposer
+  // des fichiers). Même réponse qu'avant pour les appelants : { secure_url }.
+  uploadPhoto: async (file: File): Promise<{ secure_url: string; url: string }> => {
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('upload_preset', 'carshare_unsigned');
-    
-    const response = await fetch(`https://api.cloudinary.com/v1_1/dzwfox4id/image/upload`, {
-      method: 'POST',
-      body: formData,
-    });
-    
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error?.message || 'Échec de l\'upload Cloudinary');
-    }
-    
-    return response.json();
+    const result = (await authenticatedFetch('/api/uploads/photo', { method: 'POST', body: formData })) as { url: string };
+    return { url: result.url, secure_url: result.url };
   },
 
   // ===== MESSAGES (BOOKINGS) =====

@@ -361,7 +361,9 @@
       "invalidMode": "Hali isiyojulikana.",
       "invalidLocale": "Lugha haitumiki.",
       "currentPasswordInvalid": "Nenosiri lako la sasa si sahihi.",
-      "passwordTooShort": "Nenosiri lazima liwe na angalau herufi 6."
+      "passwordTooShort": "Nenosiri lazima liwe na angalau herufi 6.",
+      "invalidFileType": "Faili lazima liwe picha (JPG, PNG…).",
+      "uploadFailed": "Picha haikuweza kuhifadhiwa. Jaribu tena."
     }
   },
   "dashboardOwner": {

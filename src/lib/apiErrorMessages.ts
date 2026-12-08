@@ -85,7 +85,9 @@ type ToastErrorKey =
   | 'invalidMode'
   | 'invalidLocale'
   | 'currentPasswordInvalid'
-  | 'passwordTooShort';
+  | 'passwordTooShort'
+  | 'invalidFileType'
+  | 'uploadFailed';
 
 const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_CREDENTIALS: 'invalidCredentials',
@@ -175,6 +177,9 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_LOCALE: 'invalidLocale',
   CURRENT_PASSWORD_INVALID: 'currentPasswordInvalid',
   PASSWORD_TOO_SHORT: 'passwordTooShort',
+  // Photos envoyées par le serveur
+  INVALID_FILE_TYPE: 'invalidFileType',
+  UPLOAD_FAILED: 'uploadFailed',
 };
 
 // Traduit une erreur API en clé du namespace `toast.errors`, sans dépendre

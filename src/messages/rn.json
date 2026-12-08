@@ -361,7 +361,9 @@
       "invalidMode": "Uburyo ntibuzwi.",
       "invalidLocale": "Uru rurimi ntirukoreshwa.",
       "currentPasswordInvalid": "Ijambo ry'ibanga ryawe ry'ubu si ryo.",
-      "passwordTooShort": "Ijambo ry'ibanga ritegerezwa kugira nibura indome 6."
+      "passwordTooShort": "Ijambo ry'ibanga ritegerezwa kugira nibura indome 6.",
+      "invalidFileType": "Idosiye itegerezwa kuba ifoto (JPG, PNG…).",
+      "uploadFailed": "Ifoto ntiyashoboye kubikwa. Subira ugerageze."
     }
   },
   "dashboardOwner": {

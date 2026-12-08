@@ -74,7 +74,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ maxImages, onImageUrlsCha
       newPreviews.push(preview);
 
       // Start upload immediately
-      const uploadPromise = apiClient.uploadToCloudinary(file)
+      const uploadPromise = apiClient.uploadPhoto(file)
         .then(result => {
           setImagePreviews(prev => prev.map(p =>
             p.id === id ? { ...p, url: result.secure_url, status: 'uploaded', file: undefined } : p

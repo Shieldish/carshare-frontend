@@ -93,7 +93,7 @@ const ExpenseForm: React.FC<ExpenseFormProps> = ({ expenseToEdit, onSuccess, onC
 
     setIsUploadingReceipt(true);
     try {
-      const result = await apiClient.uploadToCloudinary(receiptFile);
+      const result = await apiClient.uploadPhoto(receiptFile);
       setIsUploadingReceipt(false);
       return result.secure_url;
     } catch (err: unknown) {

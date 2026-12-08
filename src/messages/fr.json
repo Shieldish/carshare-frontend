@@ -359,7 +359,9 @@
       "invalidMode": "Mode inconnu.",
       "invalidLocale": "Langue non prise en charge.",
       "currentPasswordInvalid": "Le mot de passe actuel est incorrect.",
-      "passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères."
+      "passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères.",
+      "invalidFileType": "Le fichier doit être une image (JPG, PNG…).",
+      "uploadFailed": "La photo n'a pas pu être enregistrée. Réessayez."
     }
   },
   "dashboardOwner": {
