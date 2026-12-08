@@ -147,6 +147,17 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
               console.error('❌ Error parsing notification:', error);
             }
           });
+          // Lues sur un autre appareil (l'app, un autre onglet) : compteur et liste à jour tout de suite.
+          newClient.subscribe('/user/queue/notification-reads', (message) => {
+            try {
+              const read: { ids?: number[]; all?: boolean; unreadCount?: number } = JSON.parse(message.body);
+              const ids = new Set(read.ids ?? []);
+              setNotifications(prev => prev.map(n => (read.all || ids.has(n.id) ? { ...n, read: true } : n)));
+              if (typeof read.unreadCount === 'number') setUnreadCount(read.unreadCount);
+            } catch (error) {
+              console.error('❌ Error parsing read receipt:', error);
+            }
+          });
         },
         onStompError: (frame) => console.error('❌ STOMP error for user ID:', userId, frame),
         onWebSocketError: (error) => console.error('❌ WebSocket error for user ID:', userId, error),
