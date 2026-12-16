@@ -1,20 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import { useAuth } from '@/context/AuthContext';
 import { Loader2, ArrowLeft, Building2, Eye, EyeOff, Calendar } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
 import { useFieldErrors, serverErrorField, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { Input, Label, Button, FieldError, FormAlert } from '@/app/components/ui';
 import { useSiteConfig } from '@/lib/siteConfig';
 import { formatNumber } from '@/lib/formatNumber';
+import { EmailSentPanel } from '@/app/components/forms/EmailVerification';
 
-const FIELDS = ['companyName', 'firstName', 'lastName', 'email', 'password', 'confirmPassword', 'phoneNumber'] as const;
+const TEXT_FIELDS = ['companyName', 'firstName', 'lastName', 'email', 'password', 'confirmPassword', 'phoneNumber'] as const;
+type TextField = (typeof TEXT_FIELDS)[number];
+const FIELDS = [...TEXT_FIELDS, 'acceptTerms'] as const;
 type Field = (typeof FIELDS)[number];
+
+/** Mêmes règles que le serveur (CompanyRegisterRequest) : 8 caractères au moins (NIST), 64 au plus. */
+const MIN_PASSWORD = 8;
+const MAX_PASSWORD = 64;
 
 export default function RegisterCompanyPage() {
   const t = useTranslations('auth.registerCompany');
@@ -22,10 +27,10 @@ export default function RegisterCompanyPage() {
   const tFeature = useTranslations('toast.errors');
   const tToast = useTranslations('toast.errors');
   const tf = useTranslations('forms.errors');
-  const router = useRouter();
-  const { login } = useAuth(); // ✅ Connexion automatique après inscription
+  const tRegister = useTranslations('auth.register');
+  const locale = useLocale();
 
-  const [formData, setFormData] = useState<Record<Field, string>>({
+  const [formData, setFormData] = useState<Record<TextField, string>>({
     companyName: '',
     firstName: '',
     lastName: '',
@@ -35,6 +40,9 @@ export default function RegisterCompanyPage() {
     phoneNumber: '',
   });
 
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  // Adresse à laquelle le lien de confirmation est parti : le formulaire laisse place au message.
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } = useFieldErrors<Field>();
@@ -44,7 +52,7 @@ export default function RegisterCompanyPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
-    clearError(e.target.name as Field);
+    clearError(e.target.name as TextField);
   };
 
   // Mêmes règles que le serveur (CompanyRegisterRequest) : on signale tout d'un coup, champ par champ.
@@ -58,11 +66,13 @@ export default function RegisterCompanyPage() {
     if (isBlank(formData.email)) found.email = tf('required');
     else if (!isEmail(formData.email)) found.email = tf('email');
     if (!formData.password) found.password = tf('required');
-    else if (formData.password.length < 6) found.password = tf('minLength', { min: 6 });
+    else if (formData.password.length < MIN_PASSWORD) found.password = tf('minLength', { min: MIN_PASSWORD });
+    else if (formData.password.length > MAX_PASSWORD) found.password = tf('maxLength', { max: MAX_PASSWORD });
     if (!formData.confirmPassword) found.confirmPassword = tf('required');
     else if (formData.password !== formData.confirmPassword) found.confirmPassword = t('passwordMismatch');
     if (isBlank(formData.phoneNumber)) found.phoneNumber = tf('required');
     else if (!isPhone(formData.phoneNumber)) found.phoneNumber = tf('phone');
+    if (!acceptTerms) found.acceptTerms = tf('mustAccept');
     return found;
   };
 
@@ -85,18 +95,15 @@ export default function RegisterCompanyPage() {
         email: formData.email.trim(),
         password: formData.password,
         phoneNumber: formData.phoneNumber.trim(),
-        durationInMonths: duration // ✅ On envoie la durée au backend
+        durationInMonths: duration, // ✅ On envoie la durée au backend
+        acceptTerms,
+        locale,
       };
 
-      const response = await apiClient.post('/api/auth/register-company', dataToSend);
-
-      // ✅ CONNEXION AUTOMATIQUE : pas de passage par /login
-      if (response.token) {
-        login(response.token, response.refreshToken);
-      }
-
-      // ✅ REDIRECTION DIRECTE VERS LA CAISSE
-      router.push(`/payment?paymentId=${response.paymentId}&type=registration`);
+      // L'entreprise, le compte et les frais d'inscription sont créés au clic sur le lien reçu par
+      // e-mail. Ensuite, la connexion mène à la page de paiement des frais (réponse requiresPayment).
+      await apiClient.post('/api/auth/register-company', dataToSend);
+      setSentTo(dataToSend.email);
 
     } catch (err: unknown) {
       console.error("Erreur lors de la création de l'entreprise:", err);
@@ -126,6 +133,18 @@ export default function RegisterCompanyPage() {
 
   if (siteConfigLoaded && !siteConfig.features.companyRegistration) {
     return <p className="max-w-lg mx-auto p-6 text-center text-muted-foreground">{tFeature('featureDisabled')}</p>;
+  }
+
+  if (sentTo) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="sm:mx-auto sm:w-full sm:max-w-lg">
+          <div className="bg-card py-8 px-4 shadow-xl sm:rounded-2xl sm:px-10 border border-border">
+            <EmailSentPanel email={sentTo} onEdit={() => setSentTo(null)} />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -181,7 +200,7 @@ export default function RegisterCompanyPage() {
             <div>
               <Label htmlFor="password">{t('passwordLabel')} <span className="text-destructive">*</span></Label>
               <div className="relative">
-                <Input type={showPassword ? 'text' : 'password'} name="password" id="password" required minLength={6} className="pr-10" value={formData.password} onChange={handleChange} disabled={isLoading}
+                <Input type={showPassword ? 'text' : 'password'} name="password" id="password" required minLength={MIN_PASSWORD} maxLength={MAX_PASSWORD} className="pr-10" value={formData.password} onChange={handleChange} disabled={isLoading}
                   invalid={!!errors.password} {...fieldProps('password')} />
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
                   <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
@@ -194,7 +213,7 @@ export default function RegisterCompanyPage() {
 
             <div>
               <Label htmlFor="confirmPassword">{t('confirmPasswordLabel')} <span className="text-destructive">*</span></Label>
-              <Input type="password" name="confirmPassword" id="confirmPassword" required minLength={6} value={formData.confirmPassword} onChange={handleChange} disabled={isLoading}
+              <Input type="password" name="confirmPassword" id="confirmPassword" required minLength={MIN_PASSWORD} maxLength={MAX_PASSWORD} value={formData.confirmPassword} onChange={handleChange} disabled={isLoading}
                 invalid={!!errors.confirmPassword} {...fieldProps('confirmPassword')} />
               <FieldError fieldId="confirmPassword" message={errors.confirmPassword} />
             </div>
@@ -239,6 +258,29 @@ export default function RegisterCompanyPage() {
                   <p className="text-small font-semibold text-primary">{t('plan1YearPrice', { amount: formatNumber(siteConfig.prices.premiumYear) })}</p>
                 </button>
               </div>
+            </div>
+
+            {/* Conditions d'utilisation et confidentialité : acceptation obligatoire, enregistrée par le serveur. */}
+            <div>
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  id="acceptTerms"
+                  name="acceptTerms"
+                  checked={acceptTerms}
+                  disabled={isLoading}
+                  onChange={(e) => { setAcceptTerms(e.target.checked); clearError('acceptTerms'); }}
+                  className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-border text-primary focus:ring-primary"
+                  {...fieldProps('acceptTerms')}
+                />
+                <label htmlFor="acceptTerms" className="text-small text-foreground">
+                  {tRegister.rich('acceptTerms', {
+                    terms: (chunks) => <Link href="/terms" target="_blank" className="font-medium text-primary underline hover:text-primary/80">{chunks}</Link>,
+                    privacy: (chunks) => <Link href="/privacy" target="_blank" className="font-medium text-primary underline hover:text-primary/80">{chunks}</Link>,
+                  })}
+                </label>
+              </div>
+              <FieldError fieldId="acceptTerms" message={errors.acceptTerms} />
             </div>
 
             <FormAlert message={formError} />

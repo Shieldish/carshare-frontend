@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
-import { Loader2, ShieldAlert, ShieldCheck, UserPlus } from 'lucide-react';
+import { Loader2, Mail, ShieldAlert, ShieldCheck, UserPlus } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 import { useFieldErrors, serverErrorField, isBlank, isEmail, type FieldErrors } from '@/lib/formErrors';
@@ -14,8 +14,9 @@ import { cn } from '@/lib/cn';
 import { useAdminAccess } from '../AdminAccessContext';
 import { STAFF_ROLES, incompatiblePair, sortRoles, type StaffMember, type StaffRole } from '@/lib/staff';
 
-type Field = 'email' | 'roles' | 'reason';
-const FIELDS = ['email', 'roles', 'reason'] as const;
+type Field = 'firstName' | 'lastName' | 'email' | 'roles' | 'reason';
+const FIELDS = ['firstName', 'lastName', 'email', 'roles', 'reason'] as const;
+const EMAIL_LOCALES = ['fr', 'en', 'sw', 'rn'] as const;
 
 interface FormState {
   mode: 'add' | 'edit';
@@ -25,6 +26,8 @@ interface FormState {
 /**
  * Équipe et accès : qui a quels rôles. Un changement de rôles est une demande, appliquée seulement
  * quand une autre personne qui gère les accès l'approuve (page « À approuver »).
+ * Ajouter une personne = l'inviter : un compte dédié est préparé, et après l'approbation elle reçoit
+ * un lien pour choisir elle-même son mot de passe (personne d'autre ne le connaît).
  */
 export default function AdminTeamPage() {
   const t = useTranslations('admin.staff.team');
@@ -33,12 +36,17 @@ export default function AdminTeamPage() {
   const tf = useTranslations('forms.errors');
   const tToast = useTranslations('toast.errors');
   const { access, can, reload } = useAdminAccess();
+  const uiLocale = useLocale();
   const canManage = can('STAFF_MANAGE');
 
   const [members, setMembers] = useState<StaffMember[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [email, setEmail] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [emailLocale, setEmailLocale] = useState<string>('fr');
+  const [resending, setResending] = useState<number | null>(null);
   const [roles, setRoles] = useState<StaffRole[]>([]);
   const [reason, setReason] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -61,6 +69,9 @@ export default function AdminTeamPage() {
   const open = (mode: 'add' | 'edit', member: StaffMember | null) => {
     setForm({ mode, member });
     setEmail(member?.person.email ?? '');
+    setFirstName('');
+    setLastName('');
+    setEmailLocale((EMAIL_LOCALES as readonly string[]).includes(uiLocale) ? uiLocale : 'fr');
     setRoles(member ? sortRoles(member.roles) : []);
     setReason('');
     resetErrors();
@@ -77,6 +88,32 @@ export default function AdminTeamPage() {
     }
   };
 
+  // Lien perdu, expiré ou e-mail en panne : un nouveau lien remplace l'ancien.
+  const resendInvitation = async (member: StaffMember) => {
+    setResending(member.person.id);
+    try {
+      await apiClient.post(`/api/admin/staff/${member.person.id}/invitation/resend`, {});
+      toast.success(t('invitationResent'));
+      await load();
+    } catch (error) {
+      toast.error(apiErrorText(error, tToast, t('loadError')));
+    } finally {
+      setResending(null);
+    }
+  };
+
+  const formatDate = (value: string) =>
+    new Date(value).toLocaleString(uiLocale, { dateStyle: 'medium', timeStyle: 'short' });
+
+  const invitationBadge = (member: StaffMember) => {
+    if (!member.invitationPending) return null;
+    if (!member.invitationSentAt) return <Badge variant="destructive">{t('invitationNotSent')}</Badge>;
+    if (member.invitationExpiresAt && new Date(member.invitationExpiresAt) < new Date()) {
+      return <Badge variant="warning">{t('invitationExpired')}</Badge>;
+    }
+    return <Badge variant="neutral"><Mail className="h-3 w-3" aria-hidden="true" /> {t('invitationSent')}</Badge>;
+  };
+
   const toggleRole = (role: StaffRole) => {
     setRoles((current) => (current.includes(role) ? current.filter((r) => r !== role) : sortRoles([...current, role])));
     clearError('roles');
@@ -86,9 +123,13 @@ export default function AdminTeamPage() {
     event.preventDefault();
     resetErrors();
     const found: FieldErrors<Field> = {};
+    const adding = form?.mode === 'add';
+    if (adding && isBlank(firstName)) found.firstName = tf('required');
+    if (adding && isBlank(lastName)) found.lastName = tf('required');
     if (isBlank(email)) found.email = tf('required');
     else if (!isEmail(email)) found.email = tf('email');
-    if (incompatiblePair(roles)) found.roles = t('incompatible');
+    if (adding && roles.length === 0) found.roles = t('rolesRequired');
+    else if (incompatiblePair(roles)) found.roles = t('incompatible');
     if (reason.trim().length < 5) found.reason = isBlank(reason) ? tf('required') : tf('minLength', { min: 5 });
     if (Object.keys(found).length > 0) {
       showErrors(found);
@@ -96,8 +137,16 @@ export default function AdminTeamPage() {
     }
     setIsSending(true);
     try {
-      await apiClient.post('/api/admin/staff/requests', { email: email.trim(), roles, reason: reason.trim() });
-      toast.success(t('sent'));
+      if (adding) {
+        await apiClient.post('/api/admin/staff/invitations', {
+          email: email.trim(), firstName: firstName.trim(), lastName: lastName.trim(), locale: emailLocale,
+          roles, reason: reason.trim(),
+        });
+        toast.success(t('invitationRequested'));
+      } else {
+        await apiClient.post('/api/admin/staff/requests', { email: email.trim(), roles, reason: reason.trim() });
+        toast.success(t('sent'));
+      }
       setForm(null);
       await load();
       reload();
@@ -105,6 +154,8 @@ export default function AdminTeamPage() {
       const field = serverErrorField(error, FIELDS, {
         STAFF_USER_NOT_FOUND: 'email', STAFF_ACCOUNT_MUST_BE_DEDICATED: 'email', INCOMPATIBLE_ROLES: 'roles',
         STAFF_NO_CHANGE: 'roles', LAST_ACCESS_MANAGER: 'roles', STAFF_REASON_REQUIRED: 'reason',
+        STAFF_EMAIL_INVALID: 'email', STAFF_INVITATION_ALREADY_SENT: 'email', STAFF_REQUEST_ALREADY_PENDING: 'email',
+        STAFF_ROLES_REQUIRED: 'roles', FIRST_NAME_REQUIRED: 'firstName', LAST_NAME_REQUIRED: 'lastName',
       });
       const message = apiErrorText(error, tToast, t('loadError'));
       if (field) showErrors({ [field]: message });
@@ -165,13 +216,26 @@ export default function AdminTeamPage() {
                   <Badge variant="destructive"><ShieldAlert className="h-3 w-3" aria-hidden="true" /> {t('conflict')}</Badge>
                 )}
                 {member.pendingRequest && <Badge variant="warning">{t('pending')}</Badge>}
+                {invitationBadge(member)}
               </div>
+              {member.invitationPending && (
+                <p className="text-xs text-muted-foreground">
+                  {member.invitationSentAt && member.invitationExpiresAt && new Date(member.invitationExpiresAt) >= new Date()
+                    ? t('invitationValidUntil', { date: formatDate(member.invitationExpiresAt) })
+                    : t('invitationResendHint')}
+                </p>
+              )}
               {canManage && (
                 <div className="flex flex-wrap gap-2">
                   {!member.pendingRequest && (
                     <Button size="sm" variant="outline" onClick={() => open('edit', member)}>{t('editRoles')}</Button>
                   )}
-                  {!isMe && (
+                  {member.invitationPending && (
+                    <Button size="sm" variant="outline" onClick={() => resendInvitation(member)} disabled={resending === member.person.id}>
+                      {resending === member.person.id && <Loader2 className="h-4 w-4 animate-spin" />} {t('resendInvitation')}
+                    </Button>
+                  )}
+                  {!isMe && !member.invitationPending && (
                     <Button size="sm" variant="ghost" onClick={() => resetMfa(member)}>{t('resetMfa')}</Button>
                   )}
                 </div>
@@ -190,6 +254,37 @@ export default function AdminTeamPage() {
         <form ref={formRef} onSubmit={submit} noValidate>
           <DialogBody className="space-y-5">
             {form?.mode === 'add' && (
+              <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">{t('inviteIntro')}</p>
+            )}
+            {form?.mode === 'add' && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="staff-first-name">{t('firstName')}</Label>
+                  <Input
+                    id="staff-first-name"
+                    value={firstName}
+                    autoComplete="off"
+                    onChange={(e) => { setFirstName(e.target.value); clearError('firstName'); }}
+                    invalid={!!errors.firstName}
+                    {...fieldProps('firstName', 'staff-first-name')}
+                  />
+                  <FieldError fieldId="staff-first-name" message={errors.firstName} />
+                </div>
+                <div>
+                  <Label htmlFor="staff-last-name">{t('lastName')}</Label>
+                  <Input
+                    id="staff-last-name"
+                    value={lastName}
+                    autoComplete="off"
+                    onChange={(e) => { setLastName(e.target.value); clearError('lastName'); }}
+                    invalid={!!errors.lastName}
+                    {...fieldProps('lastName', 'staff-last-name')}
+                  />
+                  <FieldError fieldId="staff-last-name" message={errors.lastName} />
+                </div>
+              </div>
+            )}
+            {form?.mode === 'add' && (
               <div>
                 <Label htmlFor="staff-email">{t('email')}</Label>
                 <Input
@@ -202,6 +297,21 @@ export default function AdminTeamPage() {
                 />
                 <p className="mt-1 text-xs text-muted-foreground">{t('emailHint')}</p>
                 <FieldError fieldId="staff-email" message={errors.email} />
+              </div>
+            )}
+            {form?.mode === 'add' && (
+              <div>
+                <Label htmlFor="staff-locale">{t('emailLanguage')}</Label>
+                <select
+                  id="staff-locale"
+                  value={emailLocale}
+                  onChange={(e) => setEmailLocale(e.target.value)}
+                  className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+                >
+                  {EMAIL_LOCALES.map((code) => (
+                    <option key={code} value={code}>{t(`languages.${code}`)}</option>
+                  ))}
+                </select>
               </div>
             )}
 
@@ -235,7 +345,7 @@ export default function AdminTeamPage() {
                   </label>
                 ))}
               </div>
-              {roles.length === 0 && <p className="mt-2 text-xs text-muted-foreground">{t('noRoleHint')}</p>}
+              {roles.length === 0 && form?.mode === 'edit' && <p className="mt-2 text-xs text-muted-foreground">{t('noRoleHint')}</p>}
               <FieldError fieldId="staff-roles" message={errors.roles} />
             </fieldset>
 
@@ -258,7 +368,7 @@ export default function AdminTeamPage() {
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setForm(null)} disabled={isSending}>{t('cancel')}</Button>
             <Button type="submit" disabled={isSending}>
-              {isSending && <Loader2 className="h-4 w-4 animate-spin" />} {t('submit')}
+              {isSending && <Loader2 className="h-4 w-4 animate-spin" />} {form?.mode === 'add' ? t('submitInvite') : t('submit')}
             </Button>
           </DialogFooter>
         </form>

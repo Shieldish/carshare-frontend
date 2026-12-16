@@ -38,6 +38,8 @@ type ToastErrorKey =
   | 'statusChangeNotAllowed'
   | 'vehicleNotRentable'
   | 'ownVehicle'
+  | 'identityVerificationRequired'
+  | 'ownerNotVerified'
   | 'payoutMethodRequired'
   | 'payoutHolderRequired'
   | 'payoutAccountInvalid'
@@ -87,7 +89,18 @@ type ToastErrorKey =
   | 'currentPasswordInvalid'
   | 'passwordTooShort'
   | 'invalidFileType'
-  | 'uploadFailed';
+  | 'uploadFailed'
+  | 'staffInvitationAlreadySent'
+  | 'staffInvitationNotPending'
+  | 'staffRolesRequired'
+  | 'staffEmailInvalid'
+  | 'staffInvitationInvalid'
+  | 'staffInvitationExpired'
+  | 'emailNotSent'
+  | 'emailNotVerified'
+  | 'emailVerificationInvalid'
+  | 'emailVerificationExpired'
+  | 'serviceUnavailable';
 
 const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   INVALID_CREDENTIALS: 'invalidCredentials',
@@ -124,6 +137,9 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   STATUS_CHANGE_NOT_ALLOWED: 'statusChangeNotAllowed',
   VEHICLE_NOT_RENTABLE: 'vehicleNotRentable',
   OWN_VEHICLE: 'ownVehicle',
+  // Vérification d'identité : pièce + permis pour réserver, pièce + selfie pour mettre en ligne.
+  IDENTITY_VERIFICATION_REQUIRED: 'identityVerificationRequired',
+  OWNER_NOT_VERIFIED: 'ownerNotVerified',
   PAYOUT_METHOD_REQUIRED: 'payoutMethodRequired',
   PAYOUT_HOLDER_REQUIRED: 'payoutHolderRequired',
   PAYOUT_ACCOUNT_INVALID: 'payoutAccountInvalid',
@@ -180,6 +196,18 @@ const CODE_TO_KEY: Record<string, ToastErrorKey> = {
   // Photos envoyées par le serveur
   INVALID_FILE_TYPE: 'invalidFileType',
   UPLOAD_FAILED: 'uploadFailed',
+  // Invitations de l'équipe
+  STAFF_INVITATION_ALREADY_SENT: 'staffInvitationAlreadySent',
+  STAFF_INVITATION_NOT_PENDING: 'staffInvitationNotPending',
+  STAFF_ROLES_REQUIRED: 'staffRolesRequired',
+  STAFF_EMAIL_INVALID: 'staffEmailInvalid',
+  STAFF_INVITATION_INVALID: 'staffInvitationInvalid',
+  STAFF_INVITATION_EXPIRED: 'staffInvitationExpired',
+  EMAIL_NOT_SENT: 'emailNotSent',
+  EMAIL_NOT_VERIFIED: 'emailNotVerified',
+  EMAIL_VERIFICATION_INVALID: 'emailVerificationInvalid',
+  EMAIL_VERIFICATION_EXPIRED: 'emailVerificationExpired',
+  TOO_MANY_ATTEMPTS: 'tooManyRequests',
 };
 
 // Traduit une erreur API en clé du namespace `toast.errors`, sans dépendre
@@ -190,6 +218,7 @@ export function getApiErrorMessageKey(error: unknown): ToastErrorKey {
       return CODE_TO_KEY[error.code];
     }
     if (error.status === 401) return 'invalidCredentials';
+    if (error.technical) return technicalKey(error.status);
   }
   if (error instanceof TypeError) return 'network';
   return 'generic';
@@ -202,7 +231,18 @@ export function apiErrorText(error: unknown, tToast: (key: ToastErrorKey) => str
   if (error instanceof ApiError && error.code && CODE_TO_KEY[error.code]) {
     return tToast(CODE_TO_KEY[error.code]);
   }
+  if (error instanceof ApiError && error.technical) {
+    const key = technicalKey(error.status);
+    return key === 'generic' ? fallback : tToast(key);
+  }
   if (error instanceof TypeError) return tToast('network');
   if (error instanceof Error && error.message) return error.message;
   return fallback;
+}
+
+// Erreur sans code métier (réponse par défaut du serveur) : message selon le statut HTTP.
+function technicalKey(status: number): ToastErrorKey {
+  if (status === 404 || status === 405 || status === 501 || status === 503) return 'serviceUnavailable';
+  if (status === 429) return 'tooManyRequests';
+  return 'generic';
 }

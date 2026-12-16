@@ -195,8 +195,8 @@
     },
     "login": {
       "title": "Ingia",
-      "registrationSuccessTitle": "Usajili umefanikiwa!",
-      "registrationSuccessMessage": "Sasa unaweza kuingia kwenye akaunti yako mpya.",
+      "registrationSuccessTitle": "Anwani imethibitishwa!",
+      "registrationSuccessMessage": "Akaunti yako iko tayari: ingia kwa anwani yako ya barua pepe na nenosiri lako.",
       "loginRequiredTitle": "Unahitaji kuingia",
       "loginRequiredMessage": "Ingia ili kufikia ukurasa unaotaka.",
       "noAccount": "Huna akaunti?",
@@ -206,7 +206,9 @@
       "forgotPasswordLink": "Umesahau nenosiri lako?",
       "submitting": "Inaingia...",
       "submitButton": "Ingia",
-      "loadingFallback": "Inapakia..."
+      "loadingFallback": "Inapakia...",
+      "emailNotVerifiedTitle": "Thibitisha kwanza anwani yako ya barua pepe",
+      "emailNotVerifiedText": "Bofya kiungo tulichotuma kwa {email}. Hujapokea? Angalia kwenye spam, au tuma kiungo upya."
     },
     "register": {
       "title": "Fungua akaunti yako",
@@ -226,7 +228,8 @@
       "submitting": "Inaunda akaunti...",
       "submitButton": "Unda akaunti yangu",
       "loadingFallback": "Inapakia...",
-      "passwordMismatch": "Manenosiri hayafanani."
+      "passwordMismatch": "Manenosiri hayafanani.",
+      "acceptTerms": "Ninakubali <terms>masharti ya matumizi</terms> na <privacy>sera ya faragha</privacy>."
     },
     "registerCompany": {
       "title": "Akaunti ya Kibiashara",
@@ -273,6 +276,17 @@
       "passwordMismatch": "Manenosiri hayafanani.",
       "missingToken": "Kiungo cha kubadilisha nenosiri si sahihi au hakipo.",
       "loadingFallback": "Inapakia..."
+    },
+    "emailSent": {
+      "title": "Angalia barua pepe yako",
+      "text": "Tumetuma kiungo cha uthibitisho kwa <strong>{email}</strong>. Kibofye ili kufungua akaunti yako.",
+      "validity": "Kiungo ni halali kwa saa 24. Usipothibitisha, usajili wako utafutwa.",
+      "spamHint": "Hujapokea chochote? Angalia kwenye barua taka (spam), au tuma kiungo upya.",
+      "resend": "Tuma kiungo upya",
+      "resendIn": "Tuma kiungo upya ({seconds} s)",
+      "resent": "Ikiwa kuna usajili unaosubiri uthibitisho kwa anwani hii, kiungo kipya kimetumwa sasa hivi.",
+      "editEmail": "Badilisha anwani",
+      "goToLogin": "Nenda kuingia"
     }
   },
   "toast": {
@@ -313,6 +327,8 @@
       "statusChangeNotAllowed": "Mabadiliko haya ya hali hayaruhusiwi.",
       "vehicleNotRentable": "Gari hili haliwezi kukodishwa kwa sasa.",
       "ownVehicle": "Huwezi kukodisha gari lako mwenyewe.",
+      "identityVerificationRequired": "Kabla ya kuhifadhi, thibitisha kitambulisho chako, leseni yako ya udereva na selfie yako kupitia wasifu wako.",
+      "ownerNotVerified": "Utambulisho wa mmiliki (kitambulisho na selfie) lazima uthibitishwe kwanza: gari linabaki likisubiri.",
       "payoutMethodRequired": "Chagua Lumicash, EcoCash au akaunti ya benki.",
       "payoutHolderRequired": "Weka jina la mwenye akaunti.",
       "payoutAccountInvalid": "Namba ya akaunti ya benki si sahihi.",
@@ -337,7 +353,7 @@
       "soloApprovalTooEarly": "Wewe peke yako unasimamia ruhusa: uthibitisho unawezekana tu baada ya saa 24.",
       "incompatibleRoles": "Majukumu haya hayawezi kupewa mtu mmoja (Ruhusa na Fedha).",
       "lastAccessManager": "Lazima kila mara abaki angalau mtu mmoja anayesimamia ruhusa.",
-      "staffAccountMustBeDedicated": "Akaunti hii inakodisha magari: tumia akaunti maalum ya timu.",
+      "staffAccountMustBeDedicated": "Anwani hii tayari ina akaunti ya BudaxDrive: tumia anwani maalum ya timu.",
       "staffRequestAlreadyPending": "Tayari kuna ombi linalosubiri uamuzi kwa mtu huyu.",
       "staffNoChange": "Haya tayari ndiyo majukumu ya mtu huyu.",
       "staffReasonRequired": "Eleza kwa maneno machache kwa nini badiliko hili linahitajika.",
@@ -361,9 +377,20 @@
       "invalidMode": "Hali isiyojulikana.",
       "invalidLocale": "Lugha haitumiki.",
       "currentPasswordInvalid": "Nenosiri lako la sasa si sahihi.",
-      "passwordTooShort": "Nenosiri lazima liwe na angalau herufi 6.",
+      "passwordTooShort": "Nenosiri lazima liwe na angalau herufi 8.",
       "invalidFileType": "Faili lazima liwe picha (JPG, PNG…).",
-      "uploadFailed": "Picha haikuweza kuhifadhiwa. Jaribu tena."
+      "uploadFailed": "Picha haikuweza kuhifadhiwa. Jaribu tena.",
+      "staffInvitationAlreadySent": "Mtu huyu tayari amealikwa: tuma mwaliko tena kutoka kwenye kadi yake.",
+      "staffInvitationNotPending": "Mtu huyu tayari amewezesha akaunti yake.",
+      "staffRolesRequired": "Chagua angalau jukumu moja.",
+      "staffEmailInvalid": "Anwani ya barua pepe si sahihi.",
+      "staffInvitationInvalid": "Kiungo hiki cha mwaliko si halali au tayari kimetumika.",
+      "staffInvitationExpired": "Kiungo hiki cha mwaliko kimeisha muda.",
+      "emailNotSent": "Barua pepe haikuweza kutumwa. Jaribu tena baada ya dakika chache.",
+      "emailNotVerified": "Thibitisha kwanza anwani yako ya barua pepe: bofya kiungo tulichokutumia.",
+      "emailVerificationInvalid": "Kiungo hiki cha uthibitisho si halali au kimeshatumika.",
+      "emailVerificationExpired": "Kiungo hiki cha uthibitisho kimeisha muda. Jisajili upya.",
+      "serviceUnavailable": "Huduma hii haipatikani kwa sasa. Jaribu tena baadaye."
     }
   },
   "dashboardOwner": {
@@ -519,15 +546,20 @@
     "loadingProfile": "Inapakia wasifu...",
     "verification": {
       "statusTitle": "Hali ya Uthibitisho",
-      "fullyVerified": "✓ Akaunti imethibitishwa kikamilifu",
-      "partiallyVerified": "⚠ Uthibitisho wa sehemu",
-      "notVerified": "✗ Akaunti haijathibitishwa",
+      "requiredForBook": "Uthibitisho unahitajika ili kuhifadhi",
+      "requiredForPublish": "Uthibitisho unahitajika ili kuchapisha magari yako",
+      "verifiedForBook": "Utambulisho umethibitishwa — unaweza kuhifadhi magari.",
+      "verifiedForPublish": "Utambulisho umethibitishwa: magari yako yanaweza kuchapishwa.",
+      "sectionHint": "Tuma kila hati: timu ya BudaxDrive inazikagua na kukujulisha.",
+      "teamMessage": "Ujumbe kutoka timu ya BudaxDrive: {notes}",
+      "inProgress": "Timu inakagua hati zako: utaarifiwa mara itakapokamilika.",
       "identityLabel": "Kitambulisho / Pasipoti",
       "licenseLabel": "Leseni ya udereva",
       "selfieLabel": "Selfie ya uthibitisho",
       "statusVerified": "Imethibitishwa",
-      "statusPendingReview": "Inasubiri ukaguzi",
+      "statusPendingReview": "Imetumwa, inasubiri ukaguzi",
       "statusNotSent": "Haijatumwa",
+      "statusToResend": "Inahitaji kutumwa tena",
       "uploading": "Inapakia...",
       "uploadIdentity": "Ongeza kitambulisho changu",
       "replaceIdentity": "Badilisha kitambulisho",
@@ -537,7 +569,6 @@
       "selfieHintText": "Piga picha wazi ya uso wako ukiwa umeshika kitambulisho chako (kitambulisho au leseni) karibu nawe. Maandishi kwenye hati lazima yasomeke.",
       "takePhoto": "Piga picha",
       "uploadFile": "Pakia faili",
-      "sending": "Inatuma...",
       "secureTransfer": "Uhamishaji salama na uliolindwa",
       "consentLabel": "Nakubali kwamba hati hii itatumiwa na BudaxDrive kuthibitisha utambulisho wangu, kwa mujibu wa sera ya faragha.",
       "whyVerifyTitle": "Kwa nini kuthibitisha utambulisho wangu?",
@@ -736,6 +767,8 @@
       "locationUnavailable": "Mahali hapapatikani",
       "visible": "Linaonekana",
       "hidden": "Limefichwa",
+      "awaitingIdentity": "Bado halionekani",
+      "awaitingIdentityHint": "Utambulisho wako lazima uthibitishwe kwanza",
       "pendingApprovalLabel": "Inasubiri idhini",
       "rejectedLabel": "Hati zimekataliwa",
       "toggleErrorNotApproved": "Gari lazima liidhinishwe kabla ya kuonekana.",
@@ -892,9 +925,6 @@
       "pricingTitle": "Bei",
       "priceDayLabel": "Bei kwa siku",
       "priceWeekLabel": "Bei kwa wiki",
-      "licenseRequiredTitle": "Leseni ya udereva inahitajika",
-      "licenseRequiredText": "Kwa sababu za usalama, lazima utoe nakala ya leseni yako ya udereva kabla ya kukodi gari.",
-      "verifyLicenseButton": "Thibitisha leseni yangu sasa",
       "bookButton": "Hifadhi gari hili",
       "unavailableButton": "Halipatikani",
       "seeOtherVehicles": "Angalia magari mengine",
@@ -930,7 +960,17 @@
       "contactOwner": "Wasiliana na mmiliki",
       "contactOwnerError": "Haiwezekani kufungua mazungumzo. Jaribu tena.",
       "instantBook": "Uhifadhi wa papo hapo: unathibitishwa mara unapolipa.",
-      "requestToBook": "Kwa ombi: mmiliki anajibu ndani ya saa 24 baada ya malipo yako, la sivyo utarejeshewa pesa yote."
+      "requestToBook": "Kwa ombi: mmiliki anajibu ndani ya saa 24 baada ya malipo yako, la sivyo utarejeshewa pesa yote.",
+      "gallery": {
+        "expand": "Panua",
+        "open": "Panua picha {current} kati ya {total}",
+        "dialogLabel": "Picha: {title}",
+        "position": "Picha {current} kati ya {total}",
+        "imageAlt": "{title}, picha {current} kati ya {total}",
+        "close": "Funga",
+        "zoomIn": "Kuza picha",
+        "zoomOut": "Punguza picha"
+      }
     },
     "reviews": {
       "title": "Maoni ya wateja",
@@ -1928,7 +1968,11 @@
         "boostErrorMessagePrefix": "Imeshindikana kuwasha uboreshaji: ",
         "unknownServerError": "Hitilafu isiyojulikana ya seva",
         "close": "Sawa, funga"
-      }
+      },
+      "ownerNotVerifiedBadge": "Utambulisho wa mmiliki haujathibitishwa",
+      "ownerNotVerifiedHint": "Thibitisha kwanza kitambulisho na selfie ya mmiliki.",
+      "ownerOfflineBadge": "Halionekani: utambulisho wa mmiliki haujathibitishwa",
+      "ownerNotVerifiedLink": "Fungua faili lake"
     },
     "verificationModal": {
       "title": "Uthibitisho wa KYC: {name}",
@@ -1975,9 +2019,9 @@
         "editRoles": "Badilisha majukumu",
         "addMember": "Ongeza mtu",
         "formTitleEdit": "Badilisha majukumu ya {name}",
-        "formTitleAdd": "Ongeza mtu kwenye timu",
-        "email": "Barua pepe ya akaunti",
-        "emailHint": "Tumia akaunti maalum ya timu, si akaunti inayokodisha magari.",
+        "formTitleAdd": "Alika mtu kwenye timu",
+        "email": "Anwani ya barua pepe ya kazi",
+        "emailHint": "Anwani maalum ya timu, kamwe si ya akaunti ya mteja.",
         "rolesLabel": "Majukumu",
         "noRoleHint": "Bila jukumu lolote, mtu hupoteza ufikiaji wa usimamizi.",
         "reason": "Sababu",
@@ -1990,7 +2034,27 @@
         "loadError": "Imeshindwa kupakia timu.",
         "resetMfa": "Weka upya uthibitishaji wa hatua mbili",
         "resetMfaConfirm": "{name} atalazimika kuwasha tena uthibitishaji (simu imepotea). Endelea?",
-        "resetMfaDone": "Uthibitishaji umewekwa upya."
+        "resetMfaDone": "Uthibitishaji umewekwa upya.",
+        "firstName": "Jina la kwanza",
+        "lastName": "Jina la ukoo",
+        "emailLanguage": "Lugha ya barua pepe ya mwaliko",
+        "languages": {
+          "fr": "Français",
+          "en": "English",
+          "sw": "Kiswahili",
+          "rn": "Ikirundi"
+        },
+        "inviteIntro": "Mtu huyo atapokea barua pepe ya kuchagua nenosiri lake mwenyewe mara tu mtu wa pili anayesimamia ruhusa atakapoidhinisha ombi. Hakuna mwingine atakayejua nenosiri lake.",
+        "submitInvite": "Tuma ombi la mwaliko",
+        "invitationRequested": "Ombi limetumwa. Mwaliko utatumwa mara litakapoidhinishwa.",
+        "rolesRequired": "Chagua angalau jukumu moja.",
+        "invitationSent": "Mwaliko umetumwa",
+        "invitationNotSent": "Mwaliko haujatumwa",
+        "invitationExpired": "Mwaliko umeisha muda",
+        "invitationValidUntil": "Akaunti bado haijawezeshwa. Kiungo ni halali hadi {date}.",
+        "invitationResendHint": "Akaunti bado haijawezeshwa. Tuma mwaliko tena: kiungo kipya kitachukua nafasi ya cha zamani.",
+        "resendInvitation": "Tuma mwaliko tena",
+        "invitationResent": "Mwaliko mpya umetumwa. Kiungo cha zamani hakifanyi kazi tena."
       },
       "approvals": {
         "title": "Za kuidhinisha",
@@ -2020,7 +2084,8 @@
         },
         "decidedBy": "{status} na {name}, tarehe {date}",
         "alone": "limeidhinishwa peke yake, hakuna mtu wa pili",
-        "loadError": "Imeshindwa kupakia maombi."
+        "loadError": "Imeshindwa kupakia maombi.",
+        "invitation": "Mtu mpya (mwaliko)"
       },
       "audit": {
         "title": "Kumbukumbu ya vitendo",
@@ -3108,7 +3173,7 @@
     "steps": {
       "identity": {
         "title": "Thibitisha utambulisho wako",
-        "text": "Kitambulisho, leseni ya udereva na picha yako: wakodishaji wanakodi kwa kuaminiana."
+        "text": "Kitambulisho na selfie, vinavyothibitishwa na timu kabla ya kuchapisha: wapangaji wanakodi kwa kuaminiana."
       },
       "vehicle": {
         "title": "Weka gari lako",
@@ -3177,6 +3242,62 @@
       "SAFETY": "Tatizo la usalama",
       "SPAM": "Barua taka",
       "OTHER": "Nyingine"
+    }
+  },
+  "staffInvitation": {
+    "title": "Wezesha akaunti yako ya timu",
+    "subtitle": "Chagua nenosiri lako. Ni wewe tu utakayelijua.",
+    "email": "Anwani ya barua pepe",
+    "firstName": "Jina la kwanza",
+    "lastName": "Jina la ukoo",
+    "password": "Nenosiri",
+    "confirmPassword": "Thibitisha nenosiri",
+    "passwordHint": "Angalau herufi {min}. Sentensi rahisi kukumbuka inafaa sana, kwa mfano maneno matatu na namba.",
+    "passwordMismatch": "Manenosiri hayalingani.",
+    "passwordTooLong": "Herufi {max} kwa zaidi.",
+    "passwordContainsEmail": "Nenosiri lisiwe na anwani yako ya barua pepe.",
+    "submit": "Wezesha akaunti yangu",
+    "genericError": "Hitilafu imetokea. Jaribu tena.",
+    "expiredTitle": "Kiungo kimeisha muda",
+    "expiredText": "Kiungo hiki cha mwaliko si halali tena. Muombe mtu anayesimamia ruhusa akutumie mwaliko mpya.",
+    "invalidTitle": "Kiungo si halali",
+    "invalidText": "Kiungo hiki cha mwaliko si halali au tayari kimetumika. Ikiwa akaunti yako tayari imewezeshwa, ingia.",
+    "backToLogin": "Nenda kuingia",
+    "doneTitle": "Akaunti imewezeshwa",
+    "doneStep1": "Sakinisha kwenye simu yako programu ya uthibitishaji, kwa mfano Google Authenticator au Microsoft Authenticator.",
+    "doneStep2": "Ingia kwa {email} na nenosiri ulilochagua sasa hivi.",
+    "doneStep3": "Changanua msimbo wa QR unaoonyeshwa kwa programu, kisha hifadhi misimbo yako 8 ya dharura mahali salama (kwenye karatasi, si kwenye simu).",
+    "otherAccountOpen": "Akaunti nyingine ({email}) iko wazi kwenye kivinjari hiki. Itafungwa kabla hujaingia.",
+    "goToLogin": "Ingia"
+  },
+  "verifyEmail": {
+    "title": "Thibitisha anwani yako ya barua pepe",
+    "subtitle": "Bofya kitufe hapa chini kukamilisha usajili wako.",
+    "confirm": "Thibitisha anwani yangu",
+    "doneTitle": "Anwani imethibitishwa",
+    "donePerson": "Akaunti yako imefunguliwa. Ingia kwa anwani yako ya barua pepe na nenosiri lako.",
+    "doneCompany": "Akaunti ya kampuni yako imefunguliwa. Ingia: utaweza kulipa ada ya usajili.",
+    "doneExisting": "Asante! Unaweza kuingia tena kwenye akaunti yako.",
+    "otherAccountOpen": "Akaunti {email} imefunguliwa kwenye kivinjari hiki: itafungwa ili uweze kuingia.",
+    "goToLogin": "Ingia",
+    "expiredTitle": "Kiungo hiki kimeisha muda",
+    "expiredText": "Usajili usiothibitishwa hufutwa baada ya saa 24: jisajili upya. Ikiwa tayari ulikuwa na akaunti, ingia: utatumiwa kiungo kipya.",
+    "invalidTitle": "Kiungo hiki si halali",
+    "invalidText": "Huenda kimeshatumika: ikiwa ndivyo, akaunti yako ipo, ingia. Vinginevyo, tumia kiungo kilicho kwenye barua pepe ya mwisho uliyopokea.",
+    "existsTitle": "Akaunti hii tayari ipo",
+    "existsText": "Akaunti tayari inatumia anwani hii ya barua pepe. Ingia, au tumia « Umesahau nenosiri lako? ».",
+    "registerAgain": "Jisajili upya",
+    "backToLogin": "Nenda kuingia"
+  },
+  "identityVerification": {
+    "cta": "Thibitisha utambulisho wangu",
+    "book": {
+      "title": "Thibitisha utambulisho wako ili kuhifadhi",
+      "text": "Wewe ndiye utakayeendesha: timu ya BudaxDrive hukagua kitambulisho chako, leseni yako ya udereva na selfie yako kabla ya kuhifadhi kwa mara ya kwanza. Vitume kupitia wasifu wako."
+    },
+    "publish": {
+      "title": "Magari yako yatachapishwa baada ya utambulisho wako kuthibitishwa",
+      "text": "Unaweza kuandaa matangazo yako sasa hivi. Wapangaji watayaona tu baada ya timu ya BudaxDrive kuthibitisha kitambulisho chako na selfie yako."
     }
   }
 }

@@ -7,6 +7,8 @@ import { useAdminAccess } from '../AdminAccessContext';
 import { useOnChange } from '@/hooks/useOnChange';
 import { useTranslations, useLocale } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
+import { apiErrorText } from '@/lib/apiErrorMessages';
+import Link from 'next/link';
 import { CheckCircle, XCircle, FileText, Car, ShieldAlert, ExternalLink, Loader2, Ban, PlayCircle, CheckCircle2, Flame, Images, ImageOff } from 'lucide-react';
 import type { VehicleImage } from '@/types/vehicle';
 import AdminPagination from '../components/AdminPagination';
@@ -16,10 +18,31 @@ import { Badge, Button, ConfirmDialog, Dialog, DialogBody } from '@/app/componen
 const ITEMS_PER_PAGE = 9;
 
 interface Owner {
+  id?: number;
   firstName: string;
   lastName: string;
   email: string;
   phoneNumber?: string;
+  // Identité vérifiée (pièce + selfie, règle du serveur) : sans elle, la voiture ne peut pas être
+  // approuvée, et une voiture déjà approuvée n'est pas visible des locataires.
+  canPublishVehicles?: boolean;
+}
+
+/** Propriétaire à faire vérifier d'abord : badge + lien vers son dossier dans « Utilisateurs ». */
+function OwnerVerificationWarning({ owner, label, linkLabel }: { owner: Owner; label: string; linkLabel: string }) {
+  if (owner.canPublishVehicles !== false) return null;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <Badge variant="warning">
+        <ShieldAlert className="w-3 h-3" /> {label}
+      </Badge>
+      {owner.id != null && (
+        <Link href={`/admin/users?highlight=${owner.id}`} className="text-xs font-semibold text-primary underline underline-offset-2">
+          {linkLabel}
+        </Link>
+      )}
+    </div>
+  );
 }
 
 interface AdminVehicle {
@@ -151,6 +174,7 @@ function VehicleComplianceSection({ vehicle }: { vehicle: AdminVehicle }) {
 
 export default function AdminVehiclesPage() {
   const t = useTranslations('admin.vehicles');
+  const tToast = useTranslations('toast.errors');
   const { can } = useAdminAccess();
   const [vehicles, setVehicles] = useState<AdminVehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -221,7 +245,8 @@ export default function AdminVehiclesPage() {
       });
     } catch (err: unknown) {
       console.error('Erreur de mise à jour:', err);
-      const serverMessage = err instanceof Error ? err.message : t('alertDialog.unknownServerError');
+      // Code connu (ex. OWNER_NOT_VERIFIED) : message traduit ; sinon le texte du serveur.
+      const serverMessage = apiErrorText(err, tToast, t('alertDialog.unknownServerError'));
 
       setAlertDialog({
         isOpen: true,
@@ -344,6 +369,7 @@ export default function AdminVehiclesPage() {
                       {cityPrefix(vehicle)}{vehicle.owner.firstName} {vehicle.owner.lastName}
                     </p>
                     <p className="text-xs text-muted-foreground">{vehicle.owner.email} | {vehicle.owner.phoneNumber || t('noOwnerPhone')}</p>
+                    <OwnerVerificationWarning owner={vehicle.owner} label={t('ownerNotVerifiedBadge')} linkLabel={t('ownerNotVerifiedLink')} />
                   </div>
 
                   <div className="flex-grow mb-6">
@@ -353,7 +379,8 @@ export default function AdminVehiclesPage() {
                   {can('VEHICLES_MODERATE') && <div className="flex flex-wrap gap-3 pt-4 border-t border-border">
                     <Button
                       onClick={() => handleUpdateStatusClick(vehicle.id, 'APPROVED')}
-                      disabled={actionLoading === vehicle.id || !vehicle.registrationDocumentUrl || !vehicle.insuranceDocumentUrl || !vehicle.technicalControlDocumentUrl}
+                      disabled={actionLoading === vehicle.id || !vehicle.registrationDocumentUrl || !vehicle.insuranceDocumentUrl || !vehicle.technicalControlDocumentUrl || vehicle.owner.canPublishVehicles === false}
+                      title={vehicle.owner.canPublishVehicles === false ? t('ownerNotVerifiedHint') : undefined}
                       className="flex-1 !bg-green-600 hover:!bg-green-700"
                     >
                       {actionLoading === vehicle.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />} {t('approve')}
@@ -402,6 +429,7 @@ export default function AdminVehiclesPage() {
                       <span className="block text-muted-foreground/70">{vehicle.commune?.name || vehicle.province?.name}</span>
                     )}
                     {t('ownerLabel', { name: `${vehicle.owner.firstName} ${vehicle.owner.lastName}` })}
+                    <OwnerVerificationWarning owner={vehicle.owner} label={t('ownerOfflineBadge')} linkLabel={t('ownerNotVerifiedLink')} />
                   </div>
                   <div className="mb-4">
                     <VehicleComplianceSection vehicle={vehicle} />

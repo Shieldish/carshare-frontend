@@ -15,6 +15,8 @@ import { formatNumber } from '@/lib/formatNumber';
 import BookingQuoteSummary from '@/app/components/payment/BookingQuoteSummary';
 import { declareMobileMoney, getBookingQuote, paymentErrorField, type BookingQuote, type DeclaredProvider, type PaymentErrorField } from '@/lib/payments';
 import { VEHICLE_PLACEHOLDER } from '@/lib/vehicleImage';
+import { useAuth } from '@/context/AuthContext';
+import IdentityVerificationNotice from '@/app/components/IdentityVerificationNotice';
 
 // ============================================================================
 // TYPES
@@ -66,6 +68,10 @@ function BookingCreateContent() {
     clearError: clearDateError, resetErrors: resetDateErrors } = useFieldErrors<'startDate' | 'endDate'>();
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Pièce d'identité, permis et selfie vérifiés par l'équipe avant toute réservation (règle du serveur,
+  // 403 IDENTITY_VERIFICATION_REQUIRED) : on le dit avant que le client remplisse ses dates.
+  const { user } = useAuth();
+  const mustVerifyIdentity = user?.canBookVehicles === false;
 
   const vehicleId = searchParams.get('vehicleId');
   const urlStartDate = searchParams.get('startDate');
@@ -531,11 +537,13 @@ function BookingCreateContent() {
               )}
             </div>
 
+            {mustVerifyIdentity && <IdentityVerificationNotice purpose="book" className="mb-4" />}
+
             <FormAlert message={bookingError} className="mb-4" />
 
             <Button
               onClick={handleSubmitBooking}
-              disabled={isSubmitting || isCheckingAvailability}
+              disabled={isSubmitting || isCheckingAvailability || mustVerifyIdentity}
               size="lg"
               className="w-full"
             >

@@ -195,8 +195,8 @@
     },
     "login": {
       "title": "Injira",
-      "registrationSuccessTitle": "Iyandikisha ryagenze neza!",
-      "registrationSuccessMessage": "Ubu ushobora kwinjira muri konti yawe nshasha.",
+      "registrationSuccessTitle": "Aderese yemejwe!",
+      "registrationSuccessMessage": "Konte yawe iteguye: injira ukoresheje aderese yawe ya imeyili n'ijambo ryawe ry'ibanga.",
       "loginRequiredTitle": "Birasabwa kwinjira",
       "loginRequiredMessage": "Injira kugira ngo ubone urupapuro warondera.",
       "noAccount": "Ntufise konti?",
@@ -206,7 +206,9 @@
       "forgotPasswordLink": "Wibagiwe ijambo ry'ibanga?",
       "submitting": "Birimwo kwinjira...",
       "submitButton": "Injira",
-      "loadingFallback": "Birimwo gupakira..."
+      "loadingFallback": "Birimwo gupakira...",
+      "emailNotVerifiedTitle": "Banza wemeze aderese yawe ya imeyili",
+      "emailNotVerifiedText": "Kanda ku ihuza twarungitse kuri {email}. Ntaco wakiriye? Raba muri spam, canke usubire urungike ihuza."
     },
     "register": {
       "title": "Fungura konti yawe",
@@ -226,7 +228,8 @@
       "submitting": "Birimwo gushiraho konti...",
       "submitButton": "Shiraho konti yanje",
       "loadingFallback": "Birimwo gupakira...",
-      "passwordMismatch": "Amajambo y'ibanga ntayahurira."
+      "passwordMismatch": "Amajambo y'ibanga ntayahurira.",
+      "acceptTerms": "Nemeye <terms>ingingo zo gukoresha</terms> hamwe <privacy>n'amabwirizwa yerekeye ibanga ry'abakoresha</privacy>."
     },
     "registerCompany": {
       "title": "Konti y'Ibikorwa",
@@ -273,6 +276,17 @@
       "passwordMismatch": "Amajambo y'ibanga ntayahurira.",
       "missingToken": "Ikiyega co guhindura ijambo ry'ibanga ntikimeze canke ntikihari.",
       "loadingFallback": "Birimwo gupakira..."
+    },
+    "emailSent": {
+      "title": "Raba muri imeyili yawe",
+      "text": "Twarungitse ihuza ryo kwemeza kuri <strong>{email}</strong>. Rikandeko kugira ngo ufungure konte yawe.",
+      "validity": "Iryo huza rimara amasaha 24. Utaremeje, ukwiyandikisha kwawe guhanagurwa.",
+      "spamHint": "Ntaco wakiriye? Raba mu mameyili atari ngombwa (spam), canke usubire urungike ihuza.",
+      "resend": "Subira urungike ihuza",
+      "resendIn": "Subira urungike ihuza ({seconds} s)",
+      "resent": "Iyo hari ukwiyandikisha kurindiriye kwemezwa kuri iyi aderese, ihuza rishasha riraheze kurungikwa.",
+      "editEmail": "Hindura aderese",
+      "goToLogin": "Ja kwinjira"
     }
   },
   "toast": {
@@ -313,6 +327,8 @@
       "statusChangeNotAllowed": "Iri hinduka ntiryemewe.",
       "vehicleNotRentable": "Iki kinyabiziga ntigishobora gukodeshwa ubu.",
       "ownVehicle": "Ntushobora gukodesha ikinyabiziga cawe bwite.",
+      "identityVerificationRequired": "Imbere yo gupanga, banza wemeze ikarangamuntu yawe, uruhushya rwawe rwo gutwara na selfie yawe biciye ku mwidondoro wawe.",
+      "ownerNotVerified": "Ndamutswa y'umutunzi w'ikinyabiziga (ikarangamuntu na selfie) itegerezwa kubanza kwemezwa: ikinyabiziga kiguma kirindiriye.",
       "payoutMethodRequired": "Hitamwo Lumicash, EcoCash canke konti ya banki.",
       "payoutHolderRequired": "Andika izina rya nyene konti.",
       "payoutAccountInvalid": "Inomero ya konti ya banki ntiyemewe.",
@@ -337,7 +353,7 @@
       "soloApprovalTooEarly": "Ni wewe wenyene ucungera uburenganzira: kwemeza bishoboka gusa haheze amasaha 24.",
       "incompatibleRoles": "Ibi bikorwa ntibishobora guhabwa umuntu umwe (Uburenganzira n’Amafaranga).",
       "lastAccessManager": "Hategerezwa kuguma nibura umuntu umwe acungera uburenganzira.",
-      "staffAccountMustBeDedicated": "Iyi konti ikodesha ibinyabiziga: koresha konti yagenewe abakozi.",
+      "staffAccountMustBeDedicated": "Iyi aderese isanzwe ifise konte ya BudaxDrive: koresha aderese yagenewe abakozi.",
       "staffRequestAlreadyPending": "Hari isaba ririnze icemezo kuri uyu muntu.",
       "staffNoChange": "Ivyo ni vyo bikorwa uyu muntu asanzwe afise.",
       "staffReasonRequired": "Sigura mu majambo make igituma iri hinduka rikenewe.",
@@ -361,9 +377,20 @@
       "invalidMode": "Uburyo ntibuzwi.",
       "invalidLocale": "Uru rurimi ntirukoreshwa.",
       "currentPasswordInvalid": "Ijambo ry'ibanga ryawe ry'ubu si ryo.",
-      "passwordTooShort": "Ijambo ry'ibanga ritegerezwa kugira nibura indome 6.",
+      "passwordTooShort": "Ijambo ry'ibanga rikwiye kugira nibura indome 8.",
       "invalidFileType": "Idosiye itegerezwa kuba ifoto (JPG, PNG…).",
-      "uploadFailed": "Ifoto ntiyashoboye kubikwa. Subira ugerageze."
+      "uploadFailed": "Ifoto ntiyashoboye kubikwa. Subira ugerageze.",
+      "staffInvitationAlreadySent": "Uwo muntu yaramaze gutumirwa: subira urungike ubutumire uciye ku rupapuro rwiwe.",
+      "staffInvitationNotPending": "Uwo muntu yaramaze gutangura gukoresha konte yiwe.",
+      "staffRolesRequired": "Hitamwo nibura igikorwa kimwe.",
+      "staffEmailInvalid": "Aderese ya imeyili ntiyemewe.",
+      "staffInvitationInvalid": "Iri huza ry'ubutumire ntiryemewe canke ryaramaze gukoreshwa.",
+      "staffInvitationExpired": "Iri huza ry'ubutumire ryarengeje igihe.",
+      "emailNotSent": "Imeyili ntiyashoboye kurungikwa. Subira ugerageze mu minota mikeyi.",
+      "emailNotVerified": "Banza wemeze aderese yawe ya imeyili: kanda ku ihuza twakurungikiye.",
+      "emailVerificationInvalid": "Iri huza ryo kwemeza ntirikora canke ryamaze gukoreshwa.",
+      "emailVerificationExpired": "Iri huza ryo kwemeza ryararenganye. Subira wiyandikishe.",
+      "serviceUnavailable": "Iki gikorwa ntikiboneka ubu. Subira ugerageze hanyuma."
     }
   },
   "dashboardOwner": {
@@ -519,25 +546,29 @@
     "loadingProfile": "Birimwo gupakira umwidondoro...",
     "verification": {
       "statusTitle": "Uko Wemejwe",
-      "fullyVerified": "✓ Konti yemejwe yuzuye",
-      "partiallyVerified": "⚠ Iyemeza ry'igice",
-      "notVerified": "✗ Konti ntiyemejwe",
+      "requiredForBook": "Kwemezwa birakenewe kugira ngo upange",
+      "requiredForPublish": "Kwemezwa birakenewe kugira ngo utangaze ibinyabiziga vyawe",
+      "verifiedForBook": "Umwirondoro wemejwe — urashobora gupanga ibinyabiziga.",
+      "verifiedForPublish": "Ndamutswa yemejwe: ibinyabiziga vyawe birashobora gutangazwa.",
+      "sectionHint": "Rungika inyandiko imwe imwe: umugwi wa BudaxDrive urazisuzuma ukakumenyesha.",
+      "teamMessage": "Ubutumwa bw'umugwi wa BudaxDrive: {notes}",
+      "inProgress": "Umugwi uriko urasuzuma inyandiko zawe: uzomenyeshwa bikirangira.",
       "identityLabel": "Ikarangamuntu / Pasiporo",
       "licenseLabel": "Uruhushya rwo gutwara",
       "selfieLabel": "Ifoto yo kwiyemeza",
       "statusVerified": "Yemejwe",
-      "statusPendingReview": "Biracheza isuzumwa",
+      "statusPendingReview": "Yarungitswe, irarindiriye gusuzumwa",
       "statusNotSent": "Ntabwo yarungitswe",
+      "statusToResend": "Itegerezwa kurungikwa kandi",
       "uploading": "Birimwo kurungika...",
       "uploadIdentity": "Ongeraho ikarangamuntu yanje",
-      "replaceIdentity": "Suzugura ikarangamuntu",
+      "replaceIdentity": "Hindura ikarangamuntu",
       "uploadLicense": "Ongeraho uruhushya rwanje",
-      "replaceLicense": "Suzugura uruhushya rwanje",
+      "replaceLicense": "Hindura uruhushya rwanje",
       "selfieHintTitle": "📸 Ni gute wofata selfie nziza?",
-      "selfieHintText": "Fata ifoto isobanutse y'amaso yawe ufise ikarangamuntu yawe (ikarangamuntu canke uruhushya) iruhande yawe. Amajambo ari kuri urwo rwandiko agomba gusomeka.",
+      "selfieHintText": "Fata ifoto isobanutse y'isura yawe ufise ikarangamuntu yawe (ikarangamuntu canke uruhushya) iruhande yawe. Amajambo ari kuri urwo rwandiko agomba gusomeka.",
       "takePhoto": "Fata ifoto",
       "uploadFile": "Rungika idosiye",
-      "sending": "Birimwo kurungika...",
       "secureTransfer": "Ukwimura kw'umutekano kandi kurindwa",
       "consentLabel": "Ndemera ko iyi nyandiko izokoreshwa na BudaxDrive kugira ngo hemezwe ndamutswa yanje, nk'uko politiki y'ibanga ibivuga.",
       "whyVerifyTitle": "Kubera iki kwemeza ndamutswa yanje?",
@@ -736,6 +767,8 @@
       "locationUnavailable": "Ahantu ntaboneka",
       "visible": "Kiraboneka",
       "hidden": "Cariswe",
+      "awaitingIdentity": "Ntikiraboneka",
+      "awaitingIdentityHint": "Ndamutswa yawe itegerezwa kubanza kwemezwa",
       "pendingApprovalLabel": "Biracheza kwemezwa",
       "rejectedLabel": "Inyandiko zanse",
       "toggleErrorNotApproved": "Ikinyabiziga kigomba kwemezwa imbere yo kuboneka.",
@@ -892,9 +925,6 @@
       "pricingTitle": "Ibiciro",
       "priceDayLabel": "Igiciro k'umusi",
       "priceWeekLabel": "Igiciro k'indwi",
-      "licenseRequiredTitle": "Uruhushya rwo gutwara rurasabwa",
-      "licenseRequiredText": "Kubera impamvu z'umutekano, ugomba gutanga kopi y'uruhushya rwawe rwo gutwara imbere yo gukodesha ikinyabiziga.",
-      "verifyLicenseButton": "Emeza uruhushya rwanje ubu",
       "bookButton": "Panga iki kinyabiziga",
       "unavailableButton": "Ntikiboneka",
       "seeOtherVehicles": "Raba ibindi binyabiziga",
@@ -930,7 +960,17 @@
       "contactOwner": "Vugana na nyen'imodoka",
       "contactOwnerError": "Ntibishoboka kwugurura ikiganiro. Subira ugerageze.",
       "instantBook": "Ipangwa rya buno nyene: ryemezwa ukimara kwishura.",
-      "requestToBook": "Ku isaba: nyen'imodoka yishura mu masaha 24 inyuma yo kwishura kwawe, ahandiho urasubizwa amafaranga yose."
+      "requestToBook": "Ku isaba: nyen'imodoka yishura mu masaha 24 inyuma yo kwishura kwawe, ahandiho urasubizwa amafaranga yose.",
+      "gallery": {
+        "expand": "Agura",
+        "open": "Agura ifoto {current} kuri {total}",
+        "dialogLabel": "Amafoto: {title}",
+        "position": "Ifoto {current} kuri {total}",
+        "imageAlt": "{title}, ifoto {current} kuri {total}",
+        "close": "Ugara",
+        "zoomIn": "Ongera ubunini",
+        "zoomOut": "Gabanya ubunini"
+      }
     },
     "reviews": {
       "title": "Ivyiyumviro vy'abakiriya",
@@ -1928,7 +1968,11 @@
         "boostErrorMessagePrefix": "Ntibishoboka gufungura ivyongerezo: ",
         "unknownServerError": "Ikosa ritazwi rya seriveri",
         "close": "Sawa, ugara"
-      }
+      },
+      "ownerNotVerifiedBadge": "Ndamutswa y'umutunzi ntiremezwa",
+      "ownerNotVerifiedHint": "Banza wemeze ikarangamuntu na selfie vy'umutunzi w'ikinyabiziga.",
+      "ownerOfflineBadge": "Ntikiboneka: ndamutswa y'umutunzi ntiremezwa",
+      "ownerNotVerifiedLink": "Raba idosiye yiwe"
     },
     "verificationModal": {
       "title": "Ugusuzuma KYC: {name}",
@@ -1975,9 +2019,9 @@
         "editRoles": "Hindura ibikorwa",
         "addMember": "Ongeramwo umuntu",
         "formTitleEdit": "Hindura ibikorwa vya {name}",
-        "formTitleAdd": "Ongera umuntu mu bakozi",
-        "email": "Imeyili ya konti",
-        "emailHint": "Koresha konti yagenewe abakozi, si konti ikodesha ibinyabiziga.",
+        "formTitleAdd": "Tumira umuntu mu bakozi",
+        "email": "Aderese ya imeyili y'akazi",
+        "emailHint": "Aderese yagenewe abakozi gusa, ntihabe iy'umukiriya.",
         "rolesLabel": "Ibikorwa",
         "noRoleHint": "Atagira igikorwa na kimwe, uwo muntu ntaba agishobora kwinjira mu buyobozi.",
         "reason": "Imvo",
@@ -1990,7 +2034,27 @@
         "loadError": "Ntivyakunze kwerekana abakozi.",
         "resetMfa": "Subiramwo kwemeza mu ntambwe zibiri",
         "resetMfaConfirm": "{name} azotegerezwa gusubira gutangura kwemeza (yataye terefone). Bandanya?",
-        "resetMfaDone": "Vyasubiwemwo."
+        "resetMfaDone": "Vyasubiwemwo.",
+        "firstName": "Izina",
+        "lastName": "Itazirano",
+        "emailLanguage": "Ururimi rw'imeyili y'ubutumire",
+        "languages": {
+          "fr": "Français",
+          "en": "English",
+          "sw": "Kiswahili",
+          "rn": "Ikirundi"
+        },
+        "inviteIntro": "Uwo muntu azoronka imeyili yo kwihitiramwo ijambo ry'ibanga uwundi muntu wa kabiri acunga uburenganzira amaze kwemeza iryo saba. Nta wundi azomenya ijambo ryiwe ry'ibanga.",
+        "submitInvite": "Rungika isaba ry'ubutumire",
+        "invitationRequested": "Isaba ryarungitswe. Ubutumire buzorungikwa rimaze kwemezwa.",
+        "rolesRequired": "Hitamwo nibura igikorwa kimwe.",
+        "invitationSent": "Ubutumire bwarungitswe",
+        "invitationNotSent": "Ubutumire ntibwarungitswe",
+        "invitationExpired": "Ubutumire bwarengeje igihe",
+        "invitationValidUntil": "Konte ntiratangura gukoreshwa. Ihuza rimara gushika {date}.",
+        "invitationResendHint": "Konte ntiratangura gukoreshwa. Subira urungike ubutumire: ihuza rishasha rizosubirira irya kera.",
+        "resendInvitation": "Subira urungike ubutumire",
+        "invitationResent": "Ubutumire bushasha bwarungitswe. Ihuza rya kera ntirigikora."
       },
       "approvals": {
         "title": "Ivyo kwemeza",
@@ -2020,7 +2084,8 @@
         },
         "decidedBy": "{status} na {name}, ku wa {date}",
         "alone": "ryemejwe n’umuntu umwe, nta wundi yari ahari",
-        "loadError": "Ntivyakunze kwerekana amasaba."
+        "loadError": "Ntivyakunze kwerekana amasaba.",
+        "invitation": "Umuntu mushasha (ubutumire)"
       },
       "audit": {
         "title": "Igitabu c’ibikorwa",
@@ -3108,7 +3173,7 @@
     "steps": {
       "identity": {
         "title": "Emeza uwo uri we",
-        "text": "Ikarata karangamuntu, uruhusha rwo gutwara n'ifoto yawe: abakodesha bakodesha bizeye."
+        "text": "Ikarangamuntu na selfie, vyemezwa n'umugwi imbere yo gutangaza: abakodesha bakodesha bizeye."
       },
       "vehicle": {
         "title": "Shira imodoka yawe ku rubuga",
@@ -3177,6 +3242,62 @@
       "SAFETY": "Ingorane y'umutekano",
       "SPAM": "Ubutumwa butakenewe",
       "OTHER": "Ibindi"
+    }
+  },
+  "staffInvitation": {
+    "title": "Tangura gukoresha konte yawe y'umukozi",
+    "subtitle": "Hitamwo ijambo ryawe ry'ibanga. Ni wewe wenyene uzorimenya.",
+    "email": "Aderese ya imeyili",
+    "firstName": "Izina",
+    "lastName": "Itazirano",
+    "password": "Ijambo ry'ibanga",
+    "confirmPassword": "Emeza ijambo ry'ibanga",
+    "passwordHint": "Nibura indome {min}. Interuro yoroshe kwibuka irakora neza cane, nk'amajambo atatu n'igiharuro.",
+    "passwordMismatch": "Amajambo y'ibanga ntahuye.",
+    "passwordTooLong": "Indome {max} ntarengwa.",
+    "passwordContainsEmail": "Ijambo ry'ibanga ntirikwiye kurimwo aderese yawe ya imeyili.",
+    "submit": "Tangura gukoresha konte yanje",
+    "genericError": "Habaye ikosa. Subira ugerageze.",
+    "expiredTitle": "Ihuza ryarengeje igihe",
+    "expiredText": "Iri huza ry'ubutumire ntirigikora. Saba uwucunga uburenganzira akurungikire ubutumire bushasha.",
+    "invalidTitle": "Ihuza ntiryemewe",
+    "invalidText": "Iri huza ry'ubutumire ntiryemewe canke ryaramaze gukoreshwa. Nimba konte yawe isanzwe ikora, injira.",
+    "backToLogin": "Ja kwinjira",
+    "doneTitle": "Konte yatanguye gukoreshwa",
+    "doneStep1": "Shira kuri terefone yawe porogarama yo kwemeza, nka Google Authenticator canke Microsoft Authenticator.",
+    "doneStep2": "Injira ukoresheje {email} n'ijambo ry'ibanga uhejeje guhitamwo.",
+    "doneStep3": "Fotora kode QR yerekanwa ukoresheje iyo porogarama, hanyuma ubike neza kode zawe 8 zo gutabara (ku rupapuro, si muri terefone).",
+    "otherAccountOpen": "Iyindi konte ({email}) iruguruye muri iyi navigateri. Izokwugarwa imbere y'uko winjira.",
+    "goToLogin": "Injira"
+  },
+  "verifyEmail": {
+    "title": "Emeza aderese yawe ya imeyili",
+    "subtitle": "Kanda kuri buto iri hepfo kugira ngo urangize ukwiyandikisha kwawe.",
+    "confirm": "Emeza aderese yanje",
+    "doneTitle": "Aderese yemejwe",
+    "donePerson": "Konte yawe yafunguwe. Injira ukoresheje aderese yawe ya imeyili n'ijambo ryawe ry'ibanga.",
+    "doneCompany": "Konte y'ishirahamwe ryawe yafunguwe. Injira: uzoshobora kuriha amahera yo kwiyandikisha.",
+    "doneExisting": "Urakoze! Urashobora gusubira kwinjira muri konte yawe.",
+    "otherAccountOpen": "Konte {email} irafunguye muri iyi navigateri: izokwugarwa kugira ngo ushobore kwinjira.",
+    "goToLogin": "Injira",
+    "expiredTitle": "Iri huza ryararenganye",
+    "expiredText": "Ukwiyandikisha kutemejwe guhanagurwa inyuma y'amasaha 24: subira wiyandikishe. Nimba wari usanzwe ufise konte, injira: uzorungikirwa ihuza rishasha.",
+    "invalidTitle": "Iri huza ntirikora",
+    "invalidText": "Kumbure ryamaze gukoreshwa: nimba ari ukwo, konte yawe irahari, injira. Ahandi ho, koresha ihuza ryo muri imeyili ya nyuma wakiriye.",
+    "existsTitle": "Iyi konte isanzwe iriho",
+    "existsText": "Hari konte isanzwe ikoresha iyi aderese ya imeyili. Injira, canke ukoreshe « Wibagiwe ijambo ry'ibanga? ».",
+    "registerAgain": "Subira wiyandikishe",
+    "backToLogin": "Ja kwinjira"
+  },
+  "identityVerification": {
+    "cta": "Emeza uwo uri we",
+    "book": {
+      "title": "Emeza uwo uri we kugira ngo upange",
+      "text": "Ni wewe uzotwara: umugwi wa BudaxDrive urasuzuma ikarangamuntu yawe, uruhushya rwawe rwo gutwara na selfie yawe imbere yuko upanga ubwa mbere. Birungike biciye ku mwidondoro wawe."
+    },
+    "publish": {
+      "title": "Ibinyabiziga vyawe bizotangazwa ndamutswa yawe imaze kwemezwa",
+      "text": "Ushobora gutegura amatangazo yawe ubu nyene. Abakodesha bazoyabona gusa umugwi wa BudaxDrive umaze kwemeza ikarangamuntu yawe na selfie yawe."
     }
   }
 }

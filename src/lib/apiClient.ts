@@ -10,18 +10,57 @@ import type { Page } from '@/types/page';
 import { STAFF_MFA_EVENT, STAFF_SESSION_HEADER, clearStaffSession, getStaffSession } from './staffSession';
 import { clearTokens, getAccessToken, refreshAccessToken } from './authTokens';
 
+// Phrases des erreurs techniques, reprises de toast.errors (serviceUnavailable, tooManyRequests,
+// generic) : ce module n'a pas accès aux traductions, la langue vient de <html lang>.
+const TECHNICAL_ERROR_TEXT: Record<string, { unavailable: string; tooMany: string; generic: string }> = {
+  fr: {
+    unavailable: "Ce service n'est pas disponible pour le moment. Réessayez plus tard.",
+    tooMany: 'Trop de tentatives. Réessayez dans quelques minutes.',
+    generic: 'Une erreur est survenue.',
+  },
+  en: {
+    unavailable: 'This service is not available right now. Please try again later.',
+    tooMany: 'Too many attempts. Try again in a few minutes.',
+    generic: 'An error occurred.',
+  },
+  sw: {
+    unavailable: 'Huduma hii haipatikani kwa sasa. Jaribu tena baadaye.',
+    tooMany: 'Majaribio mengi mno. Jaribu tena baada ya dakika chache.',
+    generic: 'Hitilafu imetokea.',
+  },
+  rn: {
+    unavailable: 'Iki gikorwa ntikiboneka ubu. Subira ugerageze hanyuma.',
+    tooMany: 'Ugerageza kwinshi. Subira ugerageze mu minota mikeyi.',
+    generic: 'Ikosa ryabaye.',
+  },
+};
+
+function technicalErrorMessage(status: number): string {
+  const lang = typeof document !== 'undefined' ? document.documentElement.lang : '';
+  const text = TECHNICAL_ERROR_TEXT[lang] ?? TECHNICAL_ERROR_TEXT.fr;
+  if (status === 404 || status === 405 || status === 501 || status === 503) return text.unavailable;
+  if (status === 429) return text.tooMany;
+  return text.generic;
+}
+
 export class ApiError extends Error {
   status: number;
   code?: string;
   /** Champ refusé par la validation du serveur (ex. "email"), quand il est connu. */
   field?: string;
+  /**
+   * Réponse d'erreur par défaut du serveur (adresse inconnue, panne…), sans code métier : son texte
+   * est technique et en anglais (« Not Found »), il ne doit jamais être montré tel quel.
+   */
+  technical: boolean;
 
-  constructor(message: string, status: number, code?: string, field?: string) {
+  constructor(message: string, status: number, code?: string, field?: string, technical = false) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.field = field;
+    this.technical = technical;
   }
 }
 
@@ -118,11 +157,17 @@ const authenticatedFetch = async (path: string, options: RequestInit = {}) => {
       clearStaffSession();
       window.dispatchEvent(new Event(STAFF_MFA_EVENT));
     }
+    // Réponse d'erreur par défaut du serveur (sans code métier) : son texte technique en anglais
+    // (« Not Found »…) est remplacé par une phrase dans la langue de la page, pour tous les écrans.
+    const technical = !errorData.code && 'path' in errorData && 'status' in errorData;
     throw new ApiError(
-      errorData.message || errorData.error || `Erreur API avec le statut ${response.status}`,
+      technical
+        ? technicalErrorMessage(response.status)
+        : errorData.message || errorData.error || `Erreur API avec le statut ${response.status}`,
       response.status,
       errorData.code,
-      errorData.field
+      errorData.field,
+      technical
     );
   }
 

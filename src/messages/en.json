@@ -193,8 +193,8 @@
     },
     "login": {
       "title": "Sign In",
-      "registrationSuccessTitle": "Registration successful!",
-      "registrationSuccessMessage": "You can now sign in to your new account.",
+      "registrationSuccessTitle": "Address confirmed!",
+      "registrationSuccessMessage": "Your account is ready: sign in with your email address and password.",
       "loginRequiredTitle": "Sign in required",
       "loginRequiredMessage": "Sign in to access the requested page.",
       "noAccount": "Don't have an account?",
@@ -204,7 +204,9 @@
       "forgotPasswordLink": "Forgot your password?",
       "submitting": "Signing in...",
       "submitButton": "Sign in",
-      "loadingFallback": "Loading..."
+      "loadingFallback": "Loading...",
+      "emailNotVerifiedTitle": "Confirm your email address first",
+      "emailNotVerifiedText": "Click the link we sent to {email}. Nothing received? Check your spam folder, or send the link again."
     },
     "register": {
       "title": "Create your account",
@@ -224,7 +226,8 @@
       "submitting": "Creating account...",
       "submitButton": "Create my account",
       "loadingFallback": "Loading...",
-      "passwordMismatch": "Passwords do not match."
+      "passwordMismatch": "Passwords do not match.",
+      "acceptTerms": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>."
     },
     "registerCompany": {
       "title": "Business Account",
@@ -271,6 +274,17 @@
       "passwordMismatch": "Passwords do not match.",
       "missingToken": "The reset link is invalid or missing.",
       "loadingFallback": "Loading..."
+    },
+    "emailSent": {
+      "title": "Check your inbox",
+      "text": "We sent a confirmation link to <strong>{email}</strong>. Click it to create your account.",
+      "validity": "The link is valid for 24 hours. Without confirmation, your sign-up is deleted.",
+      "spamHint": "Nothing received? Check your junk (spam) folder, or send the link again.",
+      "resend": "Send the link again",
+      "resendIn": "Send the link again ({seconds} s)",
+      "resent": "If a sign-up is waiting for confirmation at this address, a new link has just been sent.",
+      "editEmail": "Change the address",
+      "goToLogin": "Go to sign in"
     }
   },
   "toast": {
@@ -311,6 +325,8 @@
       "statusChangeNotAllowed": "This status change is not allowed.",
       "vehicleNotRentable": "This vehicle cannot be rented at the moment.",
       "ownVehicle": "You cannot rent your own vehicle.",
+      "identityVerificationRequired": "Before booking, get your ID, driving licence and selfie verified from your profile.",
+      "ownerNotVerified": "The owner's identity (ID and selfie) must be verified first: the vehicle stays pending.",
       "payoutMethodRequired": "Choose Lumicash, EcoCash or a bank account.",
       "payoutHolderRequired": "Enter the account holder's name.",
       "payoutAccountInvalid": "Invalid bank account number.",
@@ -335,7 +351,7 @@
       "soloApprovalTooEarly": "You are the only one managing access: confirmation is only possible after the 24-hour delay.",
       "incompatibleRoles": "These roles cannot be given to the same person (Access and Finance).",
       "lastAccessManager": "At least one person must always manage access.",
-      "staffAccountMustBeDedicated": "This account rents vehicles: use an account dedicated to the team.",
+      "staffAccountMustBeDedicated": "This address already has a BudaxDrive account: use an address dedicated to the team.",
       "staffRequestAlreadyPending": "A request is already waiting for a decision for this person.",
       "staffNoChange": "These are already the roles of this person.",
       "staffReasonRequired": "Explain in a few words why this change is needed.",
@@ -359,9 +375,20 @@
       "invalidMode": "Unknown mode.",
       "invalidLocale": "Language not supported.",
       "currentPasswordInvalid": "Your current password is incorrect.",
-      "passwordTooShort": "The password must be at least 6 characters long.",
+      "passwordTooShort": "The password must be at least 8 characters long.",
       "invalidFileType": "The file must be an image (JPG, PNG…).",
-      "uploadFailed": "The photo could not be saved. Please try again."
+      "uploadFailed": "The photo could not be saved. Please try again.",
+      "staffInvitationAlreadySent": "This person is already invited: resend the invitation from their card.",
+      "staffInvitationNotPending": "This person has already activated their account.",
+      "staffRolesRequired": "Choose at least one role.",
+      "staffEmailInvalid": "Invalid email address.",
+      "staffInvitationInvalid": "This invitation link is not valid or has already been used.",
+      "staffInvitationExpired": "This invitation link has expired.",
+      "emailNotSent": "The email could not be sent. Try again in a few minutes.",
+      "emailNotVerified": "Confirm your email address first: click the link we sent you.",
+      "emailVerificationInvalid": "This confirmation link is not valid or has already been used.",
+      "emailVerificationExpired": "This confirmation link has expired. Please sign up again.",
+      "serviceUnavailable": "This service is not available right now. Please try again later."
     }
   },
   "dashboardOwner": {
@@ -517,15 +544,20 @@
     "loadingProfile": "Loading profile...",
     "verification": {
       "statusTitle": "Verification Status",
-      "fullyVerified": "✓ Fully verified account",
-      "partiallyVerified": "⚠ Partially verified",
-      "notVerified": "✗ Unverified account",
+      "requiredForBook": "Verification required to book",
+      "requiredForPublish": "Verification required to publish your vehicles",
+      "verifiedForBook": "Identity verified — you can book vehicles.",
+      "verifiedForPublish": "Identity verified: your vehicles can be published.",
+      "sectionHint": "Send each document: the BudaxDrive team checks them and lets you know.",
+      "teamMessage": "Message from the BudaxDrive team: {notes}",
+      "inProgress": "The team is checking your documents: you will be notified as soon as it is done.",
       "identityLabel": "ID / Passport",
       "licenseLabel": "Driving license",
       "selfieLabel": "Verification selfie",
       "statusVerified": "Verified",
-      "statusPendingReview": "Pending review",
+      "statusPendingReview": "Sent, pending review",
       "statusNotSent": "Not sent",
+      "statusToResend": "Needs to be resent",
       "uploading": "Uploading...",
       "uploadIdentity": "Add my ID",
       "replaceIdentity": "Replace ID",
@@ -535,7 +567,6 @@
       "selfieHintText": "Take a clear photo of your face while holding your ID document (ID or license) next to you. The text on the document must be readable.",
       "takePhoto": "Take a photo",
       "uploadFile": "Upload a file",
-      "sending": "Sending...",
       "secureTransfer": "Secure, protected upload",
       "consentLabel": "I agree that this document will be used by BudaxDrive to verify my identity, in accordance with the privacy policy.",
       "whyVerifyTitle": "Why verify my identity?",
@@ -734,6 +765,8 @@
       "locationUnavailable": "Location unavailable",
       "visible": "Visible",
       "hidden": "Hidden",
+      "awaitingIdentity": "Not online yet",
+      "awaitingIdentityHint": "Your identity must be verified first",
       "pendingApprovalLabel": "Pending approval",
       "rejectedLabel": "Documents rejected",
       "toggleErrorNotApproved": "The vehicle must be approved before it can be visible.",
@@ -890,9 +923,6 @@
       "pricingTitle": "Pricing",
       "priceDayLabel": "Price per day",
       "priceWeekLabel": "Price per week",
-      "licenseRequiredTitle": "Driving license required",
-      "licenseRequiredText": "For security reasons, you must provide a copy of your driving license before renting a vehicle.",
-      "verifyLicenseButton": "Verify my license now",
       "bookButton": "Book this vehicle",
       "unavailableButton": "Unavailable",
       "seeOtherVehicles": "See other vehicles",
@@ -928,7 +958,17 @@
       "contactOwner": "Contact the owner",
       "contactOwnerError": "The conversation could not be opened. Try again.",
       "instantBook": "Instant booking: confirmed as soon as you pay.",
-      "requestToBook": "On request: the owner replies within 24 h of your payment, otherwise you get a full refund."
+      "requestToBook": "On request: the owner replies within 24 h of your payment, otherwise you get a full refund.",
+      "gallery": {
+        "expand": "Enlarge",
+        "open": "Enlarge photo {current} of {total}",
+        "dialogLabel": "Photos: {title}",
+        "position": "Photo {current} of {total}",
+        "imageAlt": "{title}, photo {current} of {total}",
+        "close": "Close",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out"
+      }
     },
     "reviews": {
       "title": "Customer reviews",
@@ -1926,7 +1966,11 @@
         "boostErrorMessagePrefix": "Unable to activate boost: ",
         "unknownServerError": "Unknown server error",
         "close": "OK, close"
-      }
+      },
+      "ownerNotVerifiedBadge": "Owner's identity not verified",
+      "ownerNotVerifiedHint": "Verify the owner's ID and selfie first.",
+      "ownerOfflineBadge": "Offline: owner's identity not verified",
+      "ownerNotVerifiedLink": "Open their file"
     },
     "verificationModal": {
       "title": "KYC Verification: {name}",
@@ -1973,9 +2017,9 @@
         "editRoles": "Change roles",
         "addMember": "Add a person",
         "formTitleEdit": "Change {name}'s roles",
-        "formTitleAdd": "Add a person to the team",
-        "email": "Account email address",
-        "emailHint": "Use an account dedicated to the team, not one that rents vehicles.",
+        "formTitleAdd": "Invite someone to the team",
+        "email": "Work email address",
+        "emailHint": "An address dedicated to the team, never the one of a customer account.",
         "rolesLabel": "Roles",
         "noRoleHint": "With no role, the person loses access to the administration.",
         "reason": "Reason",
@@ -1988,7 +2032,27 @@
         "loadError": "Could not load the team.",
         "resetMfa": "Reset two-factor authentication",
         "resetMfaConfirm": "{name} will have to set up two-factor authentication again (lost phone). Continue?",
-        "resetMfaDone": "Two-factor authentication reset."
+        "resetMfaDone": "Two-factor authentication reset.",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "emailLanguage": "Language of the invitation email",
+        "languages": {
+          "fr": "Français",
+          "en": "English",
+          "sw": "Kiswahili",
+          "rn": "Ikirundi"
+        },
+        "inviteIntro": "The person will receive an email to choose their own password as soon as a second person who manages access approves the request. Nobody else will know their password.",
+        "submitInvite": "Send the invitation request",
+        "invitationRequested": "Request sent. The invitation will go out once it is approved.",
+        "rolesRequired": "Choose at least one role.",
+        "invitationSent": "Invitation sent",
+        "invitationNotSent": "Invitation not sent",
+        "invitationExpired": "Invitation expired",
+        "invitationValidUntil": "Account not activated yet. Link valid until {date}.",
+        "invitationResendHint": "Account not activated yet. Resend the invitation: a new link will replace the old one.",
+        "resendInvitation": "Resend invitation",
+        "invitationResent": "New invitation sent. The old link no longer works."
       },
       "approvals": {
         "title": "To approve",
@@ -2018,7 +2082,8 @@
         },
         "decidedBy": "{status} by {name} on {date}",
         "alone": "approved alone, no second person available",
-        "loadError": "Could not load the requests."
+        "loadError": "Could not load the requests.",
+        "invitation": "New person (invitation)"
       },
       "audit": {
         "title": "Action log",
@@ -3106,7 +3171,7 @@
     "steps": {
       "identity": {
         "title": "Verify your identity",
-        "text": "ID card, driving licence and selfie, so renters book with confidence."
+        "text": "ID card and selfie, verified by the team before your vehicles go live, so renters book with confidence."
       },
       "vehicle": {
         "title": "List your car",
@@ -3175,6 +3240,62 @@
       "SAFETY": "Safety issue",
       "SPAM": "Spam",
       "OTHER": "Other"
+    }
+  },
+  "staffInvitation": {
+    "title": "Activate your team account",
+    "subtitle": "Choose your password. Only you will know it.",
+    "email": "Email address",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "At least {min} characters. An easy-to-remember phrase works very well, for example three words and a number.",
+    "passwordMismatch": "Passwords do not match.",
+    "passwordTooLong": "At most {max} characters.",
+    "passwordContainsEmail": "The password must not contain your email address.",
+    "submit": "Activate my account",
+    "genericError": "Something went wrong. Please try again.",
+    "expiredTitle": "Link expired",
+    "expiredText": "This invitation link is no longer valid. Ask the person who manages access to send you a new invitation.",
+    "invalidTitle": "Link not valid",
+    "invalidText": "This invitation link is not valid or has already been used. If your account is already activated, sign in.",
+    "backToLogin": "Go to sign in",
+    "doneTitle": "Account activated",
+    "doneStep1": "Install an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator.",
+    "doneStep2": "Sign in with {email} and the password you just chose.",
+    "doneStep3": "Scan the QR code shown with the app, then keep your 8 recovery codes somewhere safe (on paper, not in the phone).",
+    "otherAccountOpen": "Another account ({email}) is open in this browser. It will be signed out before you sign in.",
+    "goToLogin": "Sign in"
+  },
+  "verifyEmail": {
+    "title": "Confirm your email address",
+    "subtitle": "Click the button below to finish signing up.",
+    "confirm": "Confirm my address",
+    "doneTitle": "Address confirmed",
+    "donePerson": "Your account has been created. Sign in with your email address and password.",
+    "doneCompany": "Your company account has been created. Sign in: you will then be able to pay the registration fee.",
+    "doneExisting": "Thank you! You can sign in to your account again.",
+    "otherAccountOpen": "The account {email} is open in this browser: it will be closed so that you can sign in.",
+    "goToLogin": "Sign in",
+    "expiredTitle": "This link has expired",
+    "expiredText": "An unconfirmed sign-up is deleted after 24 hours: please sign up again. If you already had an account, sign in: a new link will be sent to you.",
+    "invalidTitle": "This link is not valid",
+    "invalidText": "It may have been used already: in that case your account exists, sign in. Otherwise, use the link in the latest email you received.",
+    "existsTitle": "This account already exists",
+    "existsText": "An account already uses this email address. Sign in, or use “Forgot your password?”.",
+    "registerAgain": "Sign up again",
+    "backToLogin": "Go to sign in"
+  },
+  "identityVerification": {
+    "cta": "Verify my identity",
+    "book": {
+      "title": "Verify your identity to book",
+      "text": "You will be driving: the BudaxDrive team checks your ID, your driving licence and your selfie before your first booking. Send them from your profile."
+    },
+    "publish": {
+      "title": "Your vehicles will be published once your identity is verified",
+      "text": "You can prepare your listings now. Renters will only see them once the BudaxDrive team has verified your ID and selfie."
     }
   }
 }

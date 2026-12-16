@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useOnChange } from '@/hooks/useOnChange';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 import toast from 'react-hot-toast';
 import { declareMobileMoney, paymentErrorField, type DeclaredProvider, type PaymentErrorField } from '@/lib/payments';
-import { BadgeCheck, BadgeAlert, User, Mail, Phone, Building2, Shield, AlertTriangle, CheckCircle, XCircle, Edit2, Save, X, Camera, Upload, Lock, Crown, Loader2, Trash2, Download } from 'lucide-react';
+import { BadgeCheck, FileCheck, Hourglass, User, Mail, Phone, Building2, Shield, AlertTriangle, CheckCircle, XCircle, Edit2, Save, X, Camera, Upload, Lock, Crown, Loader2, Trash2, Download, type LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import UnifiedPaymentModal from '@/app/components/payment/UnifiedPaymentModal';
@@ -16,70 +16,97 @@ import ConfirmDeleteAccountModal from './ConfirmDeleteAccountModal';
 import ConnectedDevices from './ConnectedDevices';
 import NotificationSettings from './NotificationSettings';
 import ChangePassword from './ChangePassword';
-import { Dialog, DialogHeader, DialogTitle, DialogBody, Button, Badge, FieldError, FormAlert, type BadgeVariant } from '@/app/components/ui';
+import { Dialog, DialogHeader, DialogTitle, DialogBody, Button, FieldError, FormAlert } from '@/app/components/ui';
 import { useFieldErrors, serverErrorField, focusFirstError, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { cn } from '@/lib/cn';
 import { useSiteConfig } from '@/lib/siteConfig';
 import { formatNumber } from '@/lib/formatNumber';
+import { useMarketplaceMode } from '@/lib/mode';
 
-type VerificationStatus = 'verified' | 'pending' | 'none';
+/** État d'un document d'identité, visible sur sa ligne (et pas seulement dans le message de succès). */
+type DocumentState = 'verified' | 'pending' | 'none' | 'toResend';
+type KycDocument = 'IDENTITY' | 'DRIVING_LICENSE' | 'SELFIE';
+/** Ce que le compte veut faire : la liste des documents demandés en dépend. */
+type KycPurpose = 'book' | 'publish';
 
-function getVerificationStatus(isVerified?: boolean, documentUrl?: string): VerificationStatus {
-  if (isVerified) return 'verified';
-  if (documentUrl) return 'pending';
-  return 'none';
+/**
+ * Documents demandés, mêmes règles que le serveur (User.canBookVehicles / canPublishVehicles) et
+ * que l'app : réserver = pièce + permis + selfie (on conduit et on repart avec la voiture) ;
+ * publier = pièce + selfie (on peut louer sa voiture sans la conduire).
+ */
+const KYC_DOCUMENTS: Record<KycPurpose, KycDocument[]> = {
+  book: ['IDENTITY', 'DRIVING_LICENSE', 'SELFIE'],
+  publish: ['IDENTITY', 'SELFIE'],
+};
+
+function getDocumentState(isVerified?: boolean, documentUrl?: string, accountStatus?: string): DocumentState {
+  // Compte entièrement vérifié par l'équipe (même sans le détail par document) : tout est vérifié,
+  // comme pour le serveur (User.canBookVehicles / canPublishVehicles).
+  if (isVerified || accountStatus === 'COMPLETE_VERIFIED') return 'verified';
+  if (!documentUrl) return 'none';
+  // Dossier refusé ou documents demandés par l'équipe : ce qui n'est pas vérifié est à renvoyer.
+  if (accountStatus === 'REJECTED' || accountStatus === 'ADDITIONAL_INFO_REQUIRED') return 'toResend';
+  return 'pending';
 }
 
-const VERIFICATION_TONE: Record<VerificationStatus, { panel: string; badge: BadgeVariant; icon: 'check' | 'alert'; iconClass: string }> = {
+// Textes foncés en clair (lisibles sur fond blanc), vifs en sombre ; mêmes couleurs que l'app.
+const DOCUMENT_TONE: Record<DocumentState, { panel: string; text: string; Icon: LucideIcon }> = {
   verified: {
-    panel: 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700',
-    badge: 'success',
-    icon: 'check',
-    iconClass: 'text-green-600 dark:text-green-400',
+    panel: 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700',
+    text: 'text-green-700 dark:text-green-400',
+    Icon: BadgeCheck,
   },
+  // Envoyé, pas encore vérifié : la coche sur le document montre que l'envoi a abouti.
   pending: {
-    panel: 'bg-primary/10 dark:bg-primary/20 border-primary/20 dark:border-primary/30',
-    badge: 'primary',
-    icon: 'alert',
-    iconClass: 'text-primary',
+    panel: 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-700',
+    text: 'text-blue-700 dark:text-blue-400',
+    Icon: FileCheck,
   },
   none: {
-    panel: 'bg-muted border-border',
-    badge: 'neutral',
-    icon: 'alert',
-    iconClass: 'text-muted-foreground',
+    panel: 'bg-card border-border',
+    text: 'text-muted-foreground',
+    Icon: Upload,
+  },
+  toResend: {
+    panel: 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700',
+    text: 'text-red-700 dark:text-red-400',
+    Icon: AlertTriangle,
   },
 };
 
-// ✅ Unifie les 3 blocs identité/permis/selfie, qui recalculaient chacun leur
-// propre bordure/fond/badge à partir du même triplet verified/pending/none
-// (avec des gris bruts sans variante dark: par endroits). Le contenu
-// d'upload (propre à chaque document) reste passé en `children`.
+// ✅ Une carte par document : icône et couleur selon l'état, état écrit sous le nom du document,
+// et l'action utile passée en `children` (envoyer, remplacer, renvoyer ; rien une fois vérifié).
 function VerificationItemCard({
+  document,
   label,
-  status,
+  state,
   statusLabel,
+  uploading = false,
   children,
 }: {
+  document: KycDocument;
   label: string;
-  status: VerificationStatus;
+  state: DocumentState;
   statusLabel: string;
+  uploading?: boolean;
   children?: React.ReactNode;
 }) {
-  const tone = VERIFICATION_TONE[status];
-  const Icon = tone.icon === 'check' ? BadgeCheck : BadgeAlert;
+  const tone = DOCUMENT_TONE[state];
+  const Icon = uploading ? Loader2 : tone.Icon;
   return (
-    <div className={cn('p-3 rounded-lg border', tone.panel)}>
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Icon className={cn('w-5 h-5', tone.iconClass)} />
-            <span className="font-medium text-sm text-foreground">{label}</span>
-          </div>
-          <Badge variant={tone.badge}>{statusLabel}</Badge>
+    <div
+      data-kyc-document={document}
+      data-kyc-state={uploading ? 'uploading' : state}
+      className={cn('p-3 rounded-lg border', tone.panel)}
+    >
+      <div className="flex items-start gap-3">
+        <Icon aria-hidden="true" className={cn('w-6 h-6 shrink-0', uploading ? 'animate-spin text-primary' : tone.text)} />
+        <div className="min-w-0">
+          <p className="font-medium text-sm text-foreground">{label}</p>
+          <p className={cn('text-xs font-semibold', uploading ? 'text-primary' : tone.text)}>{statusLabel}</p>
         </div>
-        {status !== 'verified' && children}
       </div>
+      {state !== 'verified' && children}
     </div>
   );
 }
@@ -198,13 +225,36 @@ function WebcamModal({ onCapture, onClose, isProfilePicture = false }: { onCaptu
 // COMPOSANT PRINCIPAL
 // ==========================================
 
+function ProfileLoading() {
+  const t = useTranslations('profile');
+  return (
+    <div className="min-h-screen bg-primary/5 dark:bg-background flex items-center justify-center">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-4"></div>
+        <p className="text-lg text-foreground">{t('loadingProfile')}</p>
+      </div>
+    </div>
+  );
+}
+
+// useSearchParams (liens « Vérifier mon identité » avec ?verify=book|publish) exige une frontière Suspense.
 export default function ProfilePage() {
+  return (
+    <Suspense fallback={<ProfileLoading />}>
+      <ProfileContent />
+    </Suspense>
+  );
+}
+
+function ProfileContent() {
   const t = useTranslations('profile');
   const { config: siteConfig } = useSiteConfig();
   const tToast = useTranslations('toast.errors');
   const locale = useLocale();
   const router = useRouter();
   const { user, isLoading: isAuthLoading, refreshUser, logout } = useAuth();
+  const searchParams = useSearchParams();
+  const { mode } = useMarketplaceMode();
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -398,6 +448,8 @@ export default function ProfilePage() {
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>, docType: 'IDENTITY' | 'DRIVING_LICENSE' | 'SELFIE') => {
     const file = e.target.files?.[0];
+    // Vidé pour pouvoir renvoyer le même fichier (après une erreur, par exemple).
+    e.target.value = '';
     if (file) {
       processDocumentUpload(file, docType);
     }
@@ -535,14 +587,7 @@ export default function ProfilePage() {
   };
 
   if (isAuthLoading) {
-    return (
-      <div className="min-h-screen bg-primary/5 dark:bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-lg text-foreground">{t('loadingProfile')}</p>
-        </div>
-      </div>
-    );
+    return <ProfileLoading />;
   }
 
   if (!user && !isAuthLoading) {
@@ -561,8 +606,45 @@ export default function ProfilePage() {
     );
   }
 
-  const isFullyVerified = user?.isIdentityVerified && user?.isDrivingLicenseVerified && user?.isSelfieVerified;
-  const isPartiallyVerified = user?.isIdentityVerified || user?.isDrivingLicenseVerified || user?.isSelfieVerified;
+  // Lien « Vérifier mon identité » d'une réservation (verify=book) ou d'une annonce (verify=publish) ;
+  // sinon un propriétaire en mode propriétaire veut publier, les autres réserver (comme l'app).
+  const requestedPurpose = searchParams.get('verify');
+  const kycPurpose: KycPurpose = requestedPurpose === 'book' || requestedPurpose === 'publish'
+    ? requestedPurpose
+    : mode === 'HOST' ? 'publish' : 'book';
+  const kycDocuments = KYC_DOCUMENTS[kycPurpose];
+  const documentStates: Record<KycDocument, DocumentState> = {
+    IDENTITY: getDocumentState(user?.isIdentityVerified, user?.identityDocumentUrl, user?.verificationStatus),
+    DRIVING_LICENSE: getDocumentState(user?.isDrivingLicenseVerified, user?.drivingLicenseUrl, user?.verificationStatus),
+    SELFIE: getDocumentState(user?.isSelfieVerified, user?.selfieUrl, user?.verificationStatus),
+  };
+  const documentStatusLabel = (document: KycDocument) => {
+    if (uploadingDocType === document) return t('verification.uploading');
+    switch (documentStates[document]) {
+      case 'verified': return t('verification.statusVerified');
+      case 'pending': return t('verification.statusPendingReview');
+      case 'toResend': return t('verification.statusToResend');
+      default: return t('verification.statusNotSent');
+    }
+  };
+  // Même règle que le serveur pour ce que le compte veut faire (canBookVehicles / canPublishVehicles).
+  const isFullyVerified = Boolean(kycPurpose === 'book' ? user?.canBookVehicles : user?.canPublishVehicles);
+  const isPartiallyVerified = kycDocuments.some((document) => documentStates[document] === 'verified' || documentStates[document] === 'pending');
+  // Vérification en cours côté équipe : le serveur refuse les nouveaux envois jusqu'à la fin.
+  const kycLocked = user?.verificationStatus === 'VERIFICATION_IN_PROGRESS';
+  const kycTeamNotes = user?.verificationStatus === 'REJECTED' || user?.verificationStatus === 'ADDITIONAL_INFO_REQUIRED'
+    ? user.verificationNotes?.trim() || null
+    : null;
+  const canSendDocument = kycConsentGiven && !kycLocked && uploadingDocType === null;
+  // Bouton d'envoi : plein tant que le document manque ou doit être renvoyé, discret pour remplacer
+  // un document déjà envoyé ; grisé tant que l'accord n'est pas coché ou qu'un envoi est en cours.
+  const uploadButtonClass = (document: KycDocument) => cn(
+    'flex items-center justify-center gap-2 w-full px-3 py-2 text-sm font-medium rounded-md border transition-colors',
+    documentStates[document] === 'pending'
+      ? 'border-dashed border-border bg-card text-foreground hover:bg-muted'
+      : 'border-primary bg-primary text-primary-foreground hover:bg-primary/90',
+    canSendDocument ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed',
+  );
 
   return (
     <div className="min-h-screen bg-primary/5 dark:bg-background py-8 px-4">
@@ -634,7 +716,9 @@ export default function ProfilePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-6">
-            <div className={`p-6 rounded-2xl shadow-lg border-2 transition-all ${
+            {/* Ancre des liens « Vérifier mon identité » (réservation, ajout de voiture, mes véhicules).
+                Seuls les documents utiles au compte sont demandés (voir KYC_DOCUMENTS). */}
+            <div id="verification" data-kyc-purpose={kycPurpose} className={`scroll-mt-24 p-6 rounded-2xl shadow-lg border-2 transition-all ${
               isFullyVerified
                 ? 'bg-green-50 dark:bg-green-900/20 border-green-500'
                 : isPartiallyVerified
@@ -642,7 +726,7 @@ export default function ProfilePage() {
                 : 'bg-red-50 dark:bg-red-900/20 border-red-500'
             }`}>
               <div className="flex items-center gap-3 mb-4">
-                <Shield className={`w-8 h-8 ${
+                <Shield className={`w-8 h-8 shrink-0 ${
                   isFullyVerified
                     ? 'text-green-600 dark:text-green-400'
                     : isPartiallyVerified
@@ -653,22 +737,37 @@ export default function ProfilePage() {
                   <h3 className="font-bold text-lg text-foreground">{t('verification.statusTitle')}</h3>
                   <p className={`text-sm font-medium ${
                     isFullyVerified
-                      ? 'text-green-600 dark:text-green-400'
+                      ? 'text-green-700 dark:text-green-400'
                       : isPartiallyVerified
-                      ? 'text-orange-600 dark:text-orange-400'
-                      : 'text-red-600 dark:text-red-400'
+                      ? 'text-orange-700 dark:text-orange-400'
+                      : 'text-red-700 dark:text-red-400'
                   }`}>
                     {isFullyVerified
-                      ? t('verification.fullyVerified')
-                      : isPartiallyVerified
-                      ? t('verification.partiallyVerified')
-                      : t('verification.notVerified')}
+                      ? t(kycPurpose === 'book' ? 'verification.verifiedForBook' : 'verification.verifiedForPublish')
+                      : t(kycPurpose === 'book' ? 'verification.requiredForBook' : 'verification.requiredForPublish')}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-3 mt-4">
                 {!isFullyVerified && (
+                  <p className="text-sm text-foreground">{t('verification.sectionHint')}</p>
+                )}
+
+                {/* Dossier refusé ou documents demandés : le message de l'équipe dit quoi corriger. */}
+                {!isFullyVerified && kycTeamNotes && (
+                  <div role="alert" className="flex items-start gap-2 p-3 rounded-lg border border-red-300 bg-red-50 text-red-700 dark:border-red-700 dark:bg-red-900/20 dark:text-red-400">
+                    <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    <p className="text-xs font-semibold">{t('verification.teamMessage', { notes: kycTeamNotes })}</p>
+                  </div>
+                )}
+
+                {!isFullyVerified && (kycLocked ? (
+                  <div role="status" className="flex items-start gap-2 p-3 rounded-lg border border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-400">
+                    <Hourglass className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    <p className="text-xs font-semibold">{t('verification.inProgress')}</p>
+                  </div>
+                ) : (
                   <label className="flex items-start gap-2 p-3 rounded-lg border border-border bg-muted/40 cursor-pointer">
                     <input
                       type="checkbox"
@@ -678,130 +777,121 @@ export default function ProfilePage() {
                     />
                     <span className="text-xs text-muted-foreground">{t('verification.consentLabel')}</span>
                   </label>
-                )}
+                ))}
 
                 {/* BLOC PIÈCE D'IDENTITÉ */}
-                <VerificationItemCard
-                  label={t('verification.identityLabel')}
-                  status={getVerificationStatus(user?.isIdentityVerified, user?.identityDocumentUrl)}
-                  statusLabel={
-                    user?.isIdentityVerified
-                      ? t('verification.statusVerified')
-                      : user?.identityDocumentUrl
-                      ? t('verification.statusPendingReview')
-                      : t('verification.statusNotSent')
-                  }
-                >
-                  <div className="mt-2">
-                    <label className={cn('flex items-center justify-center gap-2 w-full px-3 py-2 text-sm font-medium rounded-md border border-dashed border-border hover:bg-muted cursor-pointer transition-colors', uploadingDocType === 'IDENTITY' && 'opacity-50 cursor-wait')}>
-                      <Upload className="w-4 h-4" />
-                      {uploadingDocType === 'IDENTITY'
-                        ? t('verification.uploading')
-                        : user?.identityDocumentUrl
-                          ? t('verification.replaceIdentity')
-                          : t('verification.uploadIdentity')}
-                      <input
-                        type="file"
-                        accept="image/*,.pdf"
-                        className="hidden"
-                        onChange={(e) => handleFileInputChange(e, 'IDENTITY')}
-                        disabled={uploadingDocType !== null || !kycConsentGiven}
-                      />
-                    </label>
-                    <p className="text-[10px] text-center text-muted-foreground mt-1 flex items-center justify-center">
-                      <Lock className="w-3 h-3 mr-1" /> {t('verification.secureTransfer')}
-                    </p>
-                  </div>
-                </VerificationItemCard>
+                {kycDocuments.includes('IDENTITY') && (
+                  <VerificationItemCard
+                    document="IDENTITY"
+                    label={t('verification.identityLabel')}
+                    state={documentStates.IDENTITY}
+                    statusLabel={documentStatusLabel('IDENTITY')}
+                    uploading={uploadingDocType === 'IDENTITY'}
+                  >
+                    {!kycLocked && (
+                      <div className="mt-3">
+                        <label className={cn(uploadButtonClass('IDENTITY'), 'focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2')}>
+                          <Upload className="w-4 h-4" aria-hidden="true" />
+                          {user?.identityDocumentUrl ? t('verification.replaceIdentity') : t('verification.uploadIdentity')}
+                          <input
+                            type="file"
+                            accept="image/*,.pdf"
+                            className="sr-only"
+                            onChange={(e) => handleFileInputChange(e, 'IDENTITY')}
+                            disabled={!canSendDocument}
+                          />
+                        </label>
+                        <p className="text-[10px] text-center text-muted-foreground mt-1 flex items-center justify-center">
+                          <Lock className="w-3 h-3 mr-1" /> {t('verification.secureTransfer')}
+                        </p>
+                      </div>
+                    )}
+                  </VerificationItemCard>
+                )}
 
-                {/* BLOC PERMIS DE CONDUIRE */}
-                <VerificationItemCard
-                  label={t('verification.licenseLabel')}
-                  status={getVerificationStatus(user?.isDrivingLicenseVerified, user?.drivingLicenseUrl)}
-                  statusLabel={
-                    user?.isDrivingLicenseVerified
-                      ? t('verification.statusVerified')
-                      : user?.drivingLicenseUrl
-                      ? t('verification.statusPendingReview')
-                      : t('verification.statusNotSent')
-                  }
-                >
-                  <div className="mt-2">
-                    <label className={cn('flex items-center justify-center gap-2 w-full px-3 py-2 text-sm font-medium rounded-md border border-dashed border-border hover:bg-muted cursor-pointer transition-colors', uploadingDocType === 'DRIVING_LICENSE' && 'opacity-50 cursor-wait')}>
-                      <Upload className="w-4 h-4" />
-                      {uploadingDocType === 'DRIVING_LICENSE'
-                        ? t('verification.uploading')
-                        : user?.drivingLicenseUrl
-                          ? t('verification.replaceLicense')
-                          : t('verification.uploadLicense')}
-                      <input
-                        type="file"
-                        accept="image/*,.pdf"
-                        className="hidden"
-                        onChange={(e) => handleFileInputChange(e, 'DRIVING_LICENSE')}
-                        disabled={uploadingDocType !== null || !kycConsentGiven}
-                      />
-                    </label>
-                    <p className="text-[10px] text-center text-muted-foreground mt-1 flex items-center justify-center">
-                      <Lock className="w-3 h-3 mr-1" /> {t('verification.secureTransfer')}
-                    </p>
-                  </div>
-                </VerificationItemCard>
+                {/* BLOC PERMIS DE CONDUIRE (pour réserver seulement : on conduit la voiture) */}
+                {kycDocuments.includes('DRIVING_LICENSE') && (
+                  <VerificationItemCard
+                    document="DRIVING_LICENSE"
+                    label={t('verification.licenseLabel')}
+                    state={documentStates.DRIVING_LICENSE}
+                    statusLabel={documentStatusLabel('DRIVING_LICENSE')}
+                    uploading={uploadingDocType === 'DRIVING_LICENSE'}
+                  >
+                    {!kycLocked && (
+                      <div className="mt-3">
+                        <label className={cn(uploadButtonClass('DRIVING_LICENSE'), 'focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2')}>
+                          <Upload className="w-4 h-4" aria-hidden="true" />
+                          {user?.drivingLicenseUrl ? t('verification.replaceLicense') : t('verification.uploadLicense')}
+                          <input
+                            type="file"
+                            accept="image/*,.pdf"
+                            className="sr-only"
+                            onChange={(e) => handleFileInputChange(e, 'DRIVING_LICENSE')}
+                            disabled={!canSendDocument}
+                          />
+                        </label>
+                        <p className="text-[10px] text-center text-muted-foreground mt-1 flex items-center justify-center">
+                          <Lock className="w-3 h-3 mr-1" /> {t('verification.secureTransfer')}
+                        </p>
+                      </div>
+                    )}
+                  </VerificationItemCard>
+                )}
 
                 {/* BLOC SELFIE AVEC WEBCAM INTÉGRÉE */}
-                <VerificationItemCard
-                  label={t('verification.selfieLabel')}
-                  status={getVerificationStatus(user?.isSelfieVerified, user?.selfieUrl)}
-                  statusLabel={
-                    user?.isSelfieVerified
-                      ? t('verification.statusVerified')
-                      : user?.selfieUrl
-                      ? t('verification.statusPendingReview')
-                      : t('verification.statusNotSent')
-                  }
-                >
-                  <div className="mt-2">
-                    <div className="mb-3 text-center bg-muted/50 p-3 rounded-md border border-border">
-                      <p className="text-xs font-medium text-foreground mb-1">
-                        {t('verification.selfieHintTitle')}
-                      </p>
-                      <p className="text-[11px] text-primary/80">
-                        {t('verification.selfieHintText')}
-                      </p>
-                    </div>
+                {kycDocuments.includes('SELFIE') && (
+                  <VerificationItemCard
+                    document="SELFIE"
+                    label={t('verification.selfieLabel')}
+                    state={documentStates.SELFIE}
+                    statusLabel={documentStatusLabel('SELFIE')}
+                    uploading={uploadingDocType === 'SELFIE'}
+                  >
+                    {!kycLocked && (
+                      <div className="mt-3">
+                        <div className="mb-3 text-center bg-muted/50 p-3 rounded-md border border-border">
+                          <p className="text-xs font-medium text-foreground mb-1">
+                            {t('verification.selfieHintTitle')}
+                          </p>
+                          <p className="text-[11px] text-primary/80">
+                            {t('verification.selfieHintText')}
+                          </p>
+                        </div>
 
-                    <div className="flex flex-col sm:flex-row gap-3">
-                      <button
-                        onClick={() => setShowWebcamModal(true)}
-                        disabled={uploadingDocType !== null || !kycConsentGiven}
-                        className={cn('flex-1 flex items-center justify-center gap-2 px-3 py-3 text-sm font-medium rounded-lg border-2 border-border hover:border-primary hover:bg-primary/5 cursor-pointer transition-all', uploadingDocType === 'SELFIE' && 'opacity-50 cursor-wait')}
-                      >
-                        <Camera className="w-5 h-5 text-muted-foreground" />
-                        <span className="text-foreground">
-                          {uploadingDocType === 'SELFIE' ? t('verification.sending') : t('verification.takePhoto')}
-                        </span>
-                      </button>
+                        {/* Côte à côte quand la carte prend toute la largeur ; l'un sous l'autre dans la
+                            colonne étroite des grands écrans (sinon « Prendre / une / photo »). */}
+                        <div className="flex flex-col sm:flex-row lg:flex-col gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setShowWebcamModal(true)}
+                            disabled={!canSendDocument}
+                            className={cn('flex-1 flex items-center justify-center gap-2 px-3 py-3 text-sm font-medium rounded-lg border-2 border-border bg-card transition-all', canSendDocument ? 'cursor-pointer hover:border-primary hover:bg-primary/5' : 'opacity-50 cursor-not-allowed')}
+                          >
+                            <Camera className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                            <span className="text-foreground">{t('verification.takePhoto')}</span>
+                          </button>
 
-                      <label className={cn('flex-1 flex items-center justify-center gap-2 px-3 py-3 text-sm font-medium rounded-lg border-2 border-border hover:border-primary hover:bg-primary/5 cursor-pointer transition-all', uploadingDocType === 'SELFIE' && 'opacity-50 cursor-wait')}>
-                        <Upload className="w-5 h-5 text-muted-foreground" />
-                        <span className="text-foreground">
-                          {uploadingDocType === 'SELFIE' ? t('verification.sending') : t('verification.uploadFile')}
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleFileInputChange(e, 'SELFIE')}
-                          disabled={uploadingDocType !== null || !kycConsentGiven}
-                        />
-                      </label>
-                    </div>
+                          <label className={cn('flex-1 flex items-center justify-center gap-2 px-3 py-3 text-sm font-medium rounded-lg border-2 border-border bg-card transition-all focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2', canSendDocument ? 'cursor-pointer hover:border-primary hover:bg-primary/5' : 'opacity-50 cursor-not-allowed')}>
+                            <Upload className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                            <span className="text-foreground">{t('verification.uploadFile')}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="sr-only"
+                              onChange={(e) => handleFileInputChange(e, 'SELFIE')}
+                              disabled={!canSendDocument}
+                            />
+                          </label>
+                        </div>
 
-                    <p className="text-[10px] text-center text-muted-foreground mt-3 flex items-center justify-center">
-                      <Lock className="w-3 h-3 mr-1" /> {t('verification.secureTransfer')}
-                    </p>
-                  </div>
-                </VerificationItemCard>
+                        <p className="text-[10px] text-center text-muted-foreground mt-3 flex items-center justify-center">
+                          <Lock className="w-3 h-3 mr-1" /> {t('verification.secureTransfer')}
+                        </p>
+                      </div>
+                    )}
+                  </VerificationItemCard>
+                )}
 
               </div>
             </div>

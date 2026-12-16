@@ -52,6 +52,14 @@ interface User {
   preferredMode?: 'RENTER' | 'HOST';
   accountType?: 'PERSONAL' | 'COMPANY';
   locale?: string;
+  // Identité vérifiée par l'équipe, règle du serveur (User.canPublishVehicles / canBookVehicles) :
+  // pièce d'identité + selfie pour mettre une voiture en ligne, pièce + permis + selfie pour réserver.
+  canPublishVehicles?: boolean;
+  canBookVehicles?: boolean;
+  // Statut du dossier (VerificationStatus du serveur) et message de l'équipe (refus, demande).
+  verificationStatus?: 'NOT_VERIFIED' | 'BASIC_VERIFIED' | 'DOCUMENTS_SUBMITTED' | 'VERIFICATION_IN_PROGRESS'
+    | 'COMPLETE_VERIFIED' | 'ADDITIONAL_INFO_REQUIRED' | 'REJECTED';
+  verificationNotes?: string;
 }
 
 interface AuthContextType {
@@ -171,6 +179,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           preferredMode: profileData.preferredMode ?? (profileData.role === 'OWNER' ? 'HOST' : 'RENTER'),
           accountType: profileData.accountType,
           locale: profileData.locale,
+          // Serveur plus ancien (champs absents) : même règle, déduite des cases vérifiées.
+          canPublishVehicles: typeof profileData.canPublishVehicles === 'boolean'
+            ? profileData.canPublishVehicles
+            : profileData.verificationStatus !== 'REJECTED'
+              && (profileData.verificationStatus === 'COMPLETE_VERIFIED' || (identityVerified && selfieVerified)),
+          canBookVehicles: typeof profileData.canBookVehicles === 'boolean'
+            ? profileData.canBookVehicles
+            : profileData.verificationStatus !== 'REJECTED'
+              && (profileData.verificationStatus === 'COMPLETE_VERIFIED' || (identityVerified && licenseVerified && selfieVerified)),
+          verificationStatus: profileData.verificationStatus ?? undefined,
+          verificationNotes: profileData.verificationNotes ?? undefined,
         };
 
         setUser(userData);

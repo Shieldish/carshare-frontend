@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Calendar, MapPin, Fuel, Settings, Users, Car, Building2, CheckCircle, XCircle, User, ShieldAlert, MessageCircle, Zap, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, MapPin, Fuel, Settings, Users, Car, Building2, CheckCircle, XCircle, User, MessageCircle, Zap, Clock, Expand } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Vehicle } from '@/types/vehicle';
 import { useAuth } from '@/context/AuthContext';
@@ -16,6 +16,8 @@ import { Badge, Button } from '@/app/components/ui';
 import { formatNumber } from '@/lib/formatNumber';
 import { messagingApi } from '@/lib/messaging';
 import ReportButton from '@/app/components/ReportButton';
+import IdentityVerificationNotice from '@/app/components/IdentityVerificationNotice';
+import ImageLightbox from '@/app/components/ImageLightbox';
 import { apiErrorText } from '@/lib/apiErrorMessages';
 import { VEHICLE_PLACEHOLDER, showVehiclePlaceholder } from '@/lib/vehicleImage';
 
@@ -49,6 +51,9 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(!initialVehicle);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  // Visionneuse plein écran des photos (clic sur la photo ou sur « Agrandir »).
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const closeLightbox = useCallback(() => setLightboxOpen(false), []);
 
   // 🛡️ NOUVEL ÉTAT POUR L'ALERTE PERMIS DE CONDUIRE
   const [showVerificationAlert, setShowVerificationAlert] = useState(false);
@@ -90,15 +95,16 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vehicleId]);
 
-  // MODIFIÉ : Affiche le formulaire si connecté ET permis vérifié
+  // Affiche le formulaire si connecté ET identité vérifiée pour réserver
   const handleBookingClick = useCallback(() => {
     if (!user) {
       router.push(`/login?redirect=/vehicles/${vehicle?.id}`);
       return;
     }
 
-    // 🛡️ LE GARDIEN : Vérification du permis de conduire
-    if (!user.isDrivingLicenseVerified) {
+    // 🛡️ LE GARDIEN : même règle que le serveur (pièce d'identité, permis et selfie vérifiés,
+    // User.canBookVehicles), et même message que la page de réservation et l'app.
+    if (user.canBookVehicles === false) {
       setShowVerificationAlert(true);
       return;
     }
@@ -138,6 +144,8 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
+      // Visionneuse ouverte : c'est elle qui gère les flèches (sinon on avancerait de deux photos).
+      if (lightboxOpen) return;
       if (!vehicle?.images || vehicle.images.length <= 1) return;
 
       if (e.key === 'ArrowLeft') {
@@ -149,7 +157,7 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [vehicle?.images, goToPreviousImage, goToNextImage]);
+  }, [vehicle?.images, goToPreviousImage, goToNextImage, lightboxOpen]);
 
   // Fonction pour obtenir l'affichage de la localisation - MODIFIÉE
   const getLocationDisplay = (vehicle: Vehicle): string => {
@@ -213,6 +221,8 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
 
   const currentImage = availableImages[currentImageIndex];
   const hasMultipleImages = availableImages.length > 1;
+  // Pas de visionneuse pour l'image neutre affichée quand l'annonce n'a aucune photo.
+  const hasRealImages = (vehicle.images?.length ?? 0) > 0;
   const locationDisplay = getLocationDisplay(vehicle);
 
   return (
@@ -253,6 +263,18 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
               />
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent"></div>
+
+              {hasRealImages && (
+                // Toute la photo ouvre la visionneuse, comme sur Airbnb ou Turo. Pour le clavier et
+                // les lecteurs d'écran, c'est le bouton « Agrandir » (en haut à droite) qui porte l'action.
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onClick={() => setLightboxOpen(true)}
+                  className="absolute inset-0 cursor-zoom-in"
+                />
+              )}
 
               {hasMultipleImages && (
                 <>
@@ -301,6 +323,18 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
                     {currentImageIndex + 1} / {availableImages.length}
                   </span>
                 </div>
+              )}
+
+              {hasRealImages && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label={t('gallery.open', { current: currentImageIndex + 1, total: availableImages.length })}
+                  className="absolute top-6 right-6 inline-flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <Expand className="h-4 w-4" aria-hidden="true" />
+                  {t('gallery.expand')}
+                </button>
               )}
             </div>
 
@@ -454,27 +488,9 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
                 )}
               </div>
 
-              {/* 🛡️ MESSAGE D'ALERTE SI PERMIS NON VÉRIFIÉ */}
+              {/* 🛡️ IDENTITÉ À FAIRE VÉRIFIER AVANT DE RÉSERVER (mène aux documents demandés du profil) */}
               {showVerificationAlert && (
-                <div className="mb-4 bg-orange-50 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-800 rounded-lg p-4 animate-fade-in-up">
-                  <div className="flex items-start">
-                    <ShieldAlert className="w-5 h-5 text-orange-600 dark:text-orange-400 mt-0.5 flex-shrink-0" />
-                    <div className="ml-3">
-                      <h4 className="text-sm font-bold text-orange-800 dark:text-orange-200">
-                        {t('licenseRequiredTitle')}
-                      </h4>
-                      <p className="text-sm text-orange-700 dark:text-orange-300 mt-1">
-                        {t('licenseRequiredText')}
-                      </p>
-                      <button
-                        onClick={() => router.push('/profile')}
-                        className="mt-3 text-sm bg-orange-600 hover:bg-orange-700 text-white py-1.5 px-4 rounded-md font-medium transition-colors"
-                      >
-                        {t('verifyLicenseButton')}
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <IdentityVerificationNotice purpose="book" className="mb-4 animate-fade-in-up" />
               )}
 
               {/* Réservation instantanée ou sur demande (le propriétaire répond sous 24 h). */}
@@ -658,6 +674,16 @@ export default function VehicleDetailPage({ initialVehicle = null, vehicleId: ve
 
         <VehicleReviews vehicleId={vehicle.id} />
       </div>
+
+      {lightboxOpen && hasRealImages && (
+        <ImageLightbox
+          images={vehicle.images}
+          index={currentImageIndex}
+          onIndexChange={setCurrentImageIndex}
+          onClose={closeLightbox}
+          title={`${vehicle.make} ${vehicle.model}`}
+        />
+      )}
     </div>
   );
 }

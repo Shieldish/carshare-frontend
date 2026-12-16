@@ -17,7 +17,9 @@ export default function BecomeHostPage() {
   const router = useRouter();
   const { user } = useAuth();
   const { isHost, switchMode, pending } = useMarketplaceMode();
-  const verified = Boolean(user?.isIdentityVerified && user?.isDrivingLicenseVerified && user?.isSelfieVerified);
+  // Étape « identité » faite quand le serveur autorise la mise en ligne (pièce + selfie vérifiés) ;
+  // le permis n'est pas exigé pour proposer sa voiture.
+  const verified = user?.canPublishVehicles === true;
 
   const steps = [
     { icon: ShieldCheck, key: 'identity', done: verified },

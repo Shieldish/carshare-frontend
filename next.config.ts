@@ -3,6 +3,13 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+// Site compilé pour un serveur sur cet ordinateur (lancement local, démonstration) : les photos des
+// voitures viennent alors elles aussi de localhost (ports 8083, 8183...). Next 16 refuse par défaut
+// d'optimiser une image servie par une adresse locale (protection contre les requêtes forgées) : sans
+// cette exception, chaque photo du site local tombait sur l'image neutre. En production (API publique,
+// photos sur Cloudinary), rien ne change : la protection reste active.
+const LOCAL_BACKEND = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(process.env.NEXT_PUBLIC_API_URL ?? '');
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   async rewrites() {
@@ -18,8 +25,11 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   // Configuration des images
   images: {
+    dangerouslyAllowLocalIP: LOCAL_BACKEND,
     // Domaines autorisés pour les images externes
     remotePatterns: [
+      // Serveur local : localhost sur n'importe quel port (serveurs de photos 8083, 8183...).
+      ...(LOCAL_BACKEND ? [{ protocol: 'http' as const, hostname: 'localhost', pathname: '/**' }] : []),
       {
         protocol: 'http',
         hostname: 'localhost',

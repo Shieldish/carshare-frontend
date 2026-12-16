@@ -1,7 +1,7 @@
 // Fichier: src/context/NotificationContext.tsx
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { ensureAccessToken } from '@/lib/authTokens';
 // ⚡ @stomp/stompjs et sockjs-client ne sont importés dynamiquement (voir plus bas, dans l'effet
 // de connexion) qu'au moment où une connexion WebSocket est réellement sur le point d'être
@@ -32,6 +32,28 @@ interface NotificationContextType {
   refreshNotifications: () => Promise<void>;
 }
 
+/**
+ * Notifications qui changent le compte lui-même : vérification faite ou refusée, suspension, fin
+ * d'abonnement, paiement d'abonnement ou d'inscription refusé, rôles changés. Le serveur envoie aussi
+ * « #refresh » (compte vérifié) ; les liens vers /profile concernent le compte, eux aussi.
+ * Même règle que l'app mobile (notification_provider.dart).
+ */
+const ACCOUNT_NOTIFICATION_TYPES = new Set([
+  'ACCOUNT_VERIFIED',
+  'VERIFICATION_REJECTED',
+  'DOCUMENT_EXPIRED_SUSPENDED',
+  'SUBSCRIPTION_EXPIRED',
+  'PAYMENT_REJECTED',
+  'STAFF_CHANGE_APPLIED',
+]);
+
+function changesAccount(notification: { link?: string | null; type?: string | null }): boolean {
+  const link = notification.link ?? '';
+  return link === '#refresh'
+    || link.startsWith('/profile')
+    || (notification.type != null && ACCOUNT_NOTIFICATION_TYPES.has(notification.type));
+}
+
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 export const useNotifications = () => {
@@ -43,10 +65,16 @@ export const useNotifications = () => {
 };
 
 export const NotificationProvider = ({ children }: { children: ReactNode }) => {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, refreshUser } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const pathname = usePathname();
+
+  // Toujours la dernière version, sans rouvrir le temps réel quand elle change.
+  const refreshUserRef = useRef(refreshUser);
+  useEffect(() => {
+    refreshUserRef.current = refreshUser;
+  }, [refreshUser]);
 
   // Déconnexion : on oublie les notifications de l'utilisateur précédent.
   if (!isLoading && !user?.id && (notifications.length > 0 || unreadCount > 0)) {
@@ -143,6 +171,9 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
               const newNotification: Notification = JSON.parse(message.body);
               setNotifications(prev => [newNotification, ...prev]);
               setUnreadCount(prev => prev + 1);
+              // Elle change le compte (vérification faite…) : il est rechargé tout de suite, les
+              // nouveaux droits s'appliquent sans recharger la page ni se reconnecter.
+              if (changesAccount(newNotification)) void refreshUserRef.current();
             } catch (error) {
               console.error('❌ Error parsing notification:', error);
             }

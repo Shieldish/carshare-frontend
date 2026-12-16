@@ -38,6 +38,10 @@ export interface StaffMember {
   roles: StaffRole[];
   conflicts: StaffRole[][];
   pendingRequest: boolean;
+  /** Compte pas encore activé : lien envoyé (sentAt), valable jusqu'à expiresAt. */
+  invitationPending?: boolean;
+  invitationSentAt?: string | null;
+  invitationExpiresAt?: string | null;
 }
 
 export type ChangeRequestStatus = 'PENDING' | 'APPLIED' | 'REJECTED' | 'CANCELLED';
@@ -63,6 +67,8 @@ export interface ChangeRequest {
   canApprove: boolean;
   canCancel: boolean;
   soloApprovalAvailableAt: string | null;
+  /** Nouvelle personne invitée (compte créé pour l'équipe, pas encore activé). */
+  invitation?: boolean;
 }
 
 export interface AuditEntry {

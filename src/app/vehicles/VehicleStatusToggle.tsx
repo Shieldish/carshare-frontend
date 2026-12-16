@@ -10,13 +10,18 @@ interface Props {
   initialIsActive: boolean;
   adminStatus: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
   onActiveChange: (newIsActive: boolean) => void;
+  /** Identité du propriétaire pas encore vérifiée : le serveur cache ses voitures aux locataires. */
+  awaitingIdentity?: boolean;
 }
 
-export default function VehicleStatusToggle({ vehicleId, initialIsActive, adminStatus, onActiveChange }: Props) {
+export default function VehicleStatusToggle({ vehicleId, initialIsActive, adminStatus, onActiveChange, awaitingIdentity = false }: Props) {
   const t = useTranslations('vehicles.myVehicles');
   const [isActive, setIsActive] = useState(initialIsActive);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Le choix du propriétaire (interrupteur) est gardé, mais on ne lui affiche pas « Visible » tant
+  // que les locataires ne voient pas la voiture.
+  const offlineUntilVerified = awaitingIdentity && adminStatus === 'APPROVED' && isActive;
 
   // Le bouton est désactivé si la voiture n'est pas approuvée ou si une mise à jour est en cours
   const isDisabled = adminStatus !== 'APPROVED' || isUpdating;
@@ -71,12 +76,15 @@ export default function VehicleStatusToggle({ vehicleId, initialIsActive, adminS
               className={`${isActive ? 'translate-x-5' : 'translate-x-0'} ${toggleClasses}`}
               />
           </button>
-          <span className={`text-sm font-medium ${isActive ? 'text-green-700' : 'text-gray-500'}`}>
-              {isUpdating ? '...' : (isActive ? t('visible') : t('hidden'))}
+          <span className={`text-sm font-medium ${offlineUntilVerified ? 'text-amber-700 dark:text-amber-400' : isActive ? 'text-green-700' : 'text-gray-500'}`}>
+              {isUpdating ? '...' : offlineUntilVerified ? t('awaitingIdentity') : (isActive ? t('visible') : t('hidden'))}
           </span>
       </div>
 
       {/* Messages d'état pour guider l'utilisateur */}
+      {offlineUntilVerified && (
+        <p className="text-xs text-amber-700 dark:text-amber-400 mt-1 font-semibold text-right">{t('awaitingIdentityHint')}</p>
+      )}
       {adminStatus === 'PENDING_APPROVAL' && (
         <p className="text-xs text-orange-500 mt-1 font-semibold">{t('pendingApprovalLabel')}</p>
       )}

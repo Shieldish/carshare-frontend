@@ -2,10 +2,9 @@
 
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import Link from 'next/link';
 import AddVehicleForm from '@/app/components/forms/AddVehicleForm';
 import { useAuth } from '@/context/AuthContext';
-import { ShieldAlert, ArrowRight } from 'lucide-react'; // Ajout des icônes
+import IdentityVerificationNotice from '@/app/components/IdentityVerificationNotice';
 import { useTranslations } from 'next-intl';
 
 export default function AddVehiclePage() {
@@ -30,36 +29,6 @@ export default function AddVehiclePage() {
 
   if (!user) {
     return null;
-  }
-
-  // 🛡️ LE GARDIEN : Vérification de l'identité
-  if (!user.isIdentityVerified) {
-    return (
-      <div className="min-h-screen bg-primary/5 dark:bg-gray-900 flex items-center justify-center p-4">
-        <div className="bg-white dark:bg-gray-800 max-w-lg w-full rounded-2xl shadow-xl p-6 sm:p-8 text-center border-t-4 border-orange-500">
-          <ShieldAlert className="w-20 h-20 text-orange-500 mx-auto mb-6" />
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-            {t('verificationRequiredTitle')}
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-8">
-            {t('verificationRequiredText')}
-          </p>
-          <Link
-            href="/profile"
-            className="inline-flex items-center justify-center w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-xl transition-all duration-200"
-          >
-            {t('verifyNowButton')}
-            <ArrowRight className="w-5 h-5 ml-2" />
-          </Link>
-          <button
-            onClick={() => router.back()}
-            className="mt-4 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium"
-          >
-            {t('back')}
-          </button>
-        </div>
-      </div>
-    );
   }
 
   return (
@@ -97,6 +66,10 @@ export default function AddVehiclePage() {
 
         {/* Formulaire dans un conteneur moderne */}
         <div className="max-w-4xl mx-auto">
+          {/* La voiture se prépare tout de suite ; l'équipe ne la met en ligne qu'une fois l'identité
+              du propriétaire vérifiée (pièce + selfie, règle du serveur). Avant : page bloquée ici
+              tant que la pièce n'était pas vérifiée, alors que l'app laissait tout faire. */}
+          {user.canPublishVehicles === false && <IdentityVerificationNotice purpose="publish" className="mb-6" />}
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
             <div className="bg-gradient-to-r from-primary to-primary/90 px-4 sm:px-6 md:px-8 py-4 sm:py-6">
               <div className="flex items-center">

@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { jwtDecode } from 'jwt-decode';
 import { Input, Label, Button, FieldError, FormAlert } from '@/app/components/ui';
 import { useFieldErrors, isBlank, isEmail, type FieldErrors } from '@/lib/formErrors';
+import { ResendVerificationButton } from './EmailVerification';
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -30,6 +31,9 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
     useFieldErrors<'email' | 'password'>();
 
   const [showPassword, setShowPassword] = useState(false);
+  // Adresse pas encore confirmée (inscription en attente, ou ancien compte) : message et « renvoyer le lien ».
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  const locale = useLocale();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -39,6 +43,7 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     resetErrors();
+    setUnverifiedEmail(null);
     // Mêmes règles que le serveur (LoginRequest) : email valide, mot de passe de 6 caractères au moins.
     const found: FieldErrors<'email' | 'password'> = {};
     if (isBlank(formData.email)) found.email = tf('required');
@@ -56,11 +61,17 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // platform : l'appareil apparaît comme « site web » dans la liste des appareils connectés.
-        body: JSON.stringify({ email: formData.email.trim(), password: formData.password, platform: 'WEB' }),
+        // locale : langue de l'e-mail de confirmation si l'adresse n'est pas encore confirmée.
+        body: JSON.stringify({ email: formData.email.trim(), password: formData.password, platform: 'WEB', locale }),
       });
 
       if (!response.ok) {
-        throw new Error(tToast('invalidCredentials'));
+        const error = await response.json().catch(() => null) as { code?: string } | null;
+        if (error?.code === 'EMAIL_NOT_VERIFIED') {
+          setUnverifiedEmail(formData.email.trim());
+          return;
+        }
+        throw new Error(tToast(response.status === 429 ? 'tooManyRequests' : 'invalidCredentials'));
       }
 
       // On récupère les nouveaux champs envoyés par le backend
@@ -72,7 +83,7 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
       // Si un paiement est requis, on redirige vers la page de paiement
       if (requiresPayment && pendingPaymentId) {
         console.log('Paiement requis, redirection vers la page de paiement...');
-        router.push(`/payment?paymentId=${pendingPaymentId}`);
+        router.push(`/payment?paymentId=${pendingPaymentId}&type=registration`);
       } else if (redirectTo === '/' && jwtDecode<DecodedToken>(token).role === 'ADMIN') {
         // Un admin qui se connecte sans destination précise (pas de redirect= explicite)
         // atterrit directement sur son dashboard plutôt que sur l'accueil public.
@@ -155,6 +166,14 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
       </div>
 
       <FormAlert message={formError} />
+
+      {unverifiedEmail && (
+        <div role="alert" className="space-y-3 rounded-lg border-l-4 border-primary bg-muted px-4 py-3">
+          <p className="font-medium text-foreground">{t('emailNotVerifiedTitle')}</p>
+          <p className="text-small text-muted-foreground">{t('emailNotVerifiedText', { email: unverifiedEmail })}</p>
+          <ResendVerificationButton email={unverifiedEmail} />
+        </div>
+      )}
 
       <Button type="submit" disabled={isLoading} size="lg" className="w-full">
         {isLoading ? t('submitting') : t('submitButton')}

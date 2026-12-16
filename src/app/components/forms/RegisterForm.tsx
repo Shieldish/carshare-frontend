@@ -1,32 +1,38 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiClient } from '@/lib/apiClient';
 import { Eye, EyeOff } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getApiErrorMessageKey } from '@/lib/apiErrorMessages';
 import { useFieldErrors, serverErrorField, isBlank, isEmail, isPhone, type FieldErrors } from '@/lib/formErrors';
 import { Input, Label, Button, FieldError, FormAlert } from '@/app/components/ui';
 import { useSiteConfig } from '@/lib/siteConfig';
+import { EmailSentPanel } from './EmailVerification';
 
 interface RegisterFormProps {
   redirectTo?: string;
 }
 
-const FIELDS = ['firstName', 'lastName', 'email', 'password', 'confirmPassword', 'phoneNumber'] as const;
+const TEXT_FIELDS = ['firstName', 'lastName', 'email', 'password', 'confirmPassword', 'phoneNumber'] as const;
+type TextField = (typeof TEXT_FIELDS)[number];
+const FIELDS = [...TEXT_FIELDS, 'acceptTerms'] as const;
 type Field = (typeof FIELDS)[number];
+
+/** Mêmes règles que le serveur (RegisterRequest) : 8 caractères au moins (NIST), 64 au plus. */
+const MIN_PASSWORD = 8;
+const MAX_PASSWORD = 64;
 
 export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
   const t = useTranslations('auth.register');
   const { config: siteConfig } = useSiteConfig();
   const tToast = useTranslations('toast.errors');
   const tf = useTranslations('forms.errors');
-  const router = useRouter();
+  const locale = useLocale();
 
   // --- ÉTATS DU COMPOSANT ---
-  const [formData, setFormData] = useState<Record<Field, string>>({
+  const [formData, setFormData] = useState<Record<TextField, string>>({
     firstName: '',
     lastName: '',
     email: '',
@@ -35,6 +41,9 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
     phoneNumber: '',
   });
 
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  // Adresse à laquelle le lien de confirmation est parti : le formulaire laisse place au message.
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { errors, formError, showErrors, showFormError, clearError, resetErrors, formRef, fieldProps } = useFieldErrors<Field>();
 
@@ -44,7 +53,7 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
   // --- GESTION DES CHANGEMENTS ---
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
-    clearError(e.target.name as Field);
+    clearError(e.target.name as TextField);
   };
 
   // Mêmes règles que le serveur (RegisterRequest), toutes signalées d'un coup.
@@ -55,11 +64,13 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
     if (isBlank(formData.email)) found.email = tf('required');
     else if (!isEmail(formData.email)) found.email = tf('email');
     if (!formData.password) found.password = tf('required');
-    else if (formData.password.length < 6) found.password = tf('minLength', { min: 6 });
+    else if (formData.password.length < MIN_PASSWORD) found.password = tf('minLength', { min: MIN_PASSWORD });
+    else if (formData.password.length > MAX_PASSWORD) found.password = tf('maxLength', { max: MAX_PASSWORD });
     if (!formData.confirmPassword) found.confirmPassword = tf('required');
     else if (formData.password !== formData.confirmPassword) found.confirmPassword = t('passwordMismatch');
     if (isBlank(formData.phoneNumber)) found.phoneNumber = tf('required');
     else if (!isPhone(formData.phoneNumber)) found.phoneNumber = tf('phone');
+    if (!acceptTerms) found.acceptTerms = tf('mustAccept');
     return found;
   };
 
@@ -82,12 +93,13 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
         email: formData.email.trim(),
         password: formData.password,
         phoneNumber: formData.phoneNumber.trim(),
+        acceptTerms,
+        locale,
       };
 
+      // Le compte n'est pas encore créé : il le sera au clic sur le lien reçu par e-mail.
       await apiClient.post('/api/auth/register', dataToSend);
-
-      const loginRedirect = redirectTo !== '/' ? `?registration=success&redirect=${encodeURIComponent(redirectTo)}` : '?registration=success';
-      router.push(`/login${loginRedirect}`);
+      setSentTo(dataToSend.email);
 
     } catch (err: unknown) {
       const field = serverErrorField(err, FIELDS, { EMAIL_ALREADY_EXISTS: 'email' });
@@ -101,6 +113,16 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
       setIsLoading(false);
     }
   };
+
+  if (sentTo) {
+    return (
+      <EmailSentPanel
+        email={sentTo}
+        onEdit={() => setSentTo(null)}
+        loginHref={redirectTo !== '/' ? `/login?redirect=${encodeURIComponent(redirectTo)}` : '/login'}
+      />
+    );
+  }
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -168,7 +190,8 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
             name="password"
             id="password"
             required
-            minLength={6}
+            minLength={MIN_PASSWORD}
+          maxLength={MAX_PASSWORD}
             className="pr-10 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden"
             value={formData.password}
             onChange={handleChange}
@@ -202,7 +225,8 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
           name="confirmPassword"
           id="confirmPassword"
           required
-          minLength={6}
+          minLength={MIN_PASSWORD}
+          maxLength={MAX_PASSWORD}
           className="[&::-ms-reveal]:hidden [&::-ms-clear]:hidden"
           value={formData.confirmPassword}
           onChange={handleChange}
@@ -231,6 +255,28 @@ export default function RegisterForm({ redirectTo = '/' }: RegisterFormProps) {
         <p className="mt-1.5 text-micro text-muted-foreground">
           {t('phoneHelp')}
         </p>
+      </div>
+
+      {/* Conditions d'utilisation et confidentialité : acceptation obligatoire, enregistrée par le serveur. */}
+      <div>
+        <div className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            id="acceptTerms"
+            name="acceptTerms"
+            checked={acceptTerms}
+            onChange={(e) => { setAcceptTerms(e.target.checked); clearError('acceptTerms'); }}
+            className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-border text-primary focus:ring-primary"
+            {...fieldProps('acceptTerms')}
+          />
+          <label htmlFor="acceptTerms" className="text-small text-foreground">
+            {t.rich('acceptTerms', {
+              terms: (chunks) => <Link href="/terms" target="_blank" className="font-medium text-primary underline hover:text-primary/80">{chunks}</Link>,
+              privacy: (chunks) => <Link href="/privacy" target="_blank" className="font-medium text-primary underline hover:text-primary/80">{chunks}</Link>,
+            })}
+          </label>
+        </div>
+        <FieldError fieldId="acceptTerms" message={errors.acceptTerms} />
       </div>
 
       {siteConfig.features.companyRegistration && <div className="text-center text-small mb-4">

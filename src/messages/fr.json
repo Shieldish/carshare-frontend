@@ -193,8 +193,8 @@
     },
     "login": {
       "title": "Connexion",
-      "registrationSuccessTitle": "Inscription réussie !",
-      "registrationSuccessMessage": "Vous pouvez maintenant vous connecter à votre nouveau compte.",
+      "registrationSuccessTitle": "Adresse confirmée !",
+      "registrationSuccessMessage": "Votre compte est prêt : connectez-vous avec votre adresse e-mail et votre mot de passe.",
       "loginRequiredTitle": "Connexion requise",
       "loginRequiredMessage": "Connectez-vous pour accéder à la page demandée.",
       "noAccount": "Vous n'avez pas de compte ?",
@@ -204,7 +204,9 @@
       "forgotPasswordLink": "Mot de passe oublié ?",
       "submitting": "Connexion en cours...",
       "submitButton": "Se connecter",
-      "loadingFallback": "Chargement..."
+      "loadingFallback": "Chargement...",
+      "emailNotVerifiedTitle": "Confirmez d'abord votre adresse e-mail",
+      "emailNotVerifiedText": "Cliquez sur le lien que nous avons envoyé à {email}. Rien reçu ? Regardez dans les spams, ou renvoyez le lien."
     },
     "register": {
       "title": "Créer votre compte",
@@ -224,7 +226,8 @@
       "submitting": "Création en cours...",
       "submitButton": "Créer mon compte",
       "loadingFallback": "Chargement...",
-      "passwordMismatch": "Les mots de passe ne correspondent pas."
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "acceptTerms": "J'accepte les <terms>conditions d'utilisation</terms> et la <privacy>politique de confidentialité</privacy>."
     },
     "registerCompany": {
       "title": "Compte Professionnel",
@@ -271,6 +274,17 @@
       "passwordMismatch": "Les mots de passe ne correspondent pas.",
       "missingToken": "Le lien de réinitialisation est invalide ou manquant.",
       "loadingFallback": "Chargement..."
+    },
+    "emailSent": {
+      "title": "Vérifiez votre boîte mail",
+      "text": "Nous avons envoyé un lien de confirmation à <strong>{email}</strong>. Cliquez dessus pour créer votre compte.",
+      "validity": "Le lien est valable 24 heures. Sans confirmation, votre inscription est effacée.",
+      "spamHint": "Rien reçu ? Regardez dans les courriers indésirables (spam), ou renvoyez le lien.",
+      "resend": "Renvoyer le lien",
+      "resendIn": "Renvoyer le lien ({seconds} s)",
+      "resent": "Si une inscription attend une confirmation pour cette adresse, un nouveau lien vient de partir.",
+      "editEmail": "Modifier l'adresse",
+      "goToLogin": "Aller à la connexion"
     }
   },
   "toast": {
@@ -311,6 +325,8 @@
       "statusChangeNotAllowed": "Ce changement de statut n'est pas autorisé.",
       "vehicleNotRentable": "Ce véhicule ne peut pas être loué pour le moment.",
       "ownVehicle": "Vous ne pouvez pas louer votre propre véhicule.",
+      "identityVerificationRequired": "Avant de réserver, faites vérifier votre pièce d'identité, votre permis de conduire et votre selfie depuis votre profil.",
+      "ownerNotVerified": "L'identité du propriétaire (pièce d'identité et selfie) doit d'abord être vérifiée : la voiture reste en attente.",
       "payoutMethodRequired": "Choisissez Lumicash, EcoCash ou un compte bancaire.",
       "payoutHolderRequired": "Indiquez le nom du titulaire du compte.",
       "payoutAccountInvalid": "Numéro de compte bancaire invalide.",
@@ -335,7 +351,7 @@
       "soloApprovalTooEarly": "Vous êtes seul à gérer les accès : la confirmation n'est possible qu'après le délai de 24 h.",
       "incompatibleRoles": "Ces rôles ne peuvent pas être confiés à la même personne (Accès et Finance).",
       "lastAccessManager": "Il doit toujours rester au moins une personne qui gère les accès.",
-      "staffAccountMustBeDedicated": "Ce compte loue des véhicules : utilisez un compte dédié à l'équipe.",
+      "staffAccountMustBeDedicated": "Cette adresse a déjà un compte BudaxDrive : utilisez une adresse dédiée à l'équipe.",
       "staffRequestAlreadyPending": "Une demande attend déjà une décision pour cette personne.",
       "staffNoChange": "Ces rôles sont déjà ceux de cette personne.",
       "staffReasonRequired": "Expliquez en quelques mots pourquoi ce changement est nécessaire.",
@@ -359,9 +375,20 @@
       "invalidMode": "Mode inconnu.",
       "invalidLocale": "Langue non prise en charge.",
       "currentPasswordInvalid": "Le mot de passe actuel est incorrect.",
-      "passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères.",
+      "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
       "invalidFileType": "Le fichier doit être une image (JPG, PNG…).",
-      "uploadFailed": "La photo n'a pas pu être enregistrée. Réessayez."
+      "uploadFailed": "La photo n'a pas pu être enregistrée. Réessayez.",
+      "staffInvitationAlreadySent": "Cette personne est déjà invitée : renvoyez l'invitation depuis sa fiche.",
+      "staffInvitationNotPending": "Cette personne a déjà activé son compte.",
+      "staffRolesRequired": "Choisissez au moins un rôle.",
+      "staffEmailInvalid": "Adresse e-mail invalide.",
+      "staffInvitationInvalid": "Ce lien d'invitation n'est pas valable ou a déjà été utilisé.",
+      "staffInvitationExpired": "Ce lien d'invitation a expiré.",
+      "emailNotSent": "L'e-mail n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+      "emailNotVerified": "Confirmez d'abord votre adresse e-mail : cliquez sur le lien que nous vous avons envoyé.",
+      "emailVerificationInvalid": "Ce lien de confirmation n'est pas valable ou a déjà été utilisé.",
+      "emailVerificationExpired": "Ce lien de confirmation a expiré. Inscrivez-vous de nouveau.",
+      "serviceUnavailable": "Ce service n'est pas disponible pour le moment. Réessayez plus tard."
     }
   },
   "dashboardOwner": {
@@ -517,15 +544,20 @@
     "loadingProfile": "Chargement du profil...",
     "verification": {
       "statusTitle": "Statut de Vérification",
-      "fullyVerified": "✓ Compte entièrement vérifié",
-      "partiallyVerified": "⚠ Vérification partielle",
-      "notVerified": "✗ Compte non vérifié",
+      "requiredForBook": "Vérification requise pour réserver",
+      "requiredForPublish": "Vérification requise pour publier vos voitures",
+      "verifiedForBook": "Identité vérifiée — vous pouvez réserver des véhicules.",
+      "verifiedForPublish": "Identité vérifiée : vos voitures peuvent être publiées.",
+      "sectionHint": "Envoyez chaque document : l'équipe BudaxDrive les vérifie et vous prévient.",
+      "teamMessage": "Message de l'équipe BudaxDrive : {notes}",
+      "inProgress": "L'équipe vérifie vos documents : vous serez prévenu dès que c'est terminé.",
       "identityLabel": "CNI / Passeport",
       "licenseLabel": "Permis de conduire",
       "selfieLabel": "Selfie de vérification",
       "statusVerified": "Vérifié",
-      "statusPendingReview": "En attente de validation",
+      "statusPendingReview": "Envoyé, en attente de validation",
       "statusNotSent": "Non envoyé",
+      "statusToResend": "À renvoyer",
       "uploading": "Envoi en cours...",
       "uploadIdentity": "Ajouter ma CNI",
       "replaceIdentity": "Remplacer la CNI",
@@ -535,7 +567,6 @@
       "selfieHintText": "Prenez une photo claire de votre visage en tenant votre pièce d'identité (CNI ou Permis) à côté de vous. Le texte sur le document doit être lisible.",
       "takePhoto": "Prendre une photo",
       "uploadFile": "Téléverser un fichier",
-      "sending": "Envoi...",
       "secureTransfer": "Envoi sécurisé et protégé",
       "consentLabel": "J'accepte que ce document soit utilisé par BudaxDrive pour vérifier mon identité, conformément à la politique de confidentialité.",
       "whyVerifyTitle": "Pourquoi vérifier mon identité ?",
@@ -734,6 +765,8 @@
       "locationUnavailable": "Localisation non disponible",
       "visible": "Visible",
       "hidden": "Masqué",
+      "awaitingIdentity": "Pas encore en ligne",
+      "awaitingIdentityHint": "Votre identité doit d'abord être vérifiée",
       "pendingApprovalLabel": "En attente d'approbation",
       "rejectedLabel": "Documents refusés",
       "toggleErrorNotApproved": "Le véhicule doit être approuvé avant d'être visible.",
@@ -890,9 +923,6 @@
       "pricingTitle": "Tarification",
       "priceDayLabel": "Prix par jour",
       "priceWeekLabel": "Prix par semaine",
-      "licenseRequiredTitle": "Permis de conduire requis",
-      "licenseRequiredText": "Pour des raisons de sécurité, vous devez fournir une copie de votre permis de conduire avant de louer un véhicule.",
-      "verifyLicenseButton": "Vérifier mon permis maintenant",
       "bookButton": "Réserver ce véhicule",
       "unavailableButton": "Non disponible",
       "seeOtherVehicles": "Voir d'autres véhicules",
@@ -928,7 +958,17 @@
       "contactOwner": "Contacter le propriétaire",
       "contactOwnerError": "Impossible d'ouvrir la conversation. Réessayez.",
       "instantBook": "Réservation instantanée : confirmée dès le paiement.",
-      "requestToBook": "Sur demande : le propriétaire répond sous 24 h après votre paiement, sinon vous êtes intégralement remboursé."
+      "requestToBook": "Sur demande : le propriétaire répond sous 24 h après votre paiement, sinon vous êtes intégralement remboursé.",
+      "gallery": {
+        "expand": "Agrandir",
+        "open": "Agrandir la photo {current} sur {total}",
+        "dialogLabel": "Photos : {title}",
+        "position": "Photo {current} sur {total}",
+        "imageAlt": "{title}, photo {current} sur {total}",
+        "close": "Fermer",
+        "zoomIn": "Zoomer",
+        "zoomOut": "Dézoomer"
+      }
     },
     "reviews": {
       "title": "Avis clients",
@@ -1926,7 +1966,11 @@
         "boostErrorMessagePrefix": "Impossible d'activer le boost : ",
         "unknownServerError": "Erreur inconnue du serveur",
         "close": "D'accord, fermer"
-      }
+      },
+      "ownerNotVerifiedBadge": "Identité du propriétaire non vérifiée",
+      "ownerNotVerifiedHint": "Vérifiez d'abord la pièce d'identité et le selfie du propriétaire.",
+      "ownerOfflineBadge": "Hors ligne : identité du propriétaire non vérifiée",
+      "ownerNotVerifiedLink": "Ouvrir son dossier"
     },
     "verificationModal": {
       "title": "Vérification KYC : {name}",
@@ -1973,9 +2017,9 @@
         "editRoles": "Modifier les rôles",
         "addMember": "Ajouter une personne",
         "formTitleEdit": "Modifier les rôles de {name}",
-        "formTitleAdd": "Ajouter une personne à l'équipe",
-        "email": "Adresse email du compte",
-        "emailHint": "Utilisez un compte dédié à l'équipe, pas un compte qui loue des véhicules.",
+        "formTitleAdd": "Inviter une personne dans l'équipe",
+        "email": "Adresse e-mail professionnelle",
+        "emailHint": "Une adresse dédiée à l'équipe, jamais celle d'un compte client.",
         "rolesLabel": "Rôles",
         "noRoleHint": "Sans aucun rôle, la personne perd l'accès à l'administration.",
         "reason": "Motif",
@@ -1988,7 +2032,27 @@
         "loadError": "Impossible de charger l'équipe.",
         "resetMfa": "Réinitialiser la double authentification",
         "resetMfaConfirm": "{name} devra réactiver sa double authentification (téléphone perdu). Continuer ?",
-        "resetMfaDone": "Double authentification réinitialisée."
+        "resetMfaDone": "Double authentification réinitialisée.",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "emailLanguage": "Langue de l'e-mail d'invitation",
+        "languages": {
+          "fr": "Français",
+          "en": "English",
+          "sw": "Kiswahili",
+          "rn": "Ikirundi"
+        },
+        "inviteIntro": "La personne recevra un e-mail pour choisir elle-même son mot de passe, dès qu'une deuxième personne qui gère les accès aura approuvé la demande. Personne d'autre ne connaîtra son mot de passe.",
+        "submitInvite": "Envoyer la demande d'invitation",
+        "invitationRequested": "Demande envoyée. L'invitation partira dès qu'elle sera approuvée.",
+        "rolesRequired": "Choisissez au moins un rôle.",
+        "invitationSent": "Invitation envoyée",
+        "invitationNotSent": "Invitation non envoyée",
+        "invitationExpired": "Invitation expirée",
+        "invitationValidUntil": "Compte pas encore activé. Lien valable jusqu'au {date}.",
+        "invitationResendHint": "Compte pas encore activé. Renvoyez l'invitation : un nouveau lien remplacera l'ancien.",
+        "resendInvitation": "Renvoyer l'invitation",
+        "invitationResent": "Nouvelle invitation envoyée. L'ancien lien ne fonctionne plus."
       },
       "approvals": {
         "title": "À approuver",
@@ -2018,7 +2082,8 @@
         },
         "decidedBy": "{status} par {name}, le {date}",
         "alone": "approuvée seul, faute d'une deuxième personne",
-        "loadError": "Impossible de charger les demandes."
+        "loadError": "Impossible de charger les demandes.",
+        "invitation": "Nouvelle personne (invitation)"
       },
       "audit": {
         "title": "Journal des actions",
@@ -3106,7 +3171,7 @@
     "steps": {
       "identity": {
         "title": "Vérifiez votre identité",
-        "text": "Pièce d'identité, permis de conduire et selfie : les locataires louent en confiance."
+        "text": "Pièce d'identité et selfie, vérifiés par l'équipe avant la mise en ligne : les locataires louent en confiance."
       },
       "vehicle": {
         "title": "Publiez votre voiture",
@@ -3175,6 +3240,62 @@
       "SAFETY": "Problème de sécurité",
       "SPAM": "Spam",
       "OTHER": "Autre"
+    }
+  },
+  "staffInvitation": {
+    "title": "Activer votre compte d'équipe",
+    "subtitle": "Choisissez votre mot de passe. Vous seul(e) le connaîtrez.",
+    "email": "Adresse e-mail",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmez le mot de passe",
+    "passwordHint": "Au moins {min} caractères. Une phrase facile à retenir fonctionne très bien, par exemple trois mots et un nombre.",
+    "passwordMismatch": "Les mots de passe ne correspondent pas.",
+    "passwordTooLong": "Au plus {max} caractères.",
+    "passwordContainsEmail": "Le mot de passe ne doit pas contenir votre adresse e-mail.",
+    "submit": "Activer mon compte",
+    "genericError": "Une erreur est survenue. Réessayez.",
+    "expiredTitle": "Lien expiré",
+    "expiredText": "Ce lien d'invitation n'est plus valable. Demandez à la personne qui gère les accès de vous renvoyer une invitation.",
+    "invalidTitle": "Lien non valable",
+    "invalidText": "Ce lien d'invitation n'est pas valable ou a déjà été utilisé. Si votre compte est déjà activé, connectez-vous.",
+    "backToLogin": "Aller à la connexion",
+    "doneTitle": "Compte activé",
+    "doneStep1": "Installez sur votre téléphone une application d'authentification, par exemple Google Authenticator ou Microsoft Authenticator.",
+    "doneStep2": "Connectez-vous avec {email} et le mot de passe que vous venez de choisir.",
+    "doneStep3": "Scannez le code QR affiché avec l'application, puis gardez vos 8 codes de secours en lieu sûr (sur papier, pas dans le téléphone).",
+    "otherAccountOpen": "Un autre compte ({email}) est ouvert dans ce navigateur. Il sera fermé avant votre connexion.",
+    "goToLogin": "Se connecter"
+  },
+  "verifyEmail": {
+    "title": "Confirmez votre adresse e-mail",
+    "subtitle": "Cliquez sur le bouton ci-dessous pour terminer votre inscription.",
+    "confirm": "Confirmer mon adresse",
+    "doneTitle": "Adresse confirmée",
+    "donePerson": "Votre compte est créé. Connectez-vous avec votre adresse e-mail et votre mot de passe.",
+    "doneCompany": "Le compte de votre entreprise est créé. Connectez-vous : vous pourrez alors régler les frais d'inscription.",
+    "doneExisting": "Merci ! Vous pouvez de nouveau vous connecter à votre compte.",
+    "otherAccountOpen": "Le compte {email} est ouvert dans ce navigateur : il sera fermé pour que vous puissiez vous connecter.",
+    "goToLogin": "Se connecter",
+    "expiredTitle": "Ce lien a expiré",
+    "expiredText": "Une inscription non confirmée est effacée au bout de 24 heures : inscrivez-vous de nouveau. Si vous aviez déjà un compte, connectez-vous : un nouveau lien vous sera envoyé.",
+    "invalidTitle": "Ce lien n'est pas valable",
+    "invalidText": "Il a peut-être déjà été utilisé : dans ce cas, votre compte existe, connectez-vous. Sinon, utilisez le lien du dernier e-mail reçu.",
+    "existsTitle": "Ce compte existe déjà",
+    "existsText": "Un compte utilise déjà cette adresse e-mail. Connectez-vous, ou utilisez « Mot de passe oublié ? ».",
+    "registerAgain": "S'inscrire de nouveau",
+    "backToLogin": "Aller à la connexion"
+  },
+  "identityVerification": {
+    "cta": "Vérifier mon identité",
+    "book": {
+      "title": "Vérifiez votre identité pour réserver",
+      "text": "C'est vous qui conduirez : l'équipe BudaxDrive vérifie votre pièce d'identité, votre permis de conduire et votre selfie avant votre première réservation. Envoyez-les depuis votre profil."
+    },
+    "publish": {
+      "title": "Vos voitures seront publiées après la vérification de votre identité",
+      "text": "Vous pouvez préparer vos annonces dès maintenant. Les locataires ne les verront qu'une fois votre pièce d'identité et votre selfie vérifiés par l'équipe BudaxDrive."
     }
   }
 }

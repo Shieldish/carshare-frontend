@@ -32,7 +32,7 @@ function ResetPasswordForm() {
     // 6 caractères au moins, comme à l'inscription : sinon la connexion refuserait ce mot de passe.
     const found: FieldErrors<'newPassword' | 'confirmPassword'> = {};
     if (!newPassword) found.newPassword = tf('required');
-    else if (newPassword.length < 6) found.newPassword = tf('minLength', { min: 6 });
+    else if (newPassword.length < 8) found.newPassword = tf('minLength', { min: 8 });
     if (!confirmPassword) found.confirmPassword = tf('required');
     else if (newPassword !== confirmPassword) found.confirmPassword = t('passwordMismatch');
     if (Object.keys(found).length > 0) {
@@ -55,7 +55,7 @@ function ResetPasswordForm() {
       }, 3000);
     } catch (err: unknown) {
       if (serverErrorField(err, ['newPassword'] as const, { PASSWORD_TOO_SHORT: 'newPassword' })) {
-        showErrors({ newPassword: tf('minLength', { min: 6 }) });
+        showErrors({ newPassword: tf('minLength', { min: 8 }) });
         return;
       }
       const key = getApiErrorMessageKey(err);

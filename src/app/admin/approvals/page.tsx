@@ -90,6 +90,7 @@ export default function AdminApprovalsPage() {
       <>
         <p className="truncate font-semibold text-foreground">{request.target?.name}</p>
         <p className="truncate text-sm text-muted-foreground">{request.target?.email}</p>
+        {request.invitation && <Badge variant="warning" className="mt-1">{t('invitation')}</Badge>}
       </>
     );
 

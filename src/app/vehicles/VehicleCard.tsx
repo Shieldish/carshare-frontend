@@ -17,6 +17,8 @@ interface VehicleCardProps {
   onDelete: (id: number) => void;
   onBoostClick?: (vehicle: Vehicle) => void;
   onActiveChange?: (vehicleId: number, newIsActive: boolean) => void;
+  /** Identité du propriétaire pas encore vérifiée (User.canPublishVehicles à false). */
+  awaitingIdentity?: boolean;
 }
 
 const Toast = ({ 
@@ -55,7 +57,7 @@ const Toast = ({
   );
 };
 
-export default function VehicleCard({ vehicle, onDelete, onBoostClick, onActiveChange }: VehicleCardProps) {
+export default function VehicleCard({ vehicle, onDelete, onBoostClick, onActiveChange, awaitingIdentity }: VehicleCardProps) {
   const t = useTranslations('vehicles.myVehicles');
   const tCard = useTranslations('vehicleCard');
   const router = useRouter();
@@ -193,6 +195,7 @@ export default function VehicleCard({ vehicle, onDelete, onBoostClick, onActiveC
                 vehicleId={vehicle.id}
                 initialIsActive={currentIsActiveStatus}
                 adminStatus={vehicle.status}
+                awaitingIdentity={awaitingIdentity}
                 onActiveChange={(newIsActive) => {
                   if (onActiveChange) {
                     onActiveChange(vehicle.id, newIsActive);

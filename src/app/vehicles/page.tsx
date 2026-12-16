@@ -10,9 +10,12 @@ import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/app/components/ui';
 import { useSiteConfig } from '@/lib/siteConfig';
+import { useAuth } from '@/context/AuthContext';
+import IdentityVerificationNotice from '@/app/components/IdentityVerificationNotice';
 
 function MyVehiclesContent() {
   const t = useTranslations('vehicles.myVehicles');
+  const { user } = useAuth();
   const { config: siteConfig } = useSiteConfig();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -240,6 +243,10 @@ function MyVehiclesContent() {
         </Button>
       </div>
 
+      {/* Identité pas encore vérifiée (pièce + selfie) : ses voitures, même approuvées, ne sont pas
+          visibles des locataires (règle du serveur). On le dit ici, où il les gère. */}
+      {user?.canPublishVehicles === false && <IdentityVerificationNotice purpose="publish" className="mb-6" />}
+
       {currentVehicles.length > 0 ? (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -257,6 +264,7 @@ function MyVehiclesContent() {
                   onDelete={handleDeleteVehicle}
                   onBoostClick={siteConfig.features.boosts ? handleOpenBoostModal : undefined}
                   onActiveChange={handleActiveChange}
+                  awaitingIdentity={user?.canPublishVehicles === false}
                 />
               </div>
             ))}

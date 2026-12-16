@@ -34,7 +34,7 @@ export default function ChangePassword() {
     event.preventDefault();
     const found: Partial<Record<Field, string>> = {};
     if (!values.current) found.current = t('required');
-    if (values.next.length < 6) found.next = tToast('passwordTooShort');
+    if (values.next.length < 8) found.next = tToast('passwordTooShort');
     if (values.confirm !== values.next) found.confirm = t('mismatch');
     setErrors(found);
     if (Object.keys(found).length > 0) return;

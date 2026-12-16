@@ -25,6 +25,7 @@ import {
   Wallet,
   XCircle,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useChat } from '@/context/ChatContext';
 
@@ -185,6 +186,7 @@ interface NotificationBellProps {
 export default function NotificationBell({ onOpen }: NotificationBellProps) {
   const { notifications, unreadCount, markAllAsRead, markAsRead } = useNotifications();
   const { openChat } = useChat();
+  const { refreshUser } = useAuth();
   const locale = useLocale();
   const t = useTranslations('nav');
   const tNotif = useTranslations('notifications');
@@ -265,6 +267,9 @@ export default function NotificationBell({ onOpen }: NotificationBellProps) {
         if (!isNaN(bookingIdNum)) {
           openChat(bookingIdNum);
         }
+        // La conversation s'ouvre sans recharger la page : le compte est rechargé quand même, comme
+        // pour toute notification (les autres liens rechargent la page, donc le compte).
+        void refreshUser();
       } else {
         // Navigation "dure" (pas router.push) : si l'utilisateur est déjà sur la page cible,
         // une navigation Next.js en douceur ne redéclenche pas le chargement des données.
