@@ -2743,6 +2743,7 @@
     "NEW_REVIEW_RECEIVED": "Votre {vehicleMake} {vehicleModel} a reçu un nouvel avis ({rating}/5) !",
     "LISTING_INACTIVITY_WARNING": "Votre annonce {vehicleMake} {vehicleModel} sera automatiquement dépubliée dans 30 jours si vous ne vous reconnectez pas.",
     "LISTING_UNPUBLISHED_INACTIVITY": "Votre annonce {vehicleMake} {vehicleModel} a été automatiquement dépubliée après une longue période d'inactivité. Reconnectez-vous et republiez-la quand vous êtes prêt.",
+    "ACCOUNT_CLOSURE_WARNING": "Votre compte BudaxDrive sera fermé le {date}, faute d'activité depuis 2 ans. Connectez-vous avant cette date pour le garder.",
     "reporterRoles": {
       "RENTER": "Le locataire",
       "OWNER": "Le propriétaire"

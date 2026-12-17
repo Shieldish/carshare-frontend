@@ -18,12 +18,12 @@ const content: Record<DocLang, {
   security: { title: string; encryptionTitle: string; encryptionDesc: string; accessTitle: string; accessDesc: string; backupTitle: string; backupDesc: string; extraTitle: string; extraItems: string[] };
   cookies: { title: string; intro: string; headerType: string; headerPurpose: string; headerDuration: string; rows: [string, string, string][] };
   rights: { title: string; accessTitle: string; rightAccessBadge: string; rightAccessLabel: string; rightEditBadge: string; rightEditLabel: string; rightDeleteBadge: string; rightDeleteLabel: string; rightPortBadge: string; rightPortLabel: string; howTitle: string; byEmailTitle: string; fromAccountTitle: string; fromAccountDesc: string; responseTimeTitle: string; responseTimeDesc: string };
-  retention: { title: string; activeTitle: string; activeDesc: string; activeValue: string; deletedTitle: string; deletedDesc: string; deletedValue: string; legalTitle: string; legalDesc: string; legalValue: string; anonTitle: string; anonDesc: string; anonValue: string };
+  retention: { title: string; activeTitle: string; activeDesc: string; activeValue: string; inactiveTitle: string; inactiveDesc: string; inactiveValue: string; deletedTitle: string; deletedDesc: string; deletedValue: string; noticesTitle: string; noticesDesc: string; noticesValue: string; legalTitle: string; legalDesc: string; legalValue: string; anonTitle: string; anonDesc: string; anonValue: string };
   contact: { title: string; questionsTitle: string; responseGuarantee: string; emergencyTitle: string; emergencyHours: string; breachNotice: string };
   updates: { title: string; p1: string; p2: string; versionLabel: string };
 }> = {
   fr: {
-    lastUpdated: "Dernière mise à jour : 11 novembre 2026",
+    lastUpdated: "Dernière mise à jour : 17 décembre 2026",
     intro: {
       title: "1. Introduction",
       p1: "CarShare Burundi s'engage à protéger votre vie privée et vos données personnelles. Cette politique explique comment nous collectons, utilisons, stockons et protégeons vos informations personnelles.",
@@ -85,8 +85,10 @@ const content: Record<DocLang, {
     },
     retention: {
       title: "8. Conservation des Données",
-      activeTitle: "Données de compte actif", activeDesc: "Tant que votre compte est actif", activeValue: "Illimitée",
-      deletedTitle: "Après suppression du compte", deletedDesc: "Vos documents d'identité et vos comptes de versement sont supprimés immédiatement ; le reste de vos données personnelles est effacé ou anonymisé", deletedValue: "5 ans",
+      activeTitle: "Données de compte actif", activeDesc: "Tant que vous utilisez votre compte : ouvrir le site ou l'application en étant connecté suffit", activeValue: "Illimitée",
+      inactiveTitle: "Compte inactif", inactiveDesc: "Si votre compte n'est pas utilisé pendant 6 mois, vos annonces de véhicules sont masquées des recherches ; après 2 ans, le compte est fermé et traité comme une suppression. Nous vous prévenons par e-mail avant chaque étape (30 jours avant, puis 7 jours avant la fermeture) et une simple connexion suffit pour garder votre compte. Aucun compte n'est fermé tant qu'une location, un paiement, un incident ou une réclamation est en cours.", inactiveValue: "2 ans",
+      deletedTitle: "Après suppression ou fermeture du compte", deletedDesc: "Vos documents d'identité et vos comptes de versement sont supprimés immédiatement ; le reste de vos données personnelles est effacé ou anonymisé", deletedValue: "5 ans",
+      noticesTitle: "Notifications", noticesDesc: "Supprimées automatiquement après 12 mois", noticesValue: "12 mois",
       legalTitle: "Données de transaction", legalDesc: "Paiements, reçus, versements, remboursements et réclamations : conservés pour nos obligations comptables et légales (circulaire BRB n° 008/SP/2026), même après la suppression du compte", legalValue: "10 ans",
       anonTitle: "Données anonymisées", anonDesc: "Statistiques internes", anonValue: "Permanent"
     },
@@ -100,11 +102,11 @@ const content: Record<DocLang, {
       title: "Mises à jour de cette Politique",
       p1: "Cette politique peut être mise à jour périodiquement pour refléter les changements dans nos pratiques ou pour des raisons légales et réglementaires.",
       p2: "Nous vous informerons de tout changement significatif par email et via une notification sur la plateforme au moins 30 jours avant l'entrée en vigueur.",
-      versionLabel: "Version actuelle : 3.1 - Novembre 2026"
+      versionLabel: "Version actuelle : 3.2 - Décembre 2026"
     }
   },
   en: {
-    lastUpdated: "Last updated: November 11, 2026",
+    lastUpdated: "Last updated: December 17, 2026",
     intro: {
       title: "1. Introduction",
       p1: "CarShare Burundi is committed to protecting your privacy and personal data. This policy explains how we collect, use, store and protect your personal information.",
@@ -166,8 +168,10 @@ const content: Record<DocLang, {
     },
     retention: {
       title: "8. Data Retention",
-      activeTitle: "Active account data", activeDesc: "As long as your account is active", activeValue: "Unlimited",
-      deletedTitle: "After account deletion", deletedDesc: "Your identity documents and payout accounts are deleted immediately; the rest of your personal data is erased or anonymized", deletedValue: "5 years",
+      activeTitle: "Active account data", activeDesc: "As long as you use your account: opening the website or the app while signed in is enough", activeValue: "Unlimited",
+      inactiveTitle: "Inactive account", inactiveDesc: "If your account is not used for 6 months, your vehicle listings are hidden from search; after 2 years, the account is closed and handled like a deletion. We email you before each step (30 days before, then 7 days before closure), and simply signing in keeps your account. No account is closed while a rental, payment, incident or complaint is still open.", inactiveValue: "2 years",
+      deletedTitle: "After account deletion or closure", deletedDesc: "Your identity documents and payout accounts are deleted immediately; the rest of your personal data is erased or anonymized", deletedValue: "5 years",
+      noticesTitle: "Notifications", noticesDesc: "Deleted automatically after 12 months", noticesValue: "12 months",
       legalTitle: "Transaction data", legalDesc: "Payments, receipts, payouts, refunds and complaints: kept for our accounting and legal obligations (BRB circular No. 008/SP/2026), even after the account is deleted", legalValue: "10 years",
       anonTitle: "Anonymized data", anonDesc: "Internal statistics", anonValue: "Permanent"
     },
@@ -181,7 +185,7 @@ const content: Record<DocLang, {
       title: "Updates to this Policy",
       p1: "This policy may be updated periodically to reflect changes in our practices or for legal and regulatory reasons.",
       p2: "We will inform you of any significant change by email and via a notification on the platform at least 30 days before it takes effect.",
-      versionLabel: "Current version: 3.1 - November 2026"
+      versionLabel: "Current version: 3.2 - December 2026"
     }
   }
 };
@@ -424,35 +428,49 @@ const PrivacyPage = () => {
 
           {/* Data Retention */}
           <LegalSectionPlain title={c.retention.title}>
-            <div className="bg-card rounded-2xl p-8 shadow-lg border border-border">
+            <div className="bg-card rounded-2xl p-5 sm:p-8 shadow-lg border border-border">
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                <div className="flex flex-col gap-1 p-4 bg-muted rounded-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div>
                     <h3 className="font-medium text-foreground">{c.retention.activeTitle}</h3>
                     <p className="text-sm text-muted-foreground">{c.retention.activeDesc}</p>
                   </div>
-                  <span className="text-green-600 dark:text-green-400 font-medium">{c.retention.activeValue}</span>
+                  <span className="sm:shrink-0 sm:text-right text-green-600 dark:text-green-400 font-medium">{c.retention.activeValue}</span>
                 </div>
-                <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                <div className="flex flex-col gap-1 p-4 bg-muted rounded-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <div>
+                    <h3 className="font-medium text-foreground">{c.retention.inactiveTitle}</h3>
+                    <p className="text-sm text-muted-foreground">{c.retention.inactiveDesc}</p>
+                  </div>
+                  <span className="sm:shrink-0 sm:text-right text-amber-600 dark:text-amber-400 font-medium">{c.retention.inactiveValue}</span>
+                </div>
+                <div className="flex flex-col gap-1 p-4 bg-muted rounded-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div>
                     <h3 className="font-medium text-foreground">{c.retention.deletedTitle}</h3>
                     <p className="text-sm text-muted-foreground">{c.retention.deletedDesc}</p>
                   </div>
-                  <span className="text-blue-600 dark:text-blue-400 font-medium">{c.retention.deletedValue}</span>
+                  <span className="sm:shrink-0 sm:text-right text-blue-600 dark:text-blue-400 font-medium">{c.retention.deletedValue}</span>
                 </div>
-                <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                <div className="flex flex-col gap-1 p-4 bg-muted rounded-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <div>
+                    <h3 className="font-medium text-foreground">{c.retention.noticesTitle}</h3>
+                    <p className="text-sm text-muted-foreground">{c.retention.noticesDesc}</p>
+                  </div>
+                  <span className="sm:shrink-0 sm:text-right text-teal-600 dark:text-teal-400 font-medium">{c.retention.noticesValue}</span>
+                </div>
+                <div className="flex flex-col gap-1 p-4 bg-muted rounded-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div>
                     <h3 className="font-medium text-foreground">{c.retention.legalTitle}</h3>
                     <p className="text-sm text-muted-foreground">{c.retention.legalDesc}</p>
                   </div>
-                  <span className="text-orange-600 dark:text-orange-400 font-medium">{c.retention.legalValue}</span>
+                  <span className="sm:shrink-0 sm:text-right text-orange-600 dark:text-orange-400 font-medium">{c.retention.legalValue}</span>
                 </div>
-                <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                <div className="flex flex-col gap-1 p-4 bg-muted rounded-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <div>
                     <h3 className="font-medium text-foreground">{c.retention.anonTitle}</h3>
                     <p className="text-sm text-muted-foreground">{c.retention.anonDesc}</p>
                   </div>
-                  <span className="text-purple-600 dark:text-purple-400 font-medium">{c.retention.anonValue}</span>
+                  <span className="sm:shrink-0 sm:text-right text-purple-600 dark:text-purple-400 font-medium">{c.retention.anonValue}</span>
                 </div>
               </div>
             </div>

@@ -2745,6 +2745,7 @@
     "NEW_REVIEW_RECEIVED": "{vehicleMake} {vehicleModel} yako imepokea maoni mapya ({rating}/5)!",
     "LISTING_INACTIVITY_WARNING": "Tangazo lako la {vehicleMake} {vehicleModel} litafutwa kiotomatiki baada ya siku 30 kama hutaingia tena.",
     "LISTING_UNPUBLISHED_INACTIVITY": "Tangazo lako la {vehicleMake} {vehicleModel} limefutwa kiotomatiki baada ya muda mrefu wa kutokuwa hai. Ingia tena na uchapishe tena wakati uko tayari.",
+    "ACCOUNT_CLOSURE_WARNING": "Akaunti yako ya BudaxDrive itafungwa tarehe {date} kwa kuwa haijatumika kwa miaka 2. Ingia kabla ya tarehe hiyo ili kuibakiza.",
     "reporterRoles": {
       "RENTER": "Mkodishaji",
       "OWNER": "Mmiliki"

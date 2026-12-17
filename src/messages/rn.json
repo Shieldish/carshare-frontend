@@ -2745,6 +2745,7 @@
     "NEW_REVIEW_RECEIVED": "{vehicleMake} {vehicleModel} yawe yaronse igitekerezo gishasha ({rating}/5)!",
     "LISTING_INACTIVITY_WARNING": "Itangazo ryawe rya {vehicleMake} {vehicleModel} rizofutwa mu minsi 30 nutinjira ukoresheje konti yawe.",
     "LISTING_UNPUBLISHED_INACTIVITY": "Itangazo ryawe rya {vehicleMake} {vehicleModel} ryafutswe kubera igihe kirekire utakoze ikintu na kimwe. Injira ukoresheje konti yawe hanyuma urisubiremwo igihe uzoba witeguye.",
+    "ACCOUNT_CLOSURE_WARNING": "Konti yawe ya BudaxDrive izokwugarwa ku wa {date} kubera imyaka 2 idakoreshwa. Injira imbere y'iyo tarike kugira ngo uyigumane.",
     "reporterRoles": {
       "RENTER": "Uwakodesheje",
       "OWNER": "Umutunzi"

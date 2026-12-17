@@ -2743,6 +2743,7 @@
     "NEW_REVIEW_RECEIVED": "Your {vehicleMake} {vehicleModel} received a new review ({rating}/5)!",
     "LISTING_INACTIVITY_WARNING": "Your listing {vehicleMake} {vehicleModel} will be automatically unpublished in 30 days if you don't log back in.",
     "LISTING_UNPUBLISHED_INACTIVITY": "Your listing {vehicleMake} {vehicleModel} was automatically unpublished after a long period of inactivity. Log back in and republish it whenever you're ready.",
+    "ACCOUNT_CLOSURE_WARNING": "Your BudaxDrive account will be closed on {date} after 2 years without activity. Sign in before that date to keep it.",
     "reporterRoles": {
       "RENTER": "The renter",
       "OWNER": "The owner"

@@ -70,6 +70,7 @@ const NOTIFICATION_ICONS: Record<string, IconComponent> = {
   NEW_REVIEW_RECEIVED: Star,
   LISTING_INACTIVITY_WARNING: FileWarning,
   LISTING_UNPUBLISHED_INACTIVITY: FileWarning,
+  ACCOUNT_CLOSURE_WARNING: AlertTriangle,
   // V21 : système de paiement
   PAYMENT_DECLARED_ADMIN: Clock,
   PAYMENT_UNDER_REVIEW: Clock,
