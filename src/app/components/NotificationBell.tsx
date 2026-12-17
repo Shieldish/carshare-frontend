@@ -54,6 +54,8 @@ const NOTIFICATION_ICONS: Record<string, IconComponent> = {
   BOOST_ACTIVATED: Rocket,
   PAYMENT_REJECTED_BOOKING: XCircle,
   PAYMENT_REJECTED_BOOST: XCircle,
+  // Réservation pas encore payée : rappel avant que les dates soient libérées.
+  BOOKING_PAYMENT_REMINDER: Clock,
   SUBSCRIPTION_EXPIRED: Crown,
   SUBSCRIPTION_EXPIRING_SOON: Crown,
   NEW_VERIFICATION_DOCS_SUBMITTED: FileText,

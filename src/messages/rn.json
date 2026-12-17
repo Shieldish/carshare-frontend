@@ -1130,7 +1130,8 @@
         "COMPLETED": "Byarangiye",
         "CANCELLED": "Vyahagaritswe",
         "CONTACT_INITIATED": "Rangiza kwishura",
-        "PENDING_CONFIRMATION": "Birategerezwa kwemezwa"
+        "PENDING_CONFIRMATION": "Birategerezwa kwemezwa",
+        "NOT_FINALIZED": "Ntibyarangiye"
       },
       "filterTabs": {
         "all": "Vyose",
@@ -1169,6 +1170,8 @@
         "checkInCodeDesc": "Ha uyu mubare umutunzi mu gihe co gutanga imfunguzo kugira ngo wemeze itanguriro ry'ukukodesha.",
         "checkInCodeWarning": "Sangira uyu mubare gusa mu maso ku maso",
         "payNow": "Ishura ubu",
+        "notFinalizedText": "Ukuriha ntikwarangiye: amatariki yararekuwe. Urashobora gusubira gupanga.",
+        "bookAgain": "Subira upange",
         "initializing": "Biratangura...",
         "chat": "Ikiganiro",
         "delete": "Siba",
@@ -2766,10 +2769,11 @@
     "STAFF_CHANGE_APPLIED": "Ibikorwa vya {target} vyahinduwe na {approver}.",
     "SETTING_CHANGE_REQUESTED": "Ihinduka ({setting}) ririnze ko uryemeza.",
     "SETTING_CHANGE_APPLIED": "Vyahinduwe: {setting}.",
-    "NEW_INQUIRY_MESSAGE": "Ikibazo gishasha ca {senderFirstName} ku {vehicleName} yawe",
+    "NEW_INQUIRY_MESSAGE": "Ubutumwa bushasha buva kuri {senderFirstName} ku {vehicleName} yawe",
     "BOOKING_AWAITING_OWNER": "Ukwishura kwakiriwe! Nyen'imodoka afise amasaha {hours} yo kwemera ipangwa ryawe rya {vehicleMake} {vehicleModel}. Ahandiho, urasubizwa amafaranga yose.",
     "BOOKING_REQUEST_TO_ACCEPT": "Isaba rishasha ryishuwe ku {vehicleMake} {vehicleModel} yawe: ryemere mu masaha {hours}.",
     "BOOKING_REQUEST_EXPIRED": "Nyen'imodoka ntiyishuye ku gihe: ipangwa ryawe rya {vehicleMake} {vehicleModel} ryahagaritswe kandi urasubizwa amafaranga yose.",
+    "BOOKING_PAYMENT_REMINDER": "⏳ Ipangwa ryawe rya {vehicleMake} {vehicleModel} ntirirarihwa. Riha mu minota {minutes} kugira ngo urirangize. Gushika ico gihe, abandi bakiriya baracashobora gupanga ayo matariki.",
     "RENTER_REVIEW_RECEIVED": "{ownerFirstName} yagusigiye iciyumviro ({rating}/5) inyuma y'ikodeshwa ryawe.",
     "REPORT_RECEIVED": "Icegeranyo gishasha co gusuzuma ({targetType} #{targetId})."
   },
@@ -3202,7 +3206,7 @@
     "empty": "Nta biganiro",
     "emptyText": "Baza nyen'imodoka ikibazo uhereye ku rupapuro rw'ikinyabiziga, canke wandike uhereye ku ipangwa.",
     "bookingRef": "Ipangwa #{id}",
-    "inquiry": "Ikibazo imbere yo gupanga",
+    "inquiry": "Imbere yo gupanga",
     "you": "Wewe: {text}",
     "unread": "Ivyo utarasoma {count}",
     "back": "Subira ku biganiro",

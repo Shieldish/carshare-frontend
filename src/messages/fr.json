@@ -1128,7 +1128,8 @@
         "COMPLETED": "Terminé",
         "CANCELLED": "Annulé",
         "CONTACT_INITIATED": "Paiement à finaliser",
-        "PENDING_CONFIRMATION": "En attente de confirmation"
+        "PENDING_CONFIRMATION": "En attente de confirmation",
+        "NOT_FINALIZED": "Non finalisé"
       },
       "filterTabs": {
         "all": "Toutes",
@@ -1167,6 +1168,8 @@
         "checkInCodeDesc": "Donnez ce code au propriétaire lors de la remise des clés pour valider le début de la location.",
         "checkInCodeWarning": "Ne partagez ce code qu'en mains propres",
         "payNow": "Payer maintenant",
+        "notFinalizedText": "Le paiement n'a pas été finalisé : les dates ont été libérées. Vous pouvez réserver à nouveau.",
+        "bookAgain": "Réserver à nouveau",
         "initializing": "Initialisation...",
         "chat": "Chat",
         "delete": "Supprimer",
@@ -2764,10 +2767,11 @@
     "STAFF_CHANGE_APPLIED": "Rôles de {target} modifiés par {approver}.",
     "SETTING_CHANGE_REQUESTED": "Un changement de réglage ({setting}) attend votre approbation.",
     "SETTING_CHANGE_APPLIED": "Réglage modifié : {setting}.",
-    "NEW_INQUIRY_MESSAGE": "Nouvelle question de {senderFirstName} à propos de votre {vehicleName}",
+    "NEW_INQUIRY_MESSAGE": "Nouveau message de {senderFirstName} à propos de votre {vehicleName}",
     "BOOKING_AWAITING_OWNER": "Paiement reçu ! Le propriétaire a {hours} h pour accepter votre réservation du {vehicleMake} {vehicleModel}. Sinon, vous êtes intégralement remboursé.",
     "BOOKING_REQUEST_TO_ACCEPT": "Nouvelle demande payée pour votre {vehicleMake} {vehicleModel} : acceptez-la dans les {hours} h.",
     "BOOKING_REQUEST_EXPIRED": "Le propriétaire n'a pas répondu à temps : votre réservation du {vehicleMake} {vehicleModel} est annulée et vous êtes intégralement remboursé.",
+    "BOOKING_PAYMENT_REMINDER": "⏳ Votre réservation du {vehicleMake} {vehicleModel} n'est pas encore payée. Payez dans les {minutes} minutes pour la finaliser : d'ici là, ces dates restent ouvertes aux autres clients.",
     "RENTER_REVIEW_RECEIVED": "{ownerFirstName} vous a laissé un avis ({rating}/5) après votre location.",
     "REPORT_RECEIVED": "Nouveau signalement à traiter ({targetType} #{targetId})."
   },
@@ -3200,7 +3204,7 @@
     "empty": "Aucune conversation",
     "emptyText": "Posez une question à un propriétaire depuis la page d'un véhicule, ou écrivez depuis une réservation.",
     "bookingRef": "Réservation #{id}",
-    "inquiry": "Question avant réservation",
+    "inquiry": "Avant réservation",
     "you": "Vous : {text}",
     "unread": "{count} non lus",
     "back": "Retour aux conversations",

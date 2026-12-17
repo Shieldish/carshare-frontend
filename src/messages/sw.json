@@ -1130,7 +1130,8 @@
         "COMPLETED": "Imekamilika",
         "CANCELLED": "Imeghairiwa",
         "CONTACT_INITIATED": "Kamilisha malipo",
-        "PENDING_CONFIRMATION": "Inasubiri uthibitisho"
+        "PENDING_CONFIRMATION": "Inasubiri uthibitisho",
+        "NOT_FINALIZED": "Haijakamilishwa"
       },
       "filterTabs": {
         "all": "Zote",
@@ -1169,6 +1170,8 @@
         "checkInCodeDesc": "Mpe mmiliki msimbo huu wakati wa kukabidhi funguo ili kuthibitisha kuanza kwa ukodishaji.",
         "checkInCodeWarning": "Shiriki msimbo huu ana kwa ana tu",
         "payNow": "Lipa sasa",
+        "notFinalizedText": "Malipo hayakukamilika, kwa hivyo tarehe zimeachiliwa. Unaweza kuhifadhi tena.",
+        "bookAgain": "Hifadhi tena",
         "initializing": "Inaanzisha...",
         "chat": "Mazungumzo",
         "delete": "Futa",
@@ -2766,10 +2769,11 @@
     "STAFF_CHANGE_APPLIED": "Majukumu ya {target} yamebadilishwa na {approver}.",
     "SETTING_CHANGE_REQUESTED": "Badiliko la mpangilio ({setting}) linasubiri idhini yako.",
     "SETTING_CHANGE_APPLIED": "Mpangilio umebadilishwa: {setting}.",
-    "NEW_INQUIRY_MESSAGE": "Swali jipya kutoka kwa {senderFirstName} kuhusu {vehicleName} yako",
+    "NEW_INQUIRY_MESSAGE": "Ujumbe mpya kutoka kwa {senderFirstName} kuhusu {vehicleName} yako",
     "BOOKING_AWAITING_OWNER": "Malipo yamepokelewa! Mmiliki ana saa {hours} kukubali uhifadhi wako wa {vehicleMake} {vehicleModel}. La sivyo, utarejeshewa pesa yote.",
     "BOOKING_REQUEST_TO_ACCEPT": "Ombi jipya lililolipwa kwa {vehicleMake} {vehicleModel} yako: likubali ndani ya saa {hours}.",
     "BOOKING_REQUEST_EXPIRED": "Mmiliki hakujibu kwa wakati: uhifadhi wako wa {vehicleMake} {vehicleModel} umeghairiwa na utarejeshewa pesa yote.",
+    "BOOKING_PAYMENT_REMINDER": "⏳ Uhifadhi wako wa {vehicleMake} {vehicleModel} bado haujalipwa. Lipa ndani ya dakika {minutes} ili kuukamilisha. Hadi hapo, wateja wengine bado wanaweza kuhifadhi tarehe hizi.",
     "RENTER_REVIEW_RECEIVED": "{ownerFirstName} amekuachia maoni ({rating}/5) baada ya ukodishaji wako.",
     "REPORT_RECEIVED": "Ripoti mpya ya kushughulikia ({targetType} #{targetId})."
   },
@@ -3202,7 +3206,7 @@
     "empty": "Hakuna mazungumzo",
     "emptyText": "Uliza mmiliki swali kutoka ukurasa wa gari, au andika kutoka kwenye uhifadhi.",
     "bookingRef": "Uhifadhi #{id}",
-    "inquiry": "Swali kabla ya kuhifadhi",
+    "inquiry": "Kabla ya kuhifadhi",
     "you": "Wewe: {text}",
     "unread": "Ambazo hazijasomwa {count}",
     "back": "Rudi kwenye mazungumzo",

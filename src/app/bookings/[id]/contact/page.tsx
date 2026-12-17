@@ -44,6 +44,8 @@ type BookingWithDetails = {
     id: string;
     status: 'PENDING' | 'CAPTURED' | 'FAILED' | 'REFUNDED';
   } | null;
+  // Jamais payée puis annulée : « Non finalisé », pas « Annulé » (voir Mes réservations).
+  notFinalized?: boolean;
 };
 
 export default function BookingContactPage({ params }: ContactPageProps) {
@@ -53,6 +55,7 @@ export default function BookingContactPage({ params }: ContactPageProps) {
 
   const t = useTranslations('bookings.contact');
   const tStatus = useTranslations('bookings.myBookings.status');
+  const tCard = useTranslations('bookings.myBookings.card');
   const router = useRouter();
   const [booking, setBooking] = useState<BookingWithDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -271,7 +274,14 @@ export default function BookingContactPage({ params }: ContactPageProps) {
     );
   }
 
-  const statusInfo = getStatusInfo(booking.status, booking.payment?.status);
+  const statusInfo = booking.notFinalized
+    ? {
+        icon: <Clock className="w-6 h-6 text-gray-600" />,
+        text: tStatus('NOT_FINALIZED'),
+        description: tCard('notFinalizedText'),
+        color: "text-gray-700 bg-gray-100 border-gray-300 dark:bg-gray-950 dark:border-gray-700 dark:text-gray-300"
+      }
+    : getStatusInfo(booking.status, booking.payment?.status);
   
   // Logique image
   const fallbackImage = VEHICLE_PLACEHOLDER;
@@ -282,6 +292,20 @@ export default function BookingContactPage({ params }: ContactPageProps) {
   const displayImage = imageHasError ? fallbackImage : primaryImageUrl;
 
   const getContactContent = () => {
+    // Jamais payée : rien à « discuter sur l'annulation » ; on propose de choisir et réserver à nouveau.
+    if (booking.notFinalized) {
+      return {
+        title: tStatus('NOT_FINALIZED'),
+        subtitle: tCard('notFinalizedText'),
+        steps: [
+          t('contactContent.cancelled.step2'),
+          t('contactContent.cancelled.step3'),
+          t('contactContent.cancelled.step4')
+        ],
+        showPaymentButton: false,
+        showMobileButton: false
+      };
+    }
     switch (booking.status) {
       case 'CONFIRMED':
         return {

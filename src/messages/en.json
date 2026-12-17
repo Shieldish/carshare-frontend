@@ -1128,7 +1128,8 @@
         "COMPLETED": "Completed",
         "CANCELLED": "Cancelled",
         "CONTACT_INITIATED": "Payment to complete",
-        "PENDING_CONFIRMATION": "Awaiting confirmation"
+        "PENDING_CONFIRMATION": "Awaiting confirmation",
+        "NOT_FINALIZED": "Not finalized"
       },
       "filterTabs": {
         "all": "All",
@@ -1167,6 +1168,8 @@
         "checkInCodeDesc": "Give this code to the owner when handing over the keys to validate the start of the rental.",
         "checkInCodeWarning": "Only share this code in person",
         "payNow": "Pay now",
+        "notFinalizedText": "The payment wasn't completed, so the dates were released. You can book again.",
+        "bookAgain": "Book again",
         "initializing": "Initializing...",
         "chat": "Chat",
         "delete": "Delete",
@@ -2764,10 +2767,11 @@
     "STAFF_CHANGE_APPLIED": "{target}'s roles changed by {approver}.",
     "SETTING_CHANGE_REQUESTED": "A setting change ({setting}) is waiting for your approval.",
     "SETTING_CHANGE_APPLIED": "Setting changed: {setting}.",
-    "NEW_INQUIRY_MESSAGE": "New question from {senderFirstName} about your {vehicleName}",
+    "NEW_INQUIRY_MESSAGE": "New message from {senderFirstName} about your {vehicleName}",
     "BOOKING_AWAITING_OWNER": "Payment received! The owner has {hours} h to accept your booking of the {vehicleMake} {vehicleModel}. Otherwise you get a full refund.",
     "BOOKING_REQUEST_TO_ACCEPT": "New paid request for your {vehicleMake} {vehicleModel}: accept it within {hours} h.",
     "BOOKING_REQUEST_EXPIRED": "The owner did not reply in time: your booking of the {vehicleMake} {vehicleModel} is cancelled and fully refunded.",
+    "BOOKING_PAYMENT_REMINDER": "⏳ Your booking for the {vehicleMake} {vehicleModel} isn't paid yet. Pay within {minutes} minutes to finalize it. Until then, other renters can still book these dates.",
     "RENTER_REVIEW_RECEIVED": "{ownerFirstName} left you a review ({rating}/5) after your rental.",
     "REPORT_RECEIVED": "New report to review ({targetType} #{targetId})."
   },
@@ -3200,7 +3204,7 @@
     "empty": "No conversations",
     "emptyText": "Ask an owner a question from a vehicle's page, or write from a booking.",
     "bookingRef": "Booking #{id}",
-    "inquiry": "Pre-booking question",
+    "inquiry": "Before booking",
     "you": "You: {text}",
     "unread": "{count} unread",
     "back": "Back to conversations",

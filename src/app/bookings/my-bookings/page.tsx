@@ -10,7 +10,7 @@ import ConfirmDeleteModal from '@/app/bookings/my-bookings/ConfirmDeleteModal';
 import LeaveReviewModal from '@/app/bookings/my-bookings/LeaveReviewModal';
 import { StarRating } from '@/app/components/reviews/VehicleReviews';
 import type { Review } from '@/types/review';
-import { MessageSquare, ClipboardCheck, AlertTriangle, Star, Pencil, Trash2, CheckCircle, ArrowLeft, Mail } from 'lucide-react';
+import { MessageSquare, ClipboardCheck, AlertTriangle, Star, Pencil, Trash2, CheckCircle, ArrowLeft, Mail, CalendarPlus } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { Badge, Button } from '@/app/components/ui';
@@ -50,6 +50,9 @@ type Booking = {
   payment: PaymentInfo | null;
   // ✅ Code secret pour le handshake Check-in
   checkInCode?: string;
+  // Jamais payée puis annulée (libérée au bout d'une heure, paiement refusé…) : « Non finalisé »,
+  // pas « Annulé » — le locataire n'a rien annulé. Absent des anciens serveurs.
+  notFinalized?: boolean;
 };
 
 // Composant pour une seule carte de réservation
@@ -177,7 +180,9 @@ function BookingCard({
 
   const canInspect = status === 'CONFIRMED' || status === 'IN_PROGRESS';
   const canReportIncident = status === 'IN_PROGRESS' || status === 'COMPLETED';
-  const canViewIncidents = status === 'CONFIRMED' || status === 'IN_PROGRESS' || status === 'COMPLETED' || status === 'CANCELLED';
+  const notFinalized = booking.notFinalized === true;
+  const canViewIncidents = status === 'CONFIRMED' || status === 'IN_PROGRESS' || status === 'COMPLETED'
+    || (status === 'CANCELLED' && !notFinalized);
 
   return (
     <>
@@ -285,7 +290,11 @@ function BookingCard({
                   </div>
                   <div className="sm:shrink-0 sm:text-right">
                     <div className="text-2xl font-bold text-foreground">{formatNumber(totalPrice)} FBu</div>
-                    <Badge variant={statusBadgeVariant[status]}>{tStatus(status)}</Badge>
+                    {notFinalized ? (
+                      <Badge variant="neutral">{tStatus('NOT_FINALIZED')}</Badge>
+                    ) : (
+                      <Badge variant={statusBadgeVariant[status]}>{tStatus(status)}</Badge>
+                    )}
                   </div>
                 </div>
               </div>
@@ -300,6 +309,17 @@ function BookingCard({
                   refunds={refunds}
                   onChanged={onChanged}
                 />
+
+                {/* Jamais payée : on le dit simplement et on propose de recommencer. */}
+                {notFinalized && (
+                  <div className="mb-3 flex flex-col gap-3 rounded-lg border border-border bg-muted p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-muted-foreground">{t('notFinalizedText')}</p>
+                    <Button href={`/vehicles/${vehicle.id}`} variant="outline" className="w-full sm:w-auto sm:shrink-0">
+                      <CalendarPlus className="w-4 h-4" />
+                      {t('bookAgain')}
+                    </Button>
+                  </div>
+                )}
 
                 {payment?.status === 'CAPTURED' && status === 'CONFIRMED' && (
                   <div className="bg-green-100 dark:bg-green-900/30 border-2 border-green-500 dark:border-green-700 text-green-800 dark:text-green-300 px-4 py-3 rounded-lg text-center mb-3">
